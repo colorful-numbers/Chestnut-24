@@ -72,6 +72,9 @@ export default function CharacterDisplay({
   fullscreen = false,
   backHref,
   experimentalPuppet = false,
+  onAgent,
+  storageSuffix = '',
+  onTranscript,
 }) {
   const copy = character.locales?.[locale] || character.locales?.zh
   const graph = copy.graph || {}
@@ -98,7 +101,7 @@ export default function CharacterDisplay({
   const [prevExpression, setPrevExpression] = useState('')
 
   const stageRef = useRef(null)
-  const progressKey = `${PROGRESS_STORAGE_PREFIX}:${character.id}:${locale}`
+  const progressKey = `${PROGRESS_STORAGE_PREFIX}:${character.id}:${locale}${storageSuffix ? `:${storageSuffix}` : ''}`
 
   // Restore the saved typing speed once on mount, then persist on change.
   useEffect(() => {
@@ -134,6 +137,8 @@ export default function CharacterDisplay({
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(progressKey) || 'null')
+      const migratePosition = (entry) => entry && ({ ...entry, node: graph[entry.node] ? entry.node : `index::${entry.node}` })
+      const position = migratePosition(saved)
       const validPosition = (entry) => (
         entry
         && graph[entry.node]
@@ -141,10 +146,10 @@ export default function CharacterDisplay({
         && entry.line >= 0
         && entry.line < sentencesOf(copy, entry.node).length
       )
-      if (saved && validPosition(saved)) {
-        setStateId(saved.node)
-        setLineIndex(saved.line)
-        setHistory(Array.isArray(saved.history) ? saved.history.filter(validPosition) : [])
+      if (position && validPosition(position)) {
+        setStateId(position.node)
+        setLineIndex(position.line)
+        setHistory(Array.isArray(saved.history) ? saved.history.map(migratePosition).filter(validPosition) : [])
       }
     } catch {
       // Ignore malformed or unavailable local storage and start normally.
@@ -270,7 +275,7 @@ export default function CharacterDisplay({
   const preloadAssets = useMemo(() => {
     const urls = new Set()
     if (character.mainCg) urls.add(character.mainCg)
-    if (copy.defaultExpressionSrc) urls.add(copy.defaultExpressionSrc)
+    if (copy.defaultExpressionSrc && copy.defaultExpressionSrc !== EMPTY_EXPRESSION) urls.add(copy.defaultExpressionSrc)
     if (copy.defaultBackground) urls.add(copy.defaultBackground)
     Object.values(copy.lines || {}).forEach((entry) => {
       ;(entry.expressions || []).forEach((src) => {
@@ -296,11 +301,29 @@ export default function CharacterDisplay({
     setHistory((current) => [...current, { node: stateId, line: lineIndex }])
   }
 
+  const enterAgent = (target = '@agent') => {
+    const transcript = [...history, { node: stateId, line: lineIndex }].map((entry) => ({
+      speaker: copy.lines?.[entry.node]?.speaker || copy.speaker,
+      text: sentencesOf(copy, entry.node)[entry.line] || '',
+    }))
+    setAutoPlay(false)
+    setSkipping(false)
+    onAgent?.(target, transcript, { background: scene.background, location: line.chapterTitle || line.title || '' })
+  }
+
+  useEffect(() => {
+    onTranscript?.([...history, { node: stateId, line: lineIndex }].map((entry) => ({
+      speaker: copy.lines?.[entry.node]?.speaker || copy.speaker,
+      text: sentencesOf(copy, entry.node)[entry.line] || '',
+    })), { background: scene.background, location: line.chapterTitle || line.title || '' })
+  }, [history, stateId, lineIndex, copy, onTranscript, scene.background, line.chapterTitle, line.title])
+
   const advance = () => {
     if (hasMoreLines) {
       pushHistory()
       setLineIndex((index) => index + 1)
     } else if (canAdvanceNode) {
+      if (node.next.startsWith('@agent')) { enterAgent(node.next); return }
       pushHistory()
       setStateId(node.next)
       setLineIndex(0)
@@ -308,6 +331,7 @@ export default function CharacterDisplay({
   }
 
   const choose = (to) => {
+    if (to.startsWith('@agent')) { enterAgent(to); return }
     pushHistory()
     setStateId(to)
     setLineIndex(0)
@@ -355,6 +379,7 @@ export default function CharacterDisplay({
         continue
       }
       if (typeof current?.next === 'string') {
+        if (current.next.startsWith('@agent')) break
         steps.push({ node: nodeId, line: li })
         nodeId = current.next
         li = 0
@@ -551,14 +576,14 @@ export default function CharacterDisplay({
               draggable="false"
             />
           )}
-          <img
+          {scene.background && <img
             key={scene.background}
             className="character-stage__bg character-stage__bg--next"
             src={scene.background}
             alt=""
             draggable="false"
             onAnimationEnd={() => setPrevBackground(scene.background)}
-          />
+          />}
         </div>
 
         <div className="character-stage__sprite-layer" aria-hidden="true">
@@ -696,7 +721,7 @@ export default function CharacterDisplay({
           onClick={onDialogClick}
         >
           <div className="dialog-window__speaker">
-            <span>{copy.speaker}</span>
+            <span>{line.speaker || copy.speaker}</span>
             <strong>{line.title}</strong>
           </div>
           <p>
@@ -716,7 +741,7 @@ export default function CharacterDisplay({
             <div className="dialog-backlog__head">
               <strong>{copy.backlog?.title}</strong>
               <div className="dialog-backlog__head-actions">
-                <button type="button" onClick={resetConversation}>{copy.backlog?.reset}</button>
+                <button type="button" onClick={onAgent ? () => enterAgent() : resetConversation}>{onAgent ? '继续故事' : copy.backlog?.reset}</button>
                 <button type="button" aria-label={copy.backlog?.close} onClick={() => setShowBacklog(false)}>
                   <X size={16} />
                 </button>

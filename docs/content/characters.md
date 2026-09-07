@@ -1,9 +1,15 @@
 # Add Characters And Dialogue
 
+For role histories, AI continuation, the editor and future events, start with
+[Narrative agents](narrative-agents.md). This page documents the fixed opening
+format preserved by the migration. Opening files now live under
+`data/narrative/characters/<id>/opening/<locale>/`.
+
 Character conversations are rendered by `components/CharacterDisplay.jsx`. On the
 homepage they appear as preview cards in `components/CharacterCarousel.jsx`; the
-full interactive dialogue lives on the standalone page `pages/cast/[id].js`,
-where the display opens as a full-window modal.
+full interactive dialogue lives inside the reading workspace on
+`pages/cast/[id].js`. Artifact101 opens the editor and offers its fixed opening
+as a separate view.
 
 A conversation can be split into **one markdown file per chapter**. The markdown
 is parsed by `lib/characters.js` into one namespaced graph, so chapters may reuse
@@ -13,15 +19,15 @@ still supported.
 ## Folder Layout
 
 ```text
-data/characters/<id>/zh/index.md
-data/characters/<id>/zh/<chapter>.md
-data/characters/<id>/en/index.md      (optional)
+data/narrative/characters/<id>/opening/zh/index.md
+data/narrative/characters/<id>/opening/zh/<chapter>.md
+data/narrative/characters/<id>/opening/en/index.md      (optional)
 public/characters/<id>/
 ```
 
 `index.md` is the entry chapter. Chapter ids come from their relative filenames,
-so `routes/park.md` is addressed as `./routes/park.md/#arrival`. For a legacy
-character, `data/characters/<id>/zh.md` continues to work unchanged.
+so `routes/park.md` is addressed as `./routes/park.md/#arrival`. Current migrated
+characters both use the chapter layout.
 
 Media is auto-discovered from the public folder by filename convention:
 
@@ -125,6 +131,9 @@ Text right under the H1 is the short character blurb (cast card / meta).
     at a node that does not exist is treated as `- [SKIP](#defaultNode)`.
 
 ### Chapter routing
+
+- `- [Continue the story](@agent)` hands control to the narrative workspace;
+  it is not an ordinary chapter target. Closing restart choices use this marker.
 
 - `- [Stay here](#node)` targets a node in the current markdown file.
 - `- [Enter the park](./city-park.md/#intro)` targets a node in another chapter.

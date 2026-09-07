@@ -106,7 +106,7 @@ export default function CharacterAnimationScene({
           </AnimatedText>
         )}
         <Link className="cast-scene__enter" href={`/cast/${character.id}`}>
-          <AnimatedText start={0.72}>{copy.enter}</AnimatedText>
+          <AnimatedText start={0.72}>{character.id === 'artifact101' ? '一起写作' : '以此视角阅读'}</AnimatedText>
           <ArrowUpRight aria-hidden="true" />
         </Link>
       </div>

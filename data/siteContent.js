@@ -77,12 +77,12 @@ export const siteCopy = {
     privacy: {
       label: 'PRIVACY',
       title: '隐私政策',
-      updated: '最后更新：2026-06-29',
-      intro: '除用于排查故障的调试数据外，本站不会收集任何访问者的任何数据。',
+      updated: '最后更新：2026-09-07',
+      intro: '阅读存档保存在本机浏览器。使用AI续写或写作协作时，相关故事资料与对话会经本站服务端发送至你配置的模型服务。',
       sections: [
         {
           heading: '我们收集的信息',
-          body: '我们（“收集”指将你的任何输入存储到你本地设备之外）不收集任何访问者的个人信息。用户偏好与工具数据会尽可能只保存在你本地的浏览器中。唯一可能离开你设备的，是匿名的调试数据。',
+          body: '阅读存档、讨论记录和一般设置保存在本机浏览器；自行填写的API密钥与作者口令仅保存在当前浏览器会话。生成请求会将所需资料与凭据发送到本站服务端，再调用配置的模型服务，其数据处理规则由该服务决定。作者确认保存的正文、事件和偏好写入项目文件，旧版本保留在服务端本地修订目录中。导出的阅读存档不包含API密钥。',
         },
         {
           heading: '调试数据',
@@ -180,12 +180,12 @@ export const siteCopy = {
     privacy: {
       label: 'PRIVACY',
       title: 'Privacy Policy',
-      updated: 'Last updated: 2026-06-29',
-      intro: 'This site collects no data from any visitor, except debugging data used to fix problems.',
+      updated: 'Last updated: 2026-09-07',
+      intro: 'Reading sessions stay in your browser. AI generation sends applicable story records and dialogue through this server to your configured model provider.',
       sections: [
         {
           heading: 'Information We Collect',
-          body: 'We (where "collect" means storing any of your input outside your own device) collect no personal information from any visitor. User-facing preferences and tool data are kept in your local browser wherever possible. The only thing that may leave your device is anonymous debugging data.',
+          body: 'Reading sessions, discussions, and general settings use local browser storage. Supplied API keys and author tokens use browser session storage. Generation sends required context and credentials to this server to call the configured provider, whose own data policies apply. Confirmed author saves write project files and retain prior versions in a local server revision directory. Exported reading sessions do not contain API keys.',
         },
         {
           heading: 'Debugging Data',

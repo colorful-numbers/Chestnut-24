@@ -36,9 +36,20 @@ Definition files live in `data/definitions/`, parallel to `data/sideStories/`.
 
 ## Character Displays
 
-Interactive character demos live under `data/characters/<character>/`, with media under `public/characters/<character>/`.
+Character histories and fixed openings live under `data/narrative/characters/<id>/`,
+with media under `public/characters/<id>/`. Shared future events live under
+`data/narrative/events/`.
 
-The current demo is `data/characters/qi/index.js`, bound to `public/characters/qi/`. It includes main CG, expression images, intro cards, predefined conversation choices, and predefined answers.
+Enter Artifact101 to edit stories with the writing companion. Other character
+routes enter reading mode: A performs the addressed character using limited
+knowledge, then B checks the scene and supplies at most three choices. Generated
+stories save locally, can be rewound and exported, and can be reviewed for
+canonical adoption in the editor.
+
+Copy `sample.env` to `.env.local` and configure the provider and A/B model ids,
+or use the model-settings dialog. Requires a running Node server; author saves
+require persistent writable project storage. See [Narrative agents](docs/content/narrative-agents.md)
+for configuration, context rules, and current limitations.
 
 ## Documentation
 
@@ -47,6 +58,7 @@ The `docs/` directory is intended to be published as a GitHub Pages documentatio
 - Docs entry: `docs/index.md`
 - Add side stories: `docs/content/side-stories.md`
 - Add characters and dialogue: `docs/content/characters.md`
+- Narrative editing and reading: `docs/content/narrative-agents.md`
 - Add definitions: `docs/content/definitions.md`
 - Current version: `v0.1.4`
 

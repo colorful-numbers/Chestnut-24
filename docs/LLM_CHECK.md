@@ -12,6 +12,9 @@ Run this checklist at the end of every modification round.
 6. Finishing without a build check.
 7. Forgetting to propose a commit message and one-click push command.
 8. Reintroducing homepage copy that reads like an implementation note, information hub, or tool catalog.
+9. Serializing private narrative memories or future events into public cast props.
+10. Forwarding an environment API key to an overridden endpoint, or treating
+    a generated suggestion as permission to update canon.
 
 ## End-Of-Round Check
 
@@ -20,3 +23,21 @@ Run this checklist at the end of every modification round.
 3. Review `git diff --stat`.
 4. Confirm `CODEX.md`, `docs/AGENTS.md`, and `README.md` still match the current workflow.
 5. Prepare the commit message and push command.
+6. For narrative runtime changes, run `npm.cmd run test:narrative`, check
+   reader/editor routes, and distinguish local fixture tests from real API calls.
+
+## 2026-09-07 Narrative Workspace Round
+
+- Added A/B generation, author editing, local reader sessions, and migrated
+  fixed openings into `data/narrative/characters/`.
+- Initial production build passed. Ten narrative tests passed, including
+  context isolation, future knowledge, deadline crossing, access and revision
+  checks. Browser testing used a loopback fixture provider, not a real model.
+- Verified main routes at HTTP 200, draft-only companion suggestions, three
+  generated choices, local reload, and preserving the old future after rewind.
+- Final validation results are recorded with the implementation progress entry.
+- Final verification: eleven narrative tests passed. Production routes and
+  A/B fixture generation passed; foreign-origin author access and generation
+  using an untrusted host with its own provider key returned HTTP 403.
+- Added a visible comparison step to recover a stale author draft after a
+  revision conflict without discarding the draft or bypassing the save action.

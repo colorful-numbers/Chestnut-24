@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { parseCharacterChapters, parseCharacterMarkdown } from '../../lib/characters'
 
-const CHARACTERS_DIR = path.join(process.cwd(), 'data', 'characters')
+const CHARACTERS_DIR = path.join(process.cwd(), 'data', 'narrative', 'characters')
 const PUBLIC_DIR = path.join(process.cwd(), 'public', 'characters')
 const LOCALES = ['zh', 'en']
 
@@ -12,7 +12,7 @@ const LOCALES = ['zh', 'en']
 // `- [BGM](main)`. `src` is a local file played by an <audio> element; `embed`
 // keeps the original Apple Music embed URL for future use (see BgmPlayer).
 // Local tracks are public-domain recordings from Wikimedia Commons.
-const BGM = {
+export const BGM = {
   main: {
     id: 'main',
     src: '/music/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg',
@@ -136,7 +136,7 @@ function readChapterFiles(rootDir, currentDir = rootDir) {
 }
 
 function loadLocaleDialogue(characterDir, lang, id) {
-  const chapterDir = path.join(characterDir, lang)
+  const chapterDir = path.join(characterDir, 'opening', lang)
   if (fs.existsSync(chapterDir) && fs.statSync(chapterDir).isDirectory()) {
     const chapters = readChapterFiles(chapterDir)
     return parseCharacterChapters(chapters, { id, bgmMap: BGM })
@@ -181,12 +181,19 @@ export function getCharacters() {
     .filter((entry) => entry.isDirectory())
     .map((entry) => {
       const id = entry.name
+      const profilePath = path.join(CHARACTERS_DIR, id, 'profile.json')
+      const profile = fs.existsSync(profilePath) ? JSON.parse(fs.readFileSync(profilePath, 'utf8')) : {}
       const locales = {}
       let defaultExpressionSrc = ''
 
       LOCALES.forEach((lang) => {
         const parsed = loadLocaleDialogue(path.join(CHARACTERS_DIR, id), lang, id)
-        if (!parsed) return
+        if (!parsed) {
+          if (lang === 'zh') {
+            locales.zh = { ...CHROME.zh, tracks: TRACK_NAMES.zh, title: profile.name || id, speaker: profile.name || id, body: profile.summary || '', graph: {}, lines: {}, starterNode: '', defaultExpressionSrc: '', defaultBackground: '', defaultBgm: null }
+          }
+          return
+        }
         defaultExpressionSrc = defaultExpressionSrc || parsed.defaultExpressionSrc
         locales[lang] = {
           ...CHROME[lang],
@@ -210,7 +217,7 @@ export function getCharacters() {
 
       return {
         id,
-        mainCg: pickMainCg(id, defaultExpressionSrc),
+        mainCg: profile.mainCg || pickMainCg(id, defaultExpressionSrc),
         locales,
       }
     })

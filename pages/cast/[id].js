@@ -1,28 +1,25 @@
 import Head from 'next/head'
 import Navbar from '../navbar'
-import CharacterDisplay from '../../components/CharacterDisplay'
+import NarrativeWorkspace from '../../components/narrative/NarrativeWorkspace'
 import { useI18n } from '../../lib/i18n'
-import { getCharacters } from '../../data/characters/index.js'
+import { getCharacters, BGM } from '../../data/characters/index.js'
 import { getDefinitions } from '../../lib/definitions'
 
-export async function getStaticPaths() {
-  return {
-    paths: getCharacters().map((character) => ({ params: { id: character.id } })),
-    fallback: false,
-  }
-}
-
-export async function getStaticProps({ params }) {
-  const character = getCharacters().find((item) => item.id === params.id) || null
+export async function getServerSideProps({ params }) {
+  const characters = getCharacters()
+  const character = characters.find((item) => item.id === params.id) || null
+  if (!character) return { notFound: true }
   return {
     props: {
       character,
+      characters,
+      tracks: BGM,
       definitions: getDefinitions(),
     },
   }
 }
 
-export default function CharacterPage({ character, definitions }) {
+export default function CharacterPage({ character, characters, definitions, tracks }) {
   const { locale, t } = useI18n()
 
   if (!character) return null
@@ -38,14 +35,12 @@ export default function CharacterPage({ character, definitions }) {
       <Navbar />
       <h1 className="visually-hidden">{copy.title}</h1>
       <main>
-        <CharacterDisplay
+        <NarrativeWorkspace
           key={`${character.id}-${locale}`}
           character={character}
-          locale={locale}
+          characters={characters}
+          tracks={tracks}
           definitions={definitions}
-          autoOpen
-          fullscreen
-          backHref="/cast"
         />
       </main>
     </div>

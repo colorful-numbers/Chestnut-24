@@ -203,6 +203,6 @@
 
 ![expression](expression-happy.png)
 
-啊呀，时间到了，看来我的时间只能更新这些内容了。如果你喜欢可以去github给我一个star和关注colorful number lab的其它项目哦，想要重新开始可以选择这个选项：
+这一段记录到这里。接下来，我们可以一起整理这个故事。
 
-- [我想重新开始](#intro)
+- [和作品101一起写作](@agent)

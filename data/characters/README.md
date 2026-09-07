@@ -1,12 +1,13 @@
 # Characters
 
-Each character uses one markdown chapter folder per language plus a media
-folder. The original one-file layout remains supported for existing characters.
+This directory holds the shared public character loader and music settings.
+Authored character material lives in `data/narrative/characters/`; only its
+`opening/<locale>/` Markdown is rendered as a fixed chapter graph.
 
 ```text
-data/characters/<id>/zh/index.md
-data/characters/<id>/zh/<chapter>.md
-data/characters/<id>/en/index.md      (optional)
+data/narrative/characters/<id>/opening/zh/index.md
+data/narrative/characters/<id>/opening/zh/<chapter>.md
+data/narrative/characters/<id>/opening/en/index.md      (optional)
 public/characters/<id>/
 ```
 
@@ -24,5 +25,6 @@ Media is auto-discovered from `public/characters/<id>/`:
 - `<id>-main-cg.png` — the still used on cast cards and previews (not the default expression).
 
 See [docs/content/characters.md](../../docs/content/characters.md) for the full
-markdown format. `artifact101/zh/` is the chapter-based reference; `qi/zh.md`
-shows the compatible legacy format.
+markdown format. Closing choices use `@agent` to continue into the writing or
+reading workspace. See [Narrative agents](../../docs/content/narrative-agents.md)
+for private histories, future events, model configuration, and local sessions.

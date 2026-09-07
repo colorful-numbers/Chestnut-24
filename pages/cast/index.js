@@ -8,7 +8,7 @@ import { useI18n } from '../../lib/i18n'
 import { getCharacters } from '../../data/characters/index.js'
 import { getDefinitions } from '../../lib/definitions'
 
-export async function getStaticProps() {
+export async function getServerSideProps() {
   return {
     props: {
       definitions: getDefinitions(),
@@ -41,12 +41,12 @@ export default function CastPage({ definitions, characters }) {
               return (
                 <Link key={character.id} href={`/cast/${character.id}`} className="cast-dossier">
                   <div className="cast-dossier__media">
-                    <img src={character.mainCg} alt="" loading="lazy" draggable="false" />
+                    {character.mainCg && <img src={character.mainCg} alt="" loading="lazy" draggable="false" />}
                   </div>
                   <div className="cast-dossier__copy">
                     <h2>{copy.title}</h2>
                     <p><DefinitionText definitions={definitions}>{copy.body}</DefinitionText></p>
-                    <span className="cast-dossier__cta">{t.system.enter}<ArrowRight size={17} /></span>
+                    <span className="cast-dossier__cta">{character.id === 'artifact101' ? '进入故事编辑' : '以此视角阅读'}<ArrowRight size={17} /></span>
                   </div>
                 </Link>
               )

@@ -2,6 +2,155 @@
 
 ## 2026-09-07
 
+### Added The Two-Agent Writing And Reading Workspace
+
+Implemented the author's requested history-based workflow. Artifact101's route
+now opens an editor; other cast routes open reading with a chosen viewpoint
+and interlocutor. The four existing dialogue chapters were moved into
+`data/narrative/characters/<id>/opening/zh/`, preserving their prose and routing
+except for closing restart choices, which now hand off to `@agent`. The park
+has an explicit handoff, and Qi's existing sprite-hide marker uses image syntax.
+
+- Added separate editable prompts for A, B, and B's author-companion mode.
+  A's server-built context contains only the addressed character's available
+  records, shared conversation and current scene. B separately reads all
+  narrative records and world sources, reviews the unpublished episode, and
+  returns at most three choices. Private B reasoning is never serialized to
+  readers. Dated future memories are withheld from earlier A contexts.
+- Added an OpenAI-compatible JSON Chat Completions provider, configurable A/B
+  model ids, server environment defaults, browser overrides, and `sample.env`.
+  Real env files are ignored. Server credentials never follow an overridden
+  provider address. Author documents and all generation require direct
+  loopback access or a configured author token.
+- Added reviewable author drafts, file revision checks, ignored local file
+  backups, character/event creation, and explicit adoption of generated scenes.
+  B offers questions, document replacements and writing-preference suggestions;
+  none write files without the author's save action.
+- Added 1–5-minute reading requests, scene/expression/BGM validation and replay,
+  browser-local sessions, JSON export/import, reload restoration and rewind.
+  Continuing an earlier episode creates a new session while preserving the
+  previous future. The player opening is not passed to another character as
+  though it were an observed conversation.
+- With an explicit story clock, B must account for scheduled events crossed by
+  an episode before it can be accepted. Rejections leave the saved story intact.
+  This is a semantic review gate, not a proof that every future action can reach
+  all prescribed outcomes. No future event dates or new character biographies
+  were invented during migration.
+- Updated the project guides, agent editing map, checklist and privacy copy to
+  reflect provider transmission, local saves, and the writable-server requirement.
+
+Verification: production builds and eleven focused narrative tests passed.
+Browser checks with the explicit loopback mock provider exercised
+author suggestions, draft review, generated media playback, three choices,
+continuation, reload and preserving alternate futures. Checked desktop and
+390px layouts; fixed an inherited dialogue translation offset and split long
+generated beats for the dialogue box. Added a latest-source comparison step
+for recovering stale author drafts after revision conflicts. Main routes
+returned HTTP 200, production A/B fixture generation returned three beats and
+three choices without private rationale, and access checks rejected foreign
+origins and an untrusted host supplying its own provider key. The mock
+provider does not consume real API credit; model quality still needs evaluation
+with the author's selected model and key. Test output was not adopted as canon.
+
+The detailed configuration, storage semantics and limits are documented in
+`docs/content/narrative-agents.md`.
+
+### Character Histories And Scheduled Future Events: Authoring Direction
+
+Recorded the author's proposed writing model. This is a design discussion, not
+an implemented agent runtime or approval of new story canon.
+
+#### Author's Intended Workflow
+
+- Author what happened in each character's past and the future events that must
+  occur, including their scheduled times. Avoid manually expanding every
+  conversation into a branching script.
+- Let players enter a character's viewpoint and continue from that character's
+  relationships and memories. The interacting character agent generates choices
+  and responses from prior behavior and the current encounter.
+- Generated interactions should have credible character motives and preserve
+  the possibility of reaching the required future events at their stated times.
+  The author supplies the reasons for action and the fixed events; the runtime
+  develops the intervening scenes.
+- Relationship choices, travel into the farther future, and encounters with
+  other characters are examples of desired player freedom, not confirmed
+  outcomes, mandatory routes, or permission to invent dates and identities.
+
+#### Proposed Document Organization
+
+- Keep literary accounts in each character's own directory. Give accounts of a
+  shared event a common reference, while retaining each narrator's knowledge,
+  interpretation, uncertainty, and original prose. Do not duplicate an entire
+  objective history in every character's file.
+- Maintain a small shared record of confirmed events and future commitments.
+  For each commitment, describe its scope, fixed outcome, time or time window,
+  established cause, prerequisites, and what players can still change. Exact
+  dates and event mechanisms require author confirmation.
+- Treat motives and relationships as source-backed interpretations of past
+  scenes. Derived indexes remain reviewable and do not silently add facts or
+  require the author to maintain the same information twice.
+- Separate historical-event time, when a character learned something, and when
+  it may be disclosed. A future event known to the author is not automatically
+  known to the character. Character knowledge and reader disclosure are separate
+  boundaries, including for Artifact101.
+- At a chosen starting time, use only the applicable past plus explicitly fixed
+  future commitments. Later authored scenes need a declared status (fixed event,
+  reference trajectory, or candidate); they cannot all be imposed on a newly
+  playable past while promising incompatible alternatives.
+- Preserve each playthrough's actual actions, elapsed story time, promises,
+  relationship changes, and per-character knowledge separately from shared
+  canon. Generated dialogue records what was said, not proof that its claims are
+  true. Changing viewpoint within a playthrough retains the same world history.
+
+#### Continuity And Player Choice
+
+- Distinguish an event occurring in the world from a particular character
+  witnessing it, learning about it, or taking a specific action. State which of
+  these is required; learning of an event later does not satisfy a requirement
+  to witness it at its scheduled time.
+- Prefer the smallest fixed outcome. Preserve consequences of earlier choices
+  in relationships, participation, knowledge, and costs when paths reach a
+  shared event; do not reset them to a single prescribed emotional outcome.
+- Build toward events through established causes, character motives, and timely
+  opportunities. Check that offered actions fit the controlled character and
+  leave a causally credible route to every applicable commitment, with enough
+  time for its prerequisites. The interacting agent must not decide the player
+  character's feelings or consent on the player's behalf.
+- A future runtime would need to validate proposed state changes before accepting
+  them, advance the story clock, and apply due events. Prompting alone does not
+  guarantee that every possible continuation remains coherent and feasible.
+- Unrestricted player action, mandatory personal participation at an exact time,
+  and fully natural causality cannot always be guaranteed together. Resolve
+  incompatible commitments during authoring, or define the permitted action
+  scope and handling of impossible actions. Do not repair a contradiction by
+  rewriting accepted history, inventing hidden motives, or making a character
+  abruptly act against established behavior.
+
+#### Current Rendering Boundary And Migration Proposal
+
+- `data/characters/index.js` recursively loads Markdown from each character's
+  locale directory; `lib/characters.js` merges those chapters into a graph, and
+  the current pages serialize dialogue text and choices for client rendering.
+  There is no narrative-memory isolation or generative event scheduler here.
+- Preserve existing rendered chapters and node links during a gradual migration.
+  Proposed author-only material could live under `data/narrative/characters/`
+  and `data/narrative/events/`, retaining character ownership without joining the
+  current chapter scan. These directories have not been created.
+- A separate directory is only an authoring boundary. Future loading must keep
+  hidden histories and scheduled outcomes out of public assets, static page
+  props, and generated client dialogue unless specifically approved for that
+  view. Only approved excerpts should enter the existing story renderer.
+- Validate the design first with one encounter, a small set of supported
+  viewpoints, and one author-confirmed future event. Compare cooperative,
+  refusing, delaying, and leaving actions before expanding the authoring format.
+  This is a proposed next step, not a new task or an implemented migration.
+
+Scope and verification: updated only `docs/PROGRESS.md`. Inspected the current
+character loader, parser, display component, and content documentation. Reviewed
+the diff and checked whitespace. Build and browser checks were not run because
+this round changes only the design log; story files and runtime behavior were
+not changed. No new canon, schema, migration, commit, or publication was made.
+
 ### Rebuilt The Character Puppet So The Motion Is Actually Visible
 
 The merged puppets rendered, but read as static art. Debugged against the

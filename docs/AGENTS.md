@@ -34,6 +34,32 @@ The homepage should be treated as a visual novel surface first:
 - Record meaningful implementation progress in `docs/PROGRESS.md`.
 - Do not modify the root `AGENTS.md` submodule; project rules live here in `docs/AGENTS.md`.
 
+## Narrative Workspace (Current Override)
+
+- `/cast/artifact101` opens the author editor; other cast routes open reading
+  with a separate player viewpoint and interlocutor. Cast routes use server
+  rendering so new characters do not require a build.
+- The source of truth is `data/narrative/characters/<id>/`, with shared events
+  in `data/narrative/events/`. Only `opening/<locale>/` is parsed for public
+  fixed dialogue. Keep private memory, canon, prompts and future events out of
+  page props and public assets. Closing fixed choices target `@agent`.
+- `CharacterDisplay` is reused inside the reading workspace rather than forced
+  into its old full-window modal. Keep existing playback controls functional.
+  Generated scenes use valid local expressions, backgrounds, and local BGM
+  tracks from `data/characters/index.js`; a `none` track stops music.
+- A receives its addressed character's available records and observed history.
+  B separately receives global records and reviews the scene before returning
+  1–3 choices. Do not pass B's hidden rationale or events into A or page data.
+- Only an explicit editor save changes canon or preferences. Model suggestions
+  are reviewable drafts; reader episodes remain local sessions until adopted.
+  Respect file revisions and preserve alternate futures on rewind.
+- Model and context rules: `docs/content/narrative-agents.md`. Configuration:
+  `sample.env`; no real `.env` or credentials may be committed. Server keys must
+  not be forwarded to browser-overridden API endpoints.
+- Run `npm run test:narrative` and `npm run build` for agent/runtime changes.
+  Use the explicit local mock provider for UI tests without real credentials;
+  distinguish fixture verification from a real model evaluation.
+
 ## Editing Map
 
 - Homepage: `pages/index.js`
@@ -47,7 +73,11 @@ The homepage should be treated as a visual novel surface first:
 - Shared markdown/frontmatter helpers: `lib/markdown.js`
 - Inline definition tooltip/link component: `components/DefinitionText.jsx`
 - Definition page: `pages/defn.js`
-- Character dialogue: `data/characters/<id>/<locale>/*.md` (chapter format), with `data/characters/<id>/{zh,en}.md` retained for legacy stories
+- Character opening dialogue: `data/narrative/characters/<id>/opening/<locale>/*.md`
+- Character histories and adopted canon: `data/narrative/characters/<id>/`
+- Shared events: `data/narrative/events/`
+- Narrative runtime and APIs: `lib/narrative/`, `pages/api/narrative/`
+- Editor, reader and settings UI: `components/narrative/`
 - Character markdown parser: `lib/characters.js`
 - Character global settings + loader (BGM, chrome, `getCharacters()`): `data/characters/index.js`
 - Character dialogue component: `components/CharacterDisplay.jsx`
