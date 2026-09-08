@@ -46,13 +46,20 @@ The homepage should be treated as a visual novel surface first:
   in `data/narrative/events/`. Only `opening/<locale>/` is parsed for public
   fixed dialogue. Keep private memory, canon, prompts and future events out of
   page props and public assets. Closing fixed choices target `@agent`.
-- `CharacterDisplay` is reused inside the reading workspace rather than forced
-  into its old full-window modal. Keep existing playback controls functional.
+- Both modes share `NarrativeStage` and the original full-window
+  `CharacterDisplay`. Keep the same geometry, portrait, BGM and playback controls.
   Generated scenes use valid local expressions, backgrounds, and local BGM
   tracks from `data/characters/index.js`; a `none` track stops music.
-- Local editing also uses `CharacterDisplay`. Its default interaction area is
-  a free text field plus preview/save controls, not generated choices or a file
-  editor. B prepares revisions and new characters/events from conversation.
+- Local editing uses three original choice slots: Preview, Save, Custom dialogue
+  (an input). B selects two allowlisted operations; utilities are offered only
+  through those slots, never executed by a model response. A download request
+  offers Download / Back / Custom dialogue. Show settings, history and previews
+  inside the existing dialogue box, without extra toolbars, sidebars or modals.
+  Reader story choices remain 1–3; the original backlog opens custom dialogue
+  and reading settings. Both modes share inline settings and ZIP utilities.
+  Before model configuration, the editor may offer Settings / Back locally.
+  Utility-only responses use `preserveDraft` to retain candidates and revisions.
+  B prepares revisions and new characters/events from conversation.
   Cache author messages before inference and replies when received. A preview
   must load before saving; changed candidates require a fresh preview.
 - A receives its addressed character's available records and observed history.

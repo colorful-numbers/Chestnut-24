@@ -2,6 +2,22 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-08 Shared Character UI Round
+
+- Both modes use NarrativeStage / CharacterDisplay with identical layout and
+  existing playback controls. No editor toolbar, composer, sidebar or extra
+  settings/review/archive modal remains.
+- Editor choices are two validated B-selected operations plus custom input;
+  reader story choices remain 1–3. Utilities cannot execute from model output.
+- Preview gating, automatic history cache, ZIP imports and local-only file saves
+  remain in place. No-op save verification left the source document unchanged.
+- 21 narrative tests and production build passed. Browser fixture checks verified
+  settings, dynamic choices, preview/save, reload, ZIP import and reading.
+  Editor/reader layout rectangles matched at the same viewport.
+- README, docs/readme, project rules and narrative guide describe the new UI.
+  Removed component/style references were checked. Real provider quality and
+  mobile viewport behavior were not evaluated in this round.
+
 ## 2026-09-08 Preview And Conversational Editor Round
 
 - Public preview retains AI reading but denies all author APIs and file writes.

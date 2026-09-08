@@ -2,6 +2,33 @@
 
 ## 2026-09-08
 
+### Shared Character UI And Contextual Editor Choices
+
+- Editor and reader now share the original full-window CharacterDisplay through
+  NarrativeStage. Removed editing toolbars, separate composers, reading sidebars
+  and utility modals. Preview, settings and archive content use the existing
+  dialogue box; portrait, background, BGM and playback controls share the same CSS.
+- Editing defaults to Preview / Save / Custom dialogue. B selects exactly two
+  allowlisted operations; a download request offers Download / Back / Custom
+  dialogue. Model responses never execute operations. Unconfigured or failed
+  model calls leave a same-surface settings path available.
+- Utility-only replies preserve pending candidates and their revisions. Preview
+  gates explicit saving, reload requires another preview, and partial saves keep
+  remaining candidates. Writing discussions and input continue to auto-cache.
+- Reading retains 1–3 story choices. The existing backlog opens custom dialogue
+  and inline reading settings, including interlocutor, duration, saves and rewind.
+  ZIP utilities remain browser-only. Local/web access rules are unchanged.
+
+Verification: 21 narrative tests and production build passed. Local fixture
+browser checks covered contextual download/upload/history, inline model settings,
+ZIP import, reload, and preview followed by an unchanged-source save. Compared
+editor and reader stage, dialogue-window and playback-control rectangles at the
+same viewport; they matched. Reader A/B fixture continuation and all three story
+choices worked. Fixed option/control overlap at the tested window width. No real
+model evaluation or deployment was performed; fixture text was not adopted.
+Main routes returned HTTP 200; public-host author GET/POST/PUT and editor
+generation returned 403, with public cast props disabling editing.
+
 ### Local Conversational Editing, Web Preview, And Dialogue ZIP
 
 - Public requests now open reading preview and retain AI continuation while

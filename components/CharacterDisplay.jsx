@@ -75,7 +75,8 @@ export default function CharacterDisplay({
   onAgent,
   storageSuffix = '',
   onTranscript,
-  composer,
+  interaction,
+  onContinue,
 }) {
   const copy = character.locales?.[locale] || character.locales?.zh
   const graph = copy.graph || {}
@@ -515,7 +516,6 @@ export default function CharacterDisplay({
     const onBlur = () => actionsRef.current.stopSkip()
 
     const onWheel = (event) => {
-      if (composer) return
       if (event.target.closest?.('[data-dialog-input]')) return
       const actions = actionsRef.current
       if (actions.showHints || actions.showBacklog) return
@@ -641,12 +641,18 @@ export default function CharacterDisplay({
           className="character-stage__bgm"
         />
 
-        {composer && <div className="dialog-composer" data-dialog-input>{composer}</div>}
-
-        {!composer && choicesShown && (
+        {interaction?.options ? (
+          <div className="dialog-choices" aria-label={copy.choiceLabel} data-dialog-input>
+            {interaction.options.map((option) => <button key={option.id} type="button" disabled={option.disabled} onClick={option.onSelect}>{option.label}</button>)}
+            {interaction.custom && <form className="dialog-choice-custom" onSubmit={(event) => { event.preventDefault(); interaction.custom.onSubmit() }}>
+              <input aria-label="自定义对话" placeholder="自定义对话" maxLength={interaction.custom.maxLength || 10000} value={interaction.custom.value} disabled={interaction.custom.disabled} onChange={(event) => interaction.custom.onChange(event.target.value)} />
+              <button type="submit" aria-label="发送自定义对话" disabled={interaction.custom.disabled || !interaction.custom.value.trim()}>↵</button>
+            </form>}
+          </div>
+        ) : choicesShown && (
           <div className="dialog-choices" aria-label={copy.choiceLabel}>
             {visibleChoices.map((choice) => (
-              <button key={`${stateId}-${choice.to}`} type="button" onClick={() => choose(choice.to)}>
+              <button key={`${stateId}-${choice.to}`} type="button" disabled={interaction?.disabled} onClick={() => choose(choice.to)}>
                 {choice.label}
               </button>
             ))}
@@ -724,14 +730,15 @@ export default function CharacterDisplay({
         </div>
 
         <div
-          className="dialog-window"
-          onClick={onDialogClick}
+          className={`dialog-window ${interaction?.content ? 'dialog-window--content' : ''}`}
+          data-dialog-input={interaction?.content ? true : undefined}
+          onClick={interaction?.content ? undefined : onDialogClick}
         >
           <div className="dialog-window__speaker">
             <span>{line.speaker || copy.speaker}</span>
-            <strong>{line.title}</strong>
+            <strong>{interaction?.title || line.title}</strong>
           </div>
-          <p>
+          {interaction?.content ? <div className="dialog-window__content">{interaction.content}</div> : <p>
             <Typing
               instant={typingInstant}
               speed={typingSpeed}
@@ -740,7 +747,8 @@ export default function CharacterDisplay({
             >
               {currentText}
             </Typing>
-          </p>
+          </p>}
+          {interaction?.status && <small className="dialog-window__status" role="status">{interaction.status}</small>}
         </div>
 
         {showBacklog && (
@@ -748,7 +756,7 @@ export default function CharacterDisplay({
             <div className="dialog-backlog__head">
               <strong>{copy.backlog?.title}</strong>
               <div className="dialog-backlog__head-actions">
-                <button type="button" onClick={onAgent ? () => enterAgent() : resetConversation}>{onAgent ? '继续故事' : copy.backlog?.reset}</button>
+                <button type="button" onClick={onContinue ? () => { setShowBacklog(false); onContinue() } : onAgent ? () => enterAgent() : resetConversation}>{onContinue ? '自定义对话' : onAgent ? '继续故事' : copy.backlog?.reset}</button>
                 <button type="button" aria-label={copy.backlog?.close} onClick={() => setShowBacklog(false)}>
                   <X size={16} />
                 </button>

@@ -18,12 +18,13 @@ put('data/narrative/preferences.md', 'AUTHOR_PREFERENCE')
 put('data/narrative/events/meeting.md', '---\nstatus: confirmed\nat: 2090-01-01T00:01:00Z\ncharacters: [alpha]\n---\nEVENT_SECRET')
 for (const name of ['a', 'b', 'editor']) put(`data/narrative/prompts/${name}.md`, fs.readFileSync(path.join(repo, 'data/narrative/prompts', `${name}.md`), 'utf8'))
 process.chdir(fixture)
-const { generateEpisode, validateEpisode, validateReview } = await import('../lib/narrative/engine.mjs')
+const { generateEpisode, validateEpisode, validateReview, consultEditor } = await import('../lib/narrative/engine.mjs')
 const { saveDocument, createCharacter, documents, characterDocuments, revisionOf } = await import('../lib/narrative/store.mjs')
 const { providerSettings, complete } = await import('../lib/narrative/provider.mjs')
 const { requireAuthor, sameOrigin, deploymentAccess, generationSettings } = await import('../lib/narrative/access.mjs')
 const { historyOf, validateImport, episodeCharacter } = await import('../lib/narrative/client.mjs')
 const { editorChanges } = await import('../lib/narrative/editor.mjs')
+const { editorActions } = await import('../lib/narrative/editor-actions.mjs')
 
 const episode = { title: '测试场景', elapsedMinutes: 2, beats: [{ text: '这是一段仅用于验证数据流的测试文字。'.repeat(30), speaker: 'beta', expression: 'EMPTY', background: '', bgm: 'none' }] }
 const review = { approved: true, reason: 'PRIVATE_REASON', choices: [{ label: '继续交谈', action: '继续交谈' }], occurredEvents: ['meeting'] }
@@ -154,6 +155,26 @@ test('conversational editor produces reviewable changes and creations without wr
   assert.deepEqual(documents(), all)
   assert.throws(() => editorChanges({ suggestions: [{ kind: 'document', path: '../.env', content: 'secret', reason: '' }] }, all), /可编辑/)
   assert.throws(() => editorChanges({ suggestions: [{ kind: 'canon', id: 'bad', characterId: 'missing', content: '', reason: '' }] }, all), /目标无效/)
+})
+
+test('editor offers two allowlisted actions and reserves custom dialogue without executing tools', async () => {
+  assert.deepEqual(editorActions(undefined), ['preview', 'save'])
+  for (const invalid of [[], ['save'], ['save', 'save'], ['download', 'back', 'save'], ['../.env', 'back'], ['toString', 'back'], ['save', ['back']]]) assert.throws(() => editorActions(invalid), /两个有效/)
+  const before = documents()
+  const result = await consultEditor({ message: '下载对话', draft: { changes: [{ content: 'still a draft' }] } }, async (agent, system, context) => {
+    assert.equal(agent, 'B')
+    assert.equal(context.availableActions.download, '下载')
+    assert.equal(context.draft.changes[0].content, 'still a draft')
+    return { reply: '可以下载了。', actions: ['download', 'back'], preserveDraft: true, questions: [], suggestions: [], preferenceSuggestion: '' }
+  })
+  assert.deepEqual(result.actions, ['download', 'back'])
+  assert.equal(result.preserveDraft, true)
+  assert.deepEqual(result.suggestions, [])
+  assert.deepEqual(documents(), before)
+  const save = await consultEditor({ message: '整理修改' }, async () => ({ reply: '先预览。', actions: ['preview', 'save'], questions: [], suggestions: [{ path: 'preferences.md', content: 'unadopted', reason: 'candidate' }] }))
+  assert.equal(save.preserveDraft, false)
+  assert.equal(save.suggestions[0].original, before.find((d) => d.path === 'preferences.md').content)
+  assert.deepEqual(documents(), before)
 })
 
 test.after(() => {

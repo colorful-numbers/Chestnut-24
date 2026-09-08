@@ -37,8 +37,14 @@ access, `/cast/artifact101` opens editing; public access opens reading instead.
 Set `NARRATIVE_DEPLOYMENT_MODE=preview` on public deployments to prohibit author
 document access and all file writes regardless of request headers or tokens.
 Public AI continuation still works through the configured provider endpoint.
-The local editor uses Artifact101's character display with a free text field,
-preview and save controls. Editing discussions and pending candidates restore
+The editor and reader share the same full-window `NarrativeStage` and
+`CharacterDisplay`, including portrait, scene, playback controls and dialogue box.
+Editing defaults to Preview / Save / a Custom dialogue input. B chooses the two
+operation slots; requesting a download offers Download / Back / Custom dialogue.
+Utilities and change comparisons occupy the existing text area, with no editor
+toolbar, sidebar or extra modal. Reading keeps its 1–3 story choices; its backlog
+provides access to custom dialogue and reading settings. Editing discussions,
+draft input, action slots and pending candidates restore
 from browser cache. The editor writes reviewed changes to
 the project filesystem; generated reading sessions stay in browser storage
 until exported as an independent ZIP or explicitly adopted locally. ZIP imports

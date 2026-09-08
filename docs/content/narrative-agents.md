@@ -156,7 +156,9 @@ outcome the story actually needs, and leave earlier player choices consequential
 
 - Fixed openings keep the existing sentence, backlog, auto-play, expression,
   background and BGM controls. `@agent` hands off the visited transcript; readers
-  may also enter free continuation from the toolbar. The backdrop and sprite
+  may open custom dialogue from the existing backlog. Reading settings, including
+  interlocutor, duration, saves and rewind, occupy the original dialogue box.
+  The backdrop and sprite
   can change between generated beats, and long beats are split for the text box.
 - Choose an interlocutor before the first generated turn. The interlocutor is
   fixed for that session so A never inherits another conversation accidentally.
@@ -179,7 +181,9 @@ outcome the story actually needs, and leave earlier player choices consequential
 
 ## Independent Dialogue ZIP
 
-The dialogue archive is available in both reader and local editor toolbars.
+Ask Artifact101 for download, upload or editing history to receive the relevant
+choice. Reading offers these utilities inside its dialogue-box reading settings.
+There is no persistent archive toolbar or extra archive modal.
 It contains `manifest.json` and `history.json` inside a standard ZIP, generated
 and read by `fflate` in the browser. It includes all generated sessions and
 alternate futures, public character names, cached fixed-opening transcripts,
@@ -204,24 +208,34 @@ use an explicit data allowlist and never restore arbitrary local-storage keys.
 
 ## Writing With Artifact101
 
-The editor is a conversation with Artifact101 using `CharacterDisplay`, its
-portrait, scene and dialogue playback. Its default interaction area contains a
-free text field, **Preview changes**, and **Confirm save**, with no generated
-dialogue choices or source-file forms. Describe histories, new characters,
+Editor and reader use the same `NarrativeStage` and full-window `CharacterDisplay`,
+including portrait, scene, dialogue box, BGM, backlog and playback controls.
+Only choice generation and custom dialogue differ. Editing has three original
+choice slots: **Preview**, **Save**, and **Custom dialogue** (a text input).
+B returns exactly two distinct operation identifiers from `availableActions`;
+the input is always the third slot. For example, a download request produces
+**Download / Back / Custom dialogue**. Settings, history, new discussion, fixed
+opening and reading-scene adoption are contextual operations, not toolbar items.
+Only clicking a choice executes it; B cannot trigger a download or save itself.
+Before configuration, or after a failed request, Settings / Back remain available
+without a successful AI call. Describe histories, new characters,
 events or revisions in conversation. B locates the relevant documents and
 prepares complete replacements or creation proposals without writing files.
 
-**Preview changes** opens the before/after text after the discussion. It checks
+**Preview** places the before/after text inside the existing dialogue box. It checks
 current file revisions and enables saving only after a valid preview has loaded.
-The conversation's **Confirm save** saves the reviewed changes; individual
-changes can also be saved inside the preview. If a multi-file save fails partway,
+The conversation's **Save** saves the reviewed changes. No separate review modal
+or duplicate save button is added. If a multi-file save fails partway,
 the UI identifies how many changes were saved and retains the remaining changes.
 Updated candidates require a fresh preview. The author can return to conversation
 to revise the result. No model output or imported conversation constitutes a save.
 
 User messages are cached before inference, including canceled/failed requests;
 assistant replies and proposed content are cached when received. Reload restores
-the editing discussion, input and pending candidates. The dialogue ZIP includes
+the editing discussion, input, operation choices and pending candidates, but
+requires another preview before saving. Utility-only replies set `preserveDraft`
+to retain the current candidates and their original revisions. Returning from a
+utility restores the default choices. The dialogue ZIP includes
 discussion text and proposal text; transient review permissions and pending
 file-write state are not imported. Resuming an imported discussion clears the
 previous pending candidates so another conversation's changes cannot be saved.

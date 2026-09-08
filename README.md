@@ -41,8 +41,12 @@ with media under `public/characters/<id>/`. Shared future events live under
 `data/narrative/events/`.
 
 On a local deployment, enter Artifact101 to edit stories with the writing
-companion through the character display's text field. **Preview changes** and
-**Confirm save** are its default editing controls. The web version opens Artifact101 in reading mode and forbids all
+companion through the same full-window character display as reading. Its three
+default choice slots are **Preview**, **Save**, and **Custom dialogue** (an input).
+B selects the two operation slots from the conversation: asking to download
+offers **Download / Back / Custom dialogue**. Settings, history and previews
+appear inside the existing dialogue box, with no separate toolbar or modal.
+The web version opens Artifact101 in reading mode and forbids all
 project-file writes, even with an author token. Other character
 routes enter reading mode: A performs the addressed character using limited
 knowledge, then B checks the scene and supplies at most three choices. Generated
@@ -51,7 +55,9 @@ adoption in the local editor. **Dialogue ZIP** downloads or imports an independe
 archive of all reading sessions, fixed dialogue records and writing discussions.
 
 Copy `sample.env` to `.env.local` and configure the provider and A/B model ids,
-or use the model-settings dialog. Public deployments should set
+or ask Artifact101 for model settings; an unconfigured editor offers that choice
+without needing an AI request. Reading settings are reachable through the
+backlog's **Custom dialogue** entry. Public deployments should set
 `NARRATIVE_DEPLOYMENT_MODE=preview`; public AI calls use the server-configured
 provider endpoint. Requires a running Node server; local author saves
 require persistent writable project storage. See [Narrative agents](docs/content/narrative-agents.md)
