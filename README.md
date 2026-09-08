@@ -63,6 +63,13 @@ provider endpoint. Requires a running Node server; local author saves
 require persistent writable project storage. See [Narrative agents](docs/content/narrative-agents.md)
 for configuration, context rules, and current limitations.
 
+## Character Animation
+
+Qi and Artifact101 have animated hair, natural blinking, breathing and smooth
+expression transitions in dialogue. Motion is on by default, respects reduced
+motion, and can be switched to still artwork in the shortcuts/settings panel.
+See [Character animation](docs/LIVE2D_EXPERIMENT.md) for rigging and asset generation.
+
 ## Documentation
 
 The `docs/` directory is intended to be published as a GitHub Pages documentation site.

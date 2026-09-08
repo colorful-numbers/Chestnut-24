@@ -25,6 +25,15 @@ The public homepage should prioritize:
 - Author and generation endpoints: `pages/api/narrative/`
 - Media: `public/story-media/` and `public/characters/`
 
+## Character Animation
+
+Qi and Artifact101 use a Canvas 2D character rig with independently animated
+hair and facial parts, breathing, natural blinks and continuous expression
+transitions. The dialogue settings retain a saved still-art option, and reduced
+motion uses the original portrait. Touch devices support idle animation. The
+checked-in atlases need no extra runtime dependencies; see
+[Character animation](LIVE2D_EXPERIMENT.md) for authoring and validation.
+
 ## Definition Surface
 
 The `/defn` route lists world-setting terms parsed from markdown. Inline labels written as `【term】` are linked by `components/DefinitionText.jsx` when the term exists in `data/definitions/`.

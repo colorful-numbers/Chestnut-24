@@ -5,8 +5,8 @@ import Typing from './Typing'
 import RichText from './RichText'
 import DefinitionText from './DefinitionText'
 import BgmPlayer from './BgmPlayer'
-import LayeredCharacterPuppet, { moodFromExpression } from './LayeredCharacterPuppet'
-import { PUPPET_RIGS } from '../lib/puppetRigs'
+import LayeredCharacterPuppet from './LayeredCharacterPuppet'
+import { PUPPET_RIGS, resolvePuppet } from '../lib/puppetRigs'
 import { EFFECTS } from '../lib/effects'
 
 const AUTO_DELAY = 1100
@@ -94,8 +94,7 @@ export default function CharacterDisplay({
   const [showHints, setShowHints] = useState(false)
   const [hideUi, setHideUi] = useState(false)
   const [speedKey, setSpeedKey] = useState('normal')
-  // Opt-in experimental motion. Off on the server and on first paint so the
-  // still images are always what renders until the reader asks for more.
+  // Hydrate from the still portrait, then honor the saved motion preference.
   const [motionOn, setMotionOn] = useState(false)
   const [puppetFailed, setPuppetFailed] = useState(false)
   const [progressReady, setProgressReady] = useState(false)
@@ -118,17 +117,21 @@ export default function CharacterDisplay({
 
   // Restore the saved motion preference once on mount, then persist on change.
   useEffect(() => {
-    const saved = typeof window !== 'undefined' && window.localStorage.getItem(MOTION_STORAGE_KEY)
-    if (saved === 'on') setMotionOn(true)
+    try {
+      const saved = window.localStorage.getItem(MOTION_STORAGE_KEY)
+      setMotionOn(saved !== 'off')
+    } catch {
+      setMotionOn(true)
+    }
   }, [])
 
   const toggleMotion = () => {
     setMotionOn((current) => {
       const next = !current
       if (next) setPuppetFailed(false)
-      if (typeof window !== 'undefined') {
+      try {
         window.localStorage.setItem(MOTION_STORAGE_KEY, next ? 'on' : 'off')
-      }
+      } catch { /* The preference still applies for this visit. */ }
       return next
     })
   }
@@ -192,13 +195,10 @@ export default function CharacterDisplay({
   const expressionSrc = hideSprite
     ? ''
     : (rawExpression || copy.defaultExpressionSrc || character.mainCg)
-  // A puppet is only ever used when the character has a measured rig, the reader
-  // has turned motion on (or the page asked for it), and the rig has not failed.
-  // Everything else falls through to the still expression images below.
   const puppetOffered = Boolean(PUPPET_RIGS[character.id])
-  const puppetEnabled = puppetOffered && (motionOn || experimentalPuppet) && !puppetFailed
+  const puppetEnabled = Boolean(resolvePuppet(character.id, expressionSrc))
+    && (motionOn || experimentalPuppet) && !puppetFailed
   const puppetSrc = expressionSrc
-  const puppetMood = moodFromExpression(expressionSrc)
 
   // Resolve how the node's choices are presented, rolled once per node visit
   // (keyed on stateId) so the outcome stays stable while the node's lines play.
@@ -594,12 +594,11 @@ export default function CharacterDisplay({
         <div className="character-stage__sprite-layer" aria-hidden="true">
           {puppetEnabled && !hideSprite && puppetSrc && (
             <LayeredCharacterPuppet
-              key={`puppet-${character.id}-${puppetSrc}`}
+              key={`puppet-${character.id}`}
               src={puppetSrc}
               alt={copy.mainAlt}
-              mood={puppetMood}
               characterId={character.id}
-              speaking={!lineDone && Boolean(currentText.trim())}
+              speaking={!lineDone && !instant && !skipping && speedKey !== 'instant' && Boolean(currentText.trim())}
               onUnavailable={() => setPuppetFailed(true)}
             />
           )}

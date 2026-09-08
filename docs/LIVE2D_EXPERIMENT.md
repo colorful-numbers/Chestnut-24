@@ -1,148 +1,95 @@
-# Lightweight Character Motion Experiment
+# Character Animation
 
-Branch: `live2d`
+The dialogue stage animates Qi and Artifact101 by default with a small Canvas 2D
+mesh renderer. This is a custom Live2D-style rig, not a Cubism model or SDK.
+It uses the approved portraits, including all nine existing expressions.
 
-## Question
+## Parts And Motion
 
-Can the dialogue stage animate AI-generated character art on computing-limited
-devices without requiring a separate CG for every expression?
+Each expression has a lossless WebP atlas containing a body with separated
+features, two outer hair locks, a mouth, and (for open-eyed expressions) two eye
+patches and two closed eyelids. Artifact101's happy artwork already has closed
+eyes and retains that expression. Facial positions and contours are measured
+separately for every portrait; they are never percentages of the dialogue stage.
+Small skin patches and closed lashes are reconstructed from the source artwork.
+These are authored 2D approximations, not recovered hidden anatomy.
 
-## Findings
+A continuous mesh bends around the neck and chest while leaving the feet fixed.
+Hair tips follow a damped spring and independent idle motion; their roots remain
+attached. Breathing, head tilt and blink intervals respond to the current
+expression. Blinks close faster than they reopen. Mouth motion follows the
+active typewriter line and settles when it finishes or is skipped; it is not
+synchronized to recorded speech. No microphone, camera or inference is needed.
 
-### Cubism Web
+Expression changes dissolve complete rendered groups over 420ms while preserving
+the blink clock, hair velocity and pose. Rapid interruptions start from a snapshot
+of the current blend. Delayed texture loads cannot restore an older expression.
+New portraits are not shown until their texture has loaded and pixels are drawn.
 
-The official Cubism Web runtime is a practical renderer after a model exists,
-but it does not turn a flat generated image into a model. Cubism imports a PSD
-whose character parts have already been separated, creates an ArtMesh for each
-part, and requires deformation and motion authoring in Cubism Editor. The web
-runtime then loads the exported `.model3.json`, `.moc3`, textures, motions, and
-expressions.
+## Rendering And Fallback
 
-AI generation can supply the source illustration, but a Cubism path still needs
-layer separation and rigging. It also adds a proprietary Core runtime and a
-publication-license review before release.
+- `components/LayeredCharacterPuppet.jsx`: React lifecycle and reduced-motion updates.
+- `lib/puppet/runtime.mjs`: texture loading, transitions, rendering and cleanup.
+- `lib/puppet/draw.mjs`: continuous mesh and independent facial/hair parts.
+- `lib/puppet/motion.mjs`: time-based spring, blink, speech and mood parameters.
+- `lib/puppet/rigs.json`: generated source-space bounds and atlas coordinates.
+- `lib/puppetRigs.js`: exact expression allowlist and atlas resolution.
+- `public/characters/rigs/<character>/<expression>.webp`: generated media.
 
-Sources:
+The renderer runs at up to 30fps, caps each backing store at 1024 x 1536 pixels,
+and retains at most two decoded expression textures. Hidden documents and
+portraits outside the viewport stop requesting frames. Touch devices keep idle
+motion; pointer look only follows a mouse or pen. Resize changes the rendering
+resolution without changing the model's coordinate space.
 
-- https://docs.live2d.com/en/cubism-editor-manual/psd-import/
-- https://docs.live2d.com/en/cubism-editor-tutorials/import/
-- https://docs.live2d.com/en/cubism-sdk-manual/use-framework-web/
-- https://github.com/Live2D/CubismWebFramework
-- https://www.live2d.com/en/sdk/license/
+The existing shortcuts/settings panel offers `Character motion` / `立绘动态`.
+The choice persists under `chestnut-character-motion`; an existing `off` choice
+remains off. Reduced-motion users, unsupported canvases, unrigged expressions,
+and failed or timed-out atlas loads retain the original still artwork. Changing
+the OS motion preference while the page is open immediately updates the renderer.
+`EMPTY` still removes the portrait. Cast cards continue to use their main CG.
 
-### Pixi Live2D Display
+The active canvas exposes `data-puppet-runtime="decomposed-mesh-2d"`,
+`data-ready`, `data-expression`, and `data-parts` for browser checks.
 
-`pixi-live2d-display` reduces integration work and supports Cubism 2 and 4 model
-files, but it is an unofficial wrapper around the same exported Live2D assets.
-It does not remove the PSD separation and rigging step.
+## Regenerating Media
 
-Source: https://github.com/guansss/pixi-live2d-display
+The site build uses the checked-in atlases; Python is only needed when reauthoring
+parts. The source portraits are never overwritten. Install Pillow and numpy in a
+Python environment, then run:
 
-### Single-Image Neural Animation
+```sh
+python scripts/puppet/build_assets.py --preview .next/puppet-preview
+```
 
-Talking Head Anime 3 can animate one transparent 512 x 512 upright anime
-character, which is close to the desired content pipeline. Its own documentation
-requires PyTorch with CUDA and a recent powerful Nvidia GPU. LivePortrait also
-uses PyTorch, pretrained weights, and GPU-oriented inference. Both are better
-suited to an offline asset-production service or an optional server renderer
-than to this site's constrained client runtime.
+Edit `scripts/puppet/landmarks.json` for eye/mouth bounds and neck pivots,
+`eye_contours.json` for eyelash boundaries, and `hair_polygons()` in the builder
+for outer hair contours. Add every supported expression explicitly. Inspect the
+open/closed previews and the full figure at both ends of the head/hair motion
+before checking in the regenerated atlas and manifest together. New character
+art must be measured; a filename alone does not create a working rig.
 
-Sources:
+The body uses a coarse continuous mesh; only the outer locks are independently
+separated. Large head turns, braid/finger articulation, new expressions beyond
+the approved artwork, and phoneme lip sync require additional authored assets.
 
-- https://github.com/pkhungurn/talking-head-anime-3-demo
-- https://github.com/KlingAIResearch/LivePortrait
+## Verification
 
-## Branch Prototype
+```sh
+npm run test:narrative
+npm run build
+npm start
+node scripts/puppet/verify-browser.mjs
+```
 
-`LayeredCharacterPuppet` is the single renderer for every character. It draws the
-current expression image as three masked planes bound to a
-lower-body / torso / head hierarchy:
+The browser check needs an externally installed `playwright` package and Chromium.
+It does not add a production dependency. `PUPPET_PLAYWRIGHT` may point to that
+package's `index.mjs`; `PUPPET_BROWSER_CHANNEL=msedge` uses installed Edge.
+`PUPPET_TEST_URL` overrides `http://localhost:3000`. The test uses isolated browser
+contexts and a locally intercepted rendering fixture; it does not edit story
+files or contact an AI provider. Screenshots are written to `.next/puppet-qa/`.
 
-- the expression images already in the repo; no new art, no per-frame CGs;
-- no canvas, WebGL, WASM, neural weights, or new package dependency;
-- breathing and pointer-driven head motion through compositor transforms only;
-- pointer updates throttled through `requestAnimationFrame` and eased, so a fast
-  cursor cannot snap the neck;
-- no idle JavaScript loop; the browser owns the breathing animation;
-- the existing still-image renderer stays the default; the puppet is opt-in from
-  the dialogue settings panel and falls back to the still renderer whenever the
-  device, the user's motion preference, or the image load says no.
-
-This is not presented as real Cubism. It measures how much presence the site can
-gain before accepting Cubism's authoring and licensing costs.
-
-### Plane Masks And Joints
-
-The joint geometry per character lives in `lib/puppetRigs.js` as percentages of
-the rendered sprite height, measured off the artwork rather than guessed. A
-character with no entry there has no puppet at all, and its motion toggle is
-hidden.
-
-Two properties make the decomposition hold together:
-
-**Complementary alpha masks, not hard clips.** Each plane is cut with a
-`linear-gradient` mask, and the ramps are complementary — wherever the head plane
-fades out, the torso plane beneath it has already faded in. At rest the three
-planes recompose the source image exactly, with no visible seam and no
-double-drawn band. Hard `clip-path` edges cannot do this: they tear the moment a
-joint moves, which is what forces clipped rigs to use amplitudes too small to
-see.
-
-**Pivots inside the blend bands.** Each plane rotates about a pivot placed in the
-middle of its blend band. Rotation produces zero displacement at the pivot and
-grows with distance from it, so the crossfade region sees almost no relative
-motion while the visible swing happens out at the top of the head, where there is
-no plane underneath to ghost against. Translation is deliberately kept small,
-because unlike rotation it displaces the joint too.
-
-Amplitudes are expressed as fractions of the measured character height, published
-by the component as `--puppet-h`, so the rig reads the same on a narrow stage and
-a wide one instead of being tuned for one viewport.
-
-### Renderer Toggle and Fallback
-
-`CharacterDisplay` exposes a "character motion" on/off setting in the shortcuts
-panel, persisted per device in `localStorage` under `chestnut-character-motion`.
-It is off by default, and the toggle only appears for characters that actually
-have a puppet.
-
-The still renderer is never removed from the component, so every path that is
-not an explicitly enabled, working puppet lands on artwork that is known to
-work. Characters with no puppet, coarse pointers, reduced-motion users, low-core
-devices, and any puppet image that fails to load all render the plain expression
-image and keep the expression crossfade.
-
-### What The Rig Does And Does Not Do
-
-The three planes give posture: the character breathes, and the head leads the
-cursor and settles back. Every plane draws the same expression image, so a change
-of expression is still a change of source art, exactly as before.
-
-The rig deliberately does **not** synthesise facial features. An earlier version
-painted CSS ellipses over the art for eyelids, pupils, and a mouth; measured
-against the actual illustrations those landed on the cheeks and chin, because
-hardcoded percentages cannot track where a given character's features sit. Eyes,
-mouth, hands, coat, and hair tails need real source-layer separation with clean
-artwork hidden under each moving joint — not overlays guessed in CSS.
-
-The stage exposes `data-puppet-runtime="layered-bone-css"` so browser tests can
-distinguish the rig from the still-image fallback.
-
-Measured on the 1440x900 production build, with the character rendered 741px
-tall: breathing moves the torso ~6.4px, and a full-width pointer sweep moves the
-head ~20px horizontally and ~47px vertically. The predecessor rig moved ~2px,
-which is why it read as static.
-
-## Recommended Pipeline
-
-1. Prefer an existing approved neutral transparent portrait when one is already
-   available; generate a replacement only when the source cannot be rigged.
-2. Use this branch's compositor puppet as the default low-resource renderer.
-3. For important characters, separate the same approved art into a layered PSD,
-   rig it once in Cubism Editor, and export a `.model3.json` package.
-4. Add a lazy Cubism adapter that activates only when a model package exists and
-   the device passes a performance check.
-5. Keep the compositor puppet as the reduced-motion and low-memory fallback.
-
-This hybrid path reduces expression-CG production immediately without claiming
-that AI generation has eliminated rigging.
+Automated checks cover asset coverage, blinking, spring stability, emotion
+settling, planted feet, stale loads, rapid transitions, visibility cleanup,
+load failures, route health, touch layout, saved motion choices and live
+reduced-motion changes. Full-art blink and hair previews cover every expression.

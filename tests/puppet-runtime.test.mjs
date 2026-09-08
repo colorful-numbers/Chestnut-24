@@ -1,0 +1,95 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { createPuppetRuntime } from '../lib/puppet/runtime.mjs'
+
+const rig = JSON.parse(fs.readFileSync(new URL('../lib/puppet/rigs.json',import.meta.url))).qi.neutral
+
+function environment(t) {
+  const originals = Object.fromEntries(['window','document','Image'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]))
+  const events = new Map(), frames = new Map(), timers = new Map(), images = []
+  let counter = 0
+  const addEventListener = (name,callback) => events.set(name,callback)
+  const removeEventListener = (name) => events.delete(name)
+  const context = () => new Proxy({}, {get: (target,key) => key in target ? target[key] : () => {}, set:(target,key,value) => {target[key]=value;return true}})
+  const canvas = () => ({width:600,height:900,dataset:{},getContext:()=>context(),getBoundingClientRect:()=>({left:0,top:0,width:600,height:900})})
+  globalThis.window = {
+    devicePixelRatio:3, addEventListener, removeEventListener,
+    requestAnimationFrame:callback=>{const id=++counter;frames.set(id,callback);return id},
+    cancelAnimationFrame:id=>frames.delete(id),
+    setTimeout:callback=>{const id=++counter;timers.set(id,callback);return id},
+    clearTimeout:id=>timers.delete(id),
+  }
+  globalThis.document = {hidden:false,createElement:canvas,addEventListener,removeEventListener}
+  globalThis.Image = class { constructor() {this.width=1536;this.height=2300;images.push(this)} }
+  t.after(() => {
+    for (const [key,descriptor] of Object.entries(originals)) {
+      if (descriptor) Object.defineProperty(globalThis,key,descriptor)
+      else delete globalThis[key]
+    }
+  })
+  const paint = (time=100) => { const pending=[...frames.values()]; frames.clear(); pending.forEach(callback=>callback(time)) }
+  return {events,frames,timers,images,canvas,paint}
+}
+
+test('a late texture cannot roll back an expression and first readiness waits for painted pixels',t=>{
+  const env = environment(t)
+  const canvas=env.canvas(), errors=[]
+  let ready=0
+  const runtime=createPuppetRuntime(canvas,{
+    characterId:'qi',resolve:(_,src)=>({...rig,expression:src,atlas:`/${src}.webp`}),
+    input:()=>({}),onReady:()=>ready++,onError:error=>errors.push(error),
+  })
+  runtime.setExpression('neutral')
+  const stale=env.images[0].onload
+  runtime.setExpression('uncertain')
+  env.images[1].onload()
+  stale()
+  assert.equal(canvas.dataset.expression,'uncertain')
+  assert.equal(ready,0)
+  env.paint()
+  assert.equal(ready,1)
+  runtime.setExpression('focused')
+  env.images[2].onload()
+  env.paint(140)
+  runtime.setExpression('happy')
+  env.images[3].onload()
+  env.paint(180)
+  assert.equal(canvas.dataset.expression,'happy')
+  assert.equal(ready,1)
+  runtime.dispose()
+  assert.equal(env.frames.size,0)
+  assert.equal(env.events.size,0)
+  assert.equal(env.timers.size,0)
+  assert.deepEqual(errors,[])
+})
+
+test('hidden documents stop scheduling frames and resume without replaying hidden time',t=>{
+  const env=environment(t)
+  const runtime=createPuppetRuntime(env.canvas(),{
+    characterId:'qi',resolve:()=>({...rig,expression:'neutral',atlas:'/neutral.webp'}),
+    input:()=>({}),onReady:()=>{},onError:()=>assert.fail('Unexpected texture failure'),
+  })
+  runtime.setExpression('neutral'); env.images[0].onload(); env.paint()
+  document.hidden=true; env.events.get('visibilitychange')()
+  assert.equal(env.frames.size,0)
+  document.hidden=false; env.events.get('visibilitychange')()
+  assert.equal(env.frames.size,1)
+  env.paint(3600000)
+  runtime.dispose()
+  assert.equal(env.frames.size,0)
+})
+
+test('failed and timed-out textures report a recoverable fallback without starting animation',t=>{
+  const env=environment(t), errors=[]
+  const runtime=createPuppetRuntime(env.canvas(),{
+    characterId:'qi',resolve:(_,src)=>({...rig,expression:src,atlas:`/${src}.webp`}),
+    input:()=>({}),onReady:()=>assert.fail('A failed texture must never be ready'),onError:error=>errors.push(error.message),
+  })
+  runtime.setExpression('neutral'); env.images[0].onerror()
+  runtime.setExpression('uncertain'); [...env.timers.values()][0]()
+  assert.equal(errors.length,2)
+  assert.ok(errors.every(message=>message.includes('puppet/texture')))
+  assert.equal(env.frames.size,0)
+  runtime.dispose()
+})

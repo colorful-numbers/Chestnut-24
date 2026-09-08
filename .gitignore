@@ -3,6 +3,8 @@ node_modules/
 out/
 build/
 coverage/
+__pycache__/
+*.pyc
 
 .env.local
 .env.development.local

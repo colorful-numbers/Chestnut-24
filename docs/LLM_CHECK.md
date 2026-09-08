@@ -2,6 +2,22 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-09 Character Animation Round
+
+- Covered all nine approved expressions with measured facial parts and hair
+  atlases. Checked open/closed renders and desktop/touch stage alignment.
+- 31 tests and the final production build passed. Production browser checks
+  passed for six routes, persistent expression animation, the saved toggle,
+  live reduced-motion changes, touch layout and failed-asset still fallback.
+- Root cause: three copies of one portrait had no independent facial/hair
+  layers, and expression-keyed remounts reset the rig. Replaced both paths.
+- README, docs/readme and the animation guide match the checked-in asset builder
+  and runtime. No new production package, environment variable or service.
+- Port 3000 was checked before starting the preview; only this round's server
+  was restarted. Existing unrelated narrative changes were preserved and are
+  excluded from the character-animation commit. No secrets or build output added.
+- No deployment or remote push. The preview uses the final production build.
+
 ## 2026-09-08 Shared Character UI Round
 
 - Both modes use NarrativeStage / CharacterDisplay with identical layout and

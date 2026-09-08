@@ -1,5 +1,31 @@
 # Progress Log
 
+## 2026-09-09
+
+### Decomposed Character Animation
+
+- Replaced the three masked portrait planes with a continuous Canvas 2D mesh
+  and separately extracted hair, eyes, closed lids and mouth. All nine approved
+  Qi/Artifact101 expressions have checked-in lossless atlases and measured rigs.
+- Added damped hair motion, natural blinking, breathing, typewriter mouth motion
+  and expression-dependent posture. Expression dissolves preserve motion and
+  handle rapid interruptions and stale texture loads without remounting.
+- Enabled motion by default while retaining saved still-art choices, live
+  reduced-motion support, unknown-art and failed-texture fallback. Touch devices
+  keep idle animation; hidden/offscreen canvases stop their frame loops.
+- Added a reproducible Python asset builder and a browser verification script.
+  Python tools and Playwright are authoring/test dependencies only. Updated the
+  animation guide, README and project overview. No source portraits were changed.
+
+Verification: 31 tests passed and the final production build passed. Edge checks
+against the production server covered `/`, `/defn`, `/fragments`, `/cast`, both
+dialogue routes, pointer response, expression continuity, saved motion settings,
+runtime reduced-motion changes, a 390 x 844 touch viewport and texture failure.
+All nine expressions were rendered with open/closed eyes and hair displacement
+for visual inspection; no page errors were reported. This remains a custom
+Live2D-style rig with approximated eyelids and outer locks, not a Cubism export
+or recorded-speech lip-sync system. Existing narrative edits remain separate.
+
 ## 2026-09-08
 
 ### Shared Character UI And Contextual Editor Choices
