@@ -1,5 +1,40 @@
 # Progress Log
 
+## 2026-09-08
+
+### Local Conversational Editing, Web Preview, And Dialogue ZIP
+
+- Public requests now open reading preview and retain AI continuation while
+  author document access, editor-model calls and project writes are rejected.
+  The author token cannot unlock web editing. Direct localhost access retains
+  editing; `NARRATIVE_DEPLOYMENT_MODE=preview` locks public deployments even
+  behind a reverse proxy. Public model endpoints cannot be overridden.
+- Replaced the source-editor layout with Artifact101's `CharacterDisplay`.
+  The default interaction area contains a free text field, preview and save
+  controls. Conversation can prepare character/event creation and story changes.
+  Before/after previews check revisions; only explicit saves write files.
+- Author messages, replies and suggestions are automatically cached. Pending
+  editing context restores on reload. Existing generated episodes can be brought
+  into conversation as material for review and possible canonical adoption.
+- Added browser-only independent ZIP archives containing all viewpoints,
+  generated futures, fixed dialogue transcripts/progress and writing discussions.
+  Imported conflicts fork instead of replacing prior futures; unknown characters
+  remain readable as archived text. Imports never write project files and exclude
+  credential/settings storage. Added archive size, format and quota checks.
+- Added `fflate` and updated configuration, guides and access tests. Unit tests
+  use temporary fixtures; real model quality remains dependent on the configured
+  provider. No generated fixture text is adopted as story canon.
+
+Verification: production build and 20 focused tests passed. Browser checks
+covered text-field conversation, preview-gated saving, reply/candidate restoration
+after reload, and downloading then uploading a ZIP. The save check used an
+explicit fixture returning identical source text; the story file stayed unchanged.
+Fixed archive discussion deduplication after observing message ids differ from
+the archive's normalized records. Public-host HTTP checks returned 403 for
+author GET/POST/PUT and editor generation; cast props disabled editing. Main
+routes returned 200. Browser access to the network-IP preview was unavailable,
+so the public access boundary was verified through HTTP and unit tests.
+
 ## 2026-09-07
 
 ### Added The Two-Agent Writing And Reading Workspace

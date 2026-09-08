@@ -7,17 +7,20 @@ import DefinitionText from '../../components/DefinitionText'
 import { useI18n } from '../../lib/i18n'
 import { getCharacters } from '../../data/characters/index.js'
 import { getDefinitions } from '../../lib/definitions'
+import { deploymentAccess } from '../../lib/narrative/access.mjs'
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ req, res }) {
+  res.setHeader('Cache-Control', 'private, no-store')
   return {
     props: {
       definitions: getDefinitions(),
       characters: getCharacters(),
+      canEdit: deploymentAccess(req).canEdit,
     },
   }
 }
 
-export default function CastPage({ definitions, characters }) {
+export default function CastPage({ definitions, characters, canEdit }) {
   const { locale, t } = useI18n()
 
   return (
@@ -46,7 +49,7 @@ export default function CastPage({ definitions, characters }) {
                   <div className="cast-dossier__copy">
                     <h2>{copy.title}</h2>
                     <p><DefinitionText definitions={definitions}>{copy.body}</DefinitionText></p>
-                    <span className="cast-dossier__cta">{character.id === 'artifact101' ? '进入故事编辑' : '以此视角阅读'}<ArrowRight size={17} /></span>
+                    <span className="cast-dossier__cta">{character.id === 'artifact101' && canEdit ? '进入故事编辑' : '以此视角阅读'}<ArrowRight size={17} /></span>
                   </div>
                 </Link>
               )

@@ -36,7 +36,10 @@ The homepage should be treated as a visual novel surface first:
 
 ## Narrative Workspace (Current Override)
 
-- `/cast/artifact101` opens the author editor; other cast routes open reading
+- `/cast/artifact101` opens the author editor only for direct localhost access;
+  public access opens reading and must reject author APIs, even with a token.
+  `NARRATIVE_DEPLOYMENT_MODE=preview` is an unconditional author-access lock.
+  Other cast routes open reading
   with a separate player viewpoint and interlocutor. Cast routes use server
   rendering so new characters do not require a build.
 - The source of truth is `data/narrative/characters/<id>/`, with shared events
@@ -47,12 +50,22 @@ The homepage should be treated as a visual novel surface first:
   into its old full-window modal. Keep existing playback controls functional.
   Generated scenes use valid local expressions, backgrounds, and local BGM
   tracks from `data/characters/index.js`; a `none` track stops music.
+- Local editing also uses `CharacterDisplay`. Its default interaction area is
+  a free text field plus preview/save controls, not generated choices or a file
+  editor. B prepares revisions and new characters/events from conversation.
+  Cache author messages before inference and replies when received. A preview
+  must load before saving; changed candidates require a fresh preview.
 - A receives its addressed character's available records and observed history.
   B separately receives global records and reviews the scene before returning
   1–3 choices. Do not pass B's hidden rationale or events into A or page data.
 - Only an explicit editor save changes canon or preferences. Model suggestions
   are reviewable drafts; reader episodes remain local sessions until adopted.
   Respect file revisions and preserve alternate futures on rewind.
+- ZIP history import/export runs entirely in the browser. Include all viewpoints,
+  fixed dialogue records, reading progress and writing discussions, but never
+  settings or credential storage. Imports merge into cache, not project files.
+- Public generation may only use the server-configured inference endpoint;
+  a player-supplied endpoint must never receive unpublished model context.
 - Model and context rules: `docs/content/narrative-agents.md`. Configuration:
   `sample.env`; no real `.env` or credentials may be committed. Server keys must
   not be forwarded to browser-overridden API endpoints.

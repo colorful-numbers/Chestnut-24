@@ -1,8 +1,11 @@
 import AnimationContainer from './AnimationContainer'
 import CharacterAnimationScene from './CharacterAnimationScene'
 import SeamlessCorridor from './SeamlessCorridor'
+import { useEffect, useState } from 'react'
 
 export default function CharacterGateway({ copy, locale, characters }) {
+  const [canEdit, setCanEdit] = useState(false)
+  useEffect(() => { fetch('/api/narrative/config').then((res) => res.json()).then((value) => setCanEdit(value.canEdit === true)).catch(() => {}) }, [])
   const featuredCharacters = ['artifact101', 'qi']
     .map((id) => characters.find((character) => character.id === id))
     .filter(Boolean)
@@ -29,6 +32,7 @@ export default function CharacterGateway({ copy, locale, characters }) {
             >
               <CharacterAnimationScene
                 character={item}
+                canEdit={canEdit}
                 characterCopy={characterCopy}
                 copy={copy}
                 controls={controls}

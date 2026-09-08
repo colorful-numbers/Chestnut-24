@@ -1,7 +1,8 @@
 # Character Histories And Narrative Agents
 
-The cast now has two modes. `/cast/artifact101` opens the writing workspace;
-other character routes open a reading session from that character's viewpoint.
+The cast now has two modes. On direct localhost access, `/cast/artifact101`
+opens the writing workspace. On the web it opens a reading preview and hides
+all author entry points. Other routes open a reading session from that character's viewpoint.
 The viewpoint and the character being addressed are separate selections. A
 newly created character is immediately available on `/cast` without a rebuild.
 
@@ -17,6 +18,7 @@ NARRATIVE_API_BASE_URL=https://api.openai.com/v1
 NARRATIVE_API_KEY=
 NARRATIVE_MODEL_A=
 NARRATIVE_MODEL_B=
+NARRATIVE_DEPLOYMENT_MODE=auto
 NARRATIVE_EDITOR_TOKEN=
 ```
 
@@ -28,15 +30,22 @@ non-secret defaults and whether a server key is present. Changing the endpoint
 requires an explicit browser key; the server never sends its environment key
 to an overridden address. Credentials do not enter exported stories.
 
-The author workspace and all generation requests require either a
-direct loopback request with a localhost host, or `NARRATIVE_EDITOR_TOKEN` in
-the settings dialog. Set a token before remote use. Supplying a provider key
-alone does not grant access to unpublished agent context. Fixed public openings
-remain readable without a token. This is a trusted, single-author filesystem
-workspace, not a multi-user permissions system; its author token also grants
-editing access. A public reader service would need separate reader identities,
-permissions, and trusted provider configuration before protecting secrets from
-untrusted players who control an inference endpoint.
+`NARRATIVE_DEPLOYMENT_MODE=auto` allows editing only when the socket address,
+host and any forwarded address identify direct localhost access. Cloud hosts
+and public requests enter preview mode. Set `NARRATIVE_DEPLOYMENT_MODE=preview`
+on public deployments, especially behind a reverse proxy: it disables author
+document reads, all POST/PUT file writes and editor-model calls even if a caller
+supplies the correct author token or a localhost host. An optional
+`NARRATIVE_EDITOR_TOKEN` protects the local workspace only. It never unlocks
+public editing. UI visibility and server authorization use the same decision.
+
+Preview mode still supports AI reading and local history. Public callers can
+supply a key and model ids, but the endpoint is fixed to the server's
+`NARRATIVE_API_BASE_URL`; browser attempts to redirect unpublished context to
+another endpoint are rejected. Empty keys use the configured server key.
+Local author calls retain endpoint overrides. Model-based spoiler protection
+remains dependent on model behavior; the preview boundary guarantees no author
+API access or project writes, not perfect semantic secrecy in generated prose.
 
 Generated requests send the applicable story records and dialogue to the
 configured provider. Provider retention and availability depend on that service.
@@ -114,8 +123,9 @@ opening is a reference account, not an automatic sentence-level chronology.
 
 ## Scheduled Events
 
-Use the editor's **Add event** form. New events start as candidates with no
-invented date. A confirmed scheduled event has, for example, these fields:
+Describe the event to Artifact101 in the editor's text field. It prepares an
+event document for preview without inventing a date. A confirmed scheduled
+event has, for example, these fields:
 
 ```text
 status: confirmed
@@ -153,32 +163,72 @@ outcome the story actually needs, and leave earlier player choices consequential
   Start another story for a different interlocutor. Cross-session shared-world
   viewpoint switching is not implemented; imports must match the current
   viewpoint. The design log's broader shared-world idea remains future work.
-- Accepted episodes, actions, media, choices, story time, and the opening
+- Accepted episodes, actions, media references, choices, story time, and the opening
   transcript are saved to browser local storage. Generation and export never
   mark the episode canonical. Storage failure is visible and export remains
-  available. JSON import/export supports moving the session to another device.
+  available. **Dialogue ZIP** transfers all viewpoints and discussion history
+  between deployments. Legacy single-session JSON imports are still accepted.
 - Selecting an earlier episode does not erase its later episodes. Continuing
   from there creates a new session id and retains the previous future. Browser
   reload restores the selected session's saved position; line-level progress
   is saved separately for each generated episode.
-- In the editor, select a local episode to prepare a canonical document with
-  the preceding generated context and source-session references. Review and
-  edit it, optionally ask B to check it, then explicitly save it. Inconsistent
+- In the editor, attach a local episode as conversation material, including
+  preceding generated context and source-session references. Ask B to check
+  and prepare it for adoption, then preview and explicitly save it. Inconsistent
   alternate futures must be resolved by the author before shared adoption.
+
+## Independent Dialogue ZIP
+
+The dialogue archive is available in both reader and local editor toolbars.
+It contains `manifest.json` and `history.json` inside a standard ZIP, generated
+and read by `fflate` in the browser. It includes all generated sessions and
+alternate futures, public character names, cached fixed-opening transcripts,
+line/backlog progress, and writing discussions including recorded suggestions.
+Model settings, keys, author tokens, project files and media binaries are not
+collected. Full story text is self-contained; replayed art/music references
+still use the site's existing assets. Characters absent from the current site
+remain readable as text in the archive without creating a project profile.
+
+Uploading a ZIP previews its record counts, then merges into browser cache on
+confirmation. It does not upload to the server or adopt any canon. Identical
+sessions are not duplicated; a differing session with the same id receives new
+session/episode ids while retaining its line progress. Existing reading
+positions are retained. Imported writing discussions are available in the
+archive; the local editor can explicitly resume one. Current drafts are not
+part of dialogue history and remain in their existing separate local cache.
+
+Both compressed and uncompressed archive content are limited to 10MB. Unknown
+ZIP entries, malformed records and unsupported versions are rejected before
+cache writes. A partial storage-quota failure rolls back the import. Archives
+use an explicit data allowlist and never restore arbitrary local-storage keys.
 
 ## Writing With Artifact101
 
-The editor can modify histories, opening chapters, global framing, agent rules,
-events and preferences. It can create characters and prepare canonical scenes.
-The B companion reads current project documents and the current unsaved draft,
-asks up to three questions, and can propose complete replacements for existing
-documents. A proposed preference update is also a draft. Reviewing a suggestion
-does not write it; **Confirm save** performs the write.
+The editor is a conversation with Artifact101 using `CharacterDisplay`, its
+portrait, scene and dialogue playback. Its default interaction area contains a
+free text field, **Preview changes**, and **Confirm save**, with no generated
+dialogue choices or source-file forms. Describe histories, new characters,
+events or revisions in conversation. B locates the relevant documents and
+prepares complete replacements or creation proposals without writing files.
+
+**Preview changes** opens the before/after text after the discussion. It checks
+current file revisions and enables saving only after a valid preview has loaded.
+The conversation's **Confirm save** saves the reviewed changes; individual
+changes can also be saved inside the preview. If a multi-file save fails partway,
+the UI identifies how many changes were saved and retains the remaining changes.
+Updated candidates require a fresh preview. The author can return to conversation
+to revise the result. No model output or imported conversation constitutes a save.
+
+User messages are cached before inference, including canceled/failed requests;
+assistant replies and proposed content are cached when received. Reload restores
+the editing discussion, input and pending candidates. The dialogue ZIP includes
+discussion text and proposal text; transient review permissions and pending
+file-write state are not imported. Resuming an imported discussion clears the
+previous pending candidates so another conversation's changes cannot be saved.
 
 Saves use a content revision so another editor's newer text is not overwritten.
-After a conflict, reload the documents, compare the latest source, and select
-it as the comparison base while keeping the local draft. Saving remains an
-explicit action after that comparison.
+After a conflict, compare the latest source in the preview and return to the
+conversation for B to prepare a new candidate against the current revision.
 Previous file contents are kept in ignored `.narrative-local/revisions/` for
 manual recovery. No agent response can directly select arbitrary filesystem
 paths. Saved documents immediately affect the next generation; new profiles
@@ -195,7 +245,8 @@ adapter. No deployment or storage migration is performed by this change.
 
 Run `npm run test:narrative` for context isolation, future-knowledge filtering,
 event-boundary checks, malformed output, provider credential routing, author
-access, concurrent edits, path limits, and rewind-history tests. Fixtures use a
+access, concurrent edits, path limits, ZIP round-trips, cache merging, malformed
+archives, conversational proposals and rewind-history tests. Fixtures use a
 temporary story directory and do not add characters to the real manuscript.
 
 For a local UI test, `node tests/mock-narrative-provider.mjs 4317` starts an

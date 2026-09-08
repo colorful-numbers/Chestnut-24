@@ -21,8 +21,9 @@ process.chdir(fixture)
 const { generateEpisode, validateEpisode, validateReview } = await import('../lib/narrative/engine.mjs')
 const { saveDocument, createCharacter, documents, characterDocuments, revisionOf } = await import('../lib/narrative/store.mjs')
 const { providerSettings, complete } = await import('../lib/narrative/provider.mjs')
-const { requireAuthor, sameOrigin } = await import('../lib/narrative/access.mjs')
+const { requireAuthor, sameOrigin, deploymentAccess, generationSettings } = await import('../lib/narrative/access.mjs')
 const { historyOf, validateImport, episodeCharacter } = await import('../lib/narrative/client.mjs')
+const { editorChanges } = await import('../lib/narrative/editor.mjs')
 
 const episode = { title: '测试场景', elapsedMinutes: 2, beats: [{ text: '这是一段仅用于验证数据流的测试文字。'.repeat(30), speaker: 'beta', expression: 'EMPTY', background: '', bgm: 'none' }] }
 const review = { approved: true, reason: 'PRIVATE_REASON', choices: [{ label: '继续交谈', action: '继续交谈' }], occurredEvents: ['meeting'] }
@@ -83,16 +84,33 @@ test('provider parses compatible response and does not disclose upstream errors'
   await assert.rejects(() => complete('A', 'JSON', {}, settings, async () => ({ ok: false, status: 401, text: async () => 'secret' })), /HTTP 401/)
 })
 
-test('author access requires loopback or a configured token, and rejects foreign origins', () => {
+test('author access is local only; a token never unlocks public project files', () => {
   const original = process.env.NARRATIVE_EDITOR_TOKEN
   delete process.env.NARRATIVE_EDITOR_TOKEN
   try {
     requireAuthor({ headers: { host: 'localhost:3100' }, socket: { remoteAddress: '127.0.0.1' } })
-    assert.throws(() => requireAuthor({ headers: { host: 'example.com' }, socket: { remoteAddress: '127.0.0.1' } }), /作者访问口令/)
+    assert.throws(() => requireAuthor({ headers: { host: 'example.com' }, socket: { remoteAddress: '127.0.0.1' } }), /网页版/)
     assert.throws(() => sameOrigin({ headers: { host: 'localhost:3100', origin: 'https://other.example' } }), /来源/)
     process.env.NARRATIVE_EDITOR_TOKEN = 'test-token'
-    requireAuthor({ headers: { host: 'example.com', 'x-narrative-token': 'test-token' }, socket: { remoteAddress: '192.0.2.1' } })
+    assert.throws(() => requireAuthor({ headers: { host: 'example.com', 'x-narrative-token': 'test-token' }, socket: { remoteAddress: '192.0.2.1' } }), /网页版/)
+    requireAuthor({ headers: { host: 'localhost:3100', 'x-narrative-token': 'test-token' }, socket: { remoteAddress: '127.0.0.1' } })
   } finally { if (original === undefined) delete process.env.NARRATIVE_EDITOR_TOKEN; else process.env.NARRATIVE_EDITOR_TOKEN = original }
+})
+
+test('deployment detection fails closed for public, forwarded and forced-preview requests', () => {
+  const local = { headers: { host: 'localhost:3000', 'x-forwarded-for': '::1', 'x-forwarded-host': 'localhost:3000' }, socket: { remoteAddress: '::1' } }
+  assert.equal(deploymentAccess(local, {}).canEdit, true)
+  assert.equal(deploymentAccess(local, { NARRATIVE_DEPLOYMENT_MODE: 'preview' }).canEdit, false)
+  assert.equal(deploymentAccess(local, { VERCEL: '1' }).canEdit, false)
+  assert.equal(deploymentAccess({ ...local, headers: { ...local.headers, 'x-forwarded-for': '192.0.2.1' } }, {}).canEdit, false)
+  assert.equal(deploymentAccess({ ...local, socket: { remoteAddress: '192.0.2.1' } }, {}).canEdit, false)
+})
+
+test('web reading can generate but cannot redirect context or enter editor mode', () => {
+  const req = { headers: { host: 'example.com' }, socket: { remoteAddress: '192.0.2.1' } }
+  assert.deepEqual(generationSettings(req, { mode: 'reader', settings: { apiKey: 'own-key', modelA: 'a', editorToken: 'unused' } }), { apiKey: 'own-key', modelA: 'a', modelB: undefined })
+  assert.throws(() => generationSettings(req, { mode: 'reader', settings: { baseURL: 'https://untrusted.invalid/v1' } }), /模型服务地址/)
+  assert.throws(() => generationSettings(req, { mode: 'editor' }), /网页版/)
 })
 
 test('file saves check revisions and prohibit traversal', () => {
@@ -120,6 +138,22 @@ test('generated media keeps EMPTY as a sprite sentinel and preserves all text wh
   assert.equal(rendered.locales.zh.lines['beat-0'].text.join(''), episode.beats[0].text)
   assert.ok(rendered.locales.zh.lines['beat-0'].expressions.every((value) => value === 'EMPTY'))
   assert.equal(rendered.locales.zh.graph['beat-0'].choices[0].to, '@agent:0')
+})
+
+test('conversational editor produces reviewable changes and creations without writing them', () => {
+  const all = documents()
+  const changes = editorChanges({ suggestions: [
+    { kind: 'document', path: 'preferences.md', content: 'A candidate', reason: 'Requested edit' },
+    { kind: 'character', id: 'new-chat-person', name: '候选人物', content: 'Author-provided history', reason: 'Requested character' },
+    { kind: 'event', id: 'new-event', content: '---\nstatus: candidate\n---\n待确定', reason: 'Requested event' },
+    { kind: 'canon', id: 'adoption', characterId: 'alpha', content: 'Review this scene', reason: 'Requested review' },
+  ] }, all)
+  assert.equal(changes[0].revision, all.find((d) => d.path === 'preferences.md').revision)
+  assert.equal(changes[0].original, all.find((d) => d.path === 'preferences.md').content)
+  assert.equal(changes.length, 4)
+  assert.deepEqual(documents(), all)
+  assert.throws(() => editorChanges({ suggestions: [{ kind: 'document', path: '../.env', content: 'secret', reason: '' }] }, all), /可编辑/)
+  assert.throws(() => editorChanges({ suggestions: [{ kind: 'canon', id: 'bad', characterId: 'missing', content: '', reason: '' }] }, all), /目标无效/)
 })
 
 test.after(() => {

@@ -1,144 +1,125 @@
-import { useEffect, useRef, useState } from 'react'
-import { readSessions, request } from '../../lib/narrative/client.mjs'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import CharacterDisplay from '../CharacterDisplay'
+import EditorReview from './EditorReview'
+import { CHAT_KEY, readSessions, request, episodeCharacter } from '../../lib/narrative/client.mjs'
+import { collectArchive, mergeArchive } from '../../lib/narrative/archive.mjs'
 
-const CHAT_KEY = 'chestnut-narrative-editor-chat-v1'
+const EDIT_KEY = 'chestnut-narrative-editor-state-v1'
 
-export default function NarrativeEditor({ settings, characters, onSettings, onOpening }) {
-  const [docs, setDocs] = useState([])
-  const [selected, setSelected] = useState(null)
-  const [draft, setDraft] = useState('')
-  const [message, setMessage] = useState('')
+export default function NarrativeEditor({ settings, character, characters, definitions, tracks, onSettings, onOpening, onArchive }) {
   const [messages, setMessages] = useState([])
-  const [answer, setAnswer] = useState(null)
+  const [message, setMessage] = useState('')
+  const [changes, setChanges] = useState([])
+  const [attachment, setAttachment] = useState(null)
   const [busy, setBusy] = useState(false)
-  const [saving, setSaving] = useState(false)
+  const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [newItem, setNewItem] = useState(null)
+  const [showReview, setShowReview] = useState(false)
+  const [reviewedChanges, setReviewedChanges] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
+  const [showStories, setShowStories] = useState(false)
   const [sessions, setSessions] = useState([])
-  const abort = useRef(null)
   const lock = useRef(false)
-  const drafts = useRef({})
-  const [draftsReady, setDraftsReady] = useState(false)
-  const latestDocument = selected && docs.find((doc) => doc.path === selected.path)
-  const hasConflict = latestDocument && latestDocument.revision !== selected.revision
-  const documentLabel = (file) => {
-    const parts = file.split('/')
-    if (parts[0] === 'characters') {
-      const name = characters.find((c) => c.id === parts[1])?.locales.zh.title || parts[1]
-      const chapter = { index: '开场', 'city-park': '城市公园', lighthouse: '灯塔' }[parts.at(-1).replace('.md', '')] || parts.at(-1).replace('.md', '')
-      return `${name} · ${parts[2] === 'memory.md' ? '背景与记忆' : parts[2] === 'canon' ? `正式剧情 / ${chapter}` : chapter}`
-    }
-    if (parts[0] === 'events') return `事件 · ${parts[1].replace('.md', '')}`
-    return { 'context.md': '作品全局设定', 'preferences.md': '作者写作偏好', 'prompts/a.md': 'A · 角色演绎规则', 'prompts/b.md': 'B · 叙事与选项规则', 'prompts/editor.md': '作品101 · 写作协作规则' }[file] || file
-  }
+  const abort = useRef(null)
+  const input = useRef(null)
 
-  const load = async () => {
+  useEffect(() => {
     try {
-      const value = await request('/api/narrative/documents', { settings }, 'GET')
-      setDocs(value.documents); setError('')
-    } catch (err) { setError(err.message) }
-    try { setSessions(readSessions()) } catch { setError('存档未载入：narrative/storage — 本地存档无法读取。') }
-  }
-  useEffect(() => {
-    load()
-    try { setMessages(JSON.parse(localStorage.getItem(CHAT_KEY) || '[]')) } catch { /* The author can continue without a previous discussion. */ }
+      const saved = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]')
+      if (!Array.isArray(saved) || saved.some((m) => !m || typeof m.text !== 'string' || !['user', 'assistant'].includes(m.role))) throw new Error('history')
+      setMessages(saved.map((m) => ({ ...m, id: m.id || crypto.randomUUID() })))
+      const draft = JSON.parse(localStorage.getItem(EDIT_KEY) || '{}')
+      setMessage(typeof draft.message === 'string' ? draft.message : '')
+      setChanges(Array.isArray(draft.changes) ? draft.changes : [])
+      setAttachment(draft.attachment || null)
+    } catch { setError('讨论未恢复：narrative/editor — 浏览器缓存格式无效，可通过对话 ZIP 恢复备份。') }
+    setReady(true)
     return () => abort.current?.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.editorToken])
-
-  useEffect(() => {
-    try { drafts.current = JSON.parse(localStorage.getItem('chestnut-author-drafts-v1') || '{}') } catch { drafts.current = {} }
-    setDraftsReady(true)
   }, [])
 
   useEffect(() => {
-    if (!draftsReady || !selected) return
-    drafts.current[selected.path] = { content: draft, revision: selected.revision }
-    try { localStorage.setItem('chestnut-author-drafts-v1', JSON.stringify(drafts.current)) } catch { setNotice('草稿未自动保存：narrative/storage — 浏览器存储不可用，请保存或复制原文。') }
-  }, [draft, selected, draftsReady])
+    if (!ready) return
+    try { localStorage.setItem(EDIT_KEY, JSON.stringify({ message, changes, attachment })) }
+    catch { setError('编辑草稿未缓存：narrative/editor — 浏览器空间不足，请下载对话 ZIP。') }
+  }, [message, changes, attachment, ready])
 
-  const select = (doc) => {
-    const saved = drafts.current[doc.path]
-    setSelected(saved ? { ...doc, revision: saved.revision } : doc)
-    setDraft(saved?.content ?? doc.content); setNewItem(null)
-    setNotice(saved && saved.content !== doc.content ? '已恢复此文件的本地草稿；保存前会检查项目版本是否变化。' : '')
+  const keep = (next) => {
+    setMessages(next)
+    try { localStorage.setItem(CHAT_KEY, JSON.stringify(next)); setNotice('编辑对话已自动保存在此浏览器') }
+    catch { setError('编辑对话未缓存：narrative/editor — 浏览器空间不足，请复制当前文字或下载对话 ZIP。') }
   }
-  const chat = async () => {
-    if (lock.current || !message.trim()) return
+  const chat = async (text = message, finish = false) => {
+    if (lock.current || saving || !text.trim()) return
     lock.current = true; setBusy(true); setError('')
+    const next = [...messages, { id: crypto.randomUUID(), role: 'user', text }]
+    keep(next); setMessage('')
     abort.current = new AbortController()
-    const input = message
     try {
-      const result = await request('/api/narrative/generate', { settings, mode: 'editor', message: input, history: messages.map((m) => ({ speaker: m.role === 'user' ? '作者' : '作品101', text: m.text })), draft: selected ? { path: selected.path, content: draft } : newItem ? { ...newItem, content: draft } : null }, 'POST', abort.current.signal)
-      const next = [...messages, { role: 'user', text: input }, { role: 'assistant', text: result.reply }]
-      setMessages(next); setAnswer(result); setMessage('')
-      try { localStorage.setItem(CHAT_KEY, JSON.stringify(next)) } catch { setNotice('讨论已生成：narrative/storage — 浏览器未能保存本次讨论，请复制需要保留的文字。') }
+      const result = await request('/api/narrative/generate', { settings, mode: 'editor', message: text, history: messages.map((m) => ({ speaker: m.role === 'user' ? '作者' : '作品101', text: m.text })), draft: { changes, attachment } }, 'POST', abort.current.signal)
+      const reply = [result.reply, ...result.questions].filter(Boolean).join('\n\n')
+      const details = result.suggestions.map((s) => `${s.reason}\n${s.path || s.name || s.id}\n${s.content}`).join('\n\n')
+      keep([...next, { id: crypto.randomUUID(), role: 'assistant', text: reply, details }])
+      setChanges(result.suggestions)
+      if (finish && result.suggestions.length) setShowReview(true)
     } catch (err) { setError(err.message) }
     finally { lock.current = false; setBusy(false) }
   }
-  const save = async () => {
-    setSaving(true); setError('')
+
+  const latest = [...messages].reverse().find((m) => m.role === 'assistant')
+  const display = useMemo(() => episodeCharacter(character, {
+    title: '与作品101一起写作', choices: [],
+    beats: [{ speaker: '作品101', text: latest?.text || '把你想修改的故事告诉我。我们可以从一段过去、一个人物，或一个未来会发生的事件开始。讨论完成后，我会准备修改预览，等你确认保存。', expression: character.locales.zh.defaultExpressionSrc || 'EMPTY', background: character.locales.zh.defaultBackground || '', bgm: character.locales.zh.defaultBgm?.id || 'none' }],
+  }, tracks), [character, latest, tracks])
+
+  const attach = (session, index) => {
+    const turns = session.turns.slice(0, index + 1)
+    setAttachment({ sourceSession: session.id, viewpoint: session.viewpointId, interlocutor: session.characterId, opening: session.opening, turns })
+    setMessage(`请检查我附上的「${turns.at(-1).title}」，与已有正式剧情比较，讨论是否可以采纳。`)
+    setShowStories(false); input.current?.focus()
+  }
+  const preview = () => changes.length ? setShowReview(true) : chat('请整理本次已讨论完成的修改，准备完整预览；还有未决定的问题则先问我。', true)
+  const newDiscussion = () => {
     try {
-      if (newItem) {
-        await request('/api/narrative/documents', { settings, ...newItem, content: draft, confirm: true })
-        setNewItem(null); setDraft(''); setSelected(null)
-      } else if (selected) {
-        const saved = await request('/api/narrative/documents', { settings, path: selected.path, revision: selected.revision, content: draft, confirm: true }, 'PUT')
-        setSelected(saved); setDraft(saved.content)
-      }
-      await load(); setNotice('已保存到项目故事库。新增人物可从角色页进入。')
+      mergeArchive(localStorage, collectArchive(localStorage, characters), characters)
+      keep([]); setMessage(''); setChanges([]); setAttachment(null); setReviewedChanges(null)
+      setNotice('已开始新的编辑对话，之前的讨论仍在对话 ZIP 档案中。')
     } catch (err) { setError(err.message) }
-    finally { setSaving(false) }
   }
-  const startNew = (kind) => {
-    setSelected(null)
-    setNewItem({ kind, id: '', name: '', characterId: characters.find((c) => c.id !== 'artifact101')?.id || 'artifact101' })
-    setDraft(kind === 'event' ? '---\nstatus: candidate\nat: \ncharacters: []\n---\n# 事件名称\n\n必须发生的结果：\n\n已建立的原因：\n\n发生前的条件：\n\n玩家可以改变：\n\n披露边界：\n' : '')
+  const saveReviewed = async () => {
+    if (lock.current || saving || !changes.length || reviewedChanges !== changes) return
+    lock.current = true; setSaving(true); setError('')
+    let completed = 0
+    const savedNames = []
+    try {
+      for (const change of changes) {
+        await request('/api/narrative/documents', { settings, ...change, confirm: true }, change.kind === 'document' ? 'PUT' : 'POST')
+        completed++; savedNames.push(change.name || change.path || change.id)
+      }
+    } catch (err) { setError(`${err.message} 已保存${completed}项，剩余修改仍待确认。`) }
+    finally {
+      if (completed) {
+        setChanges((items) => items.slice(completed))
+        keep([...messages, { id: crypto.randomUUID(), role: 'assistant', text: `已按你的确认保存：${savedNames.join('、')}。` }])
+      }
+      setReviewedChanges(null); setSaving(false); lock.current = false
+    }
   }
-  const promote = (session, index) => {
-    const turn = session.turns[index]
-    const source = session.turns.slice(0, index + 1).map((item) => `## ${item.title}\n\n玩家行动：${item.action}\n\n${item.beats.map((b) => `${b.speaker}：${b.text}`).join('\n\n')}`).join('\n\n')
-    setSelected(null)
-    setNewItem({ kind: 'canon', id: `scene-${turn.id}`, characterId: session.viewpointId })
-    setDraft(`---\nstatus: confirmed\nsourceSession: ${session.id}\nsourceEpisode: ${turn.id}\nviewpoint: ${session.viewpointId}\ninterlocutor: ${session.characterId}\nat: ${turn.storyTimeAfter || ''}\n---\n# ${turn.title}\n\n本记录保留该次游玩截至所选剧情的上下文。人物台词与主观判断不自动成为客观事实；保存前请核对与既有正式剧情是否兼容。\n\n${source}\n`)
-    setNotice('已载入待审正文。可以先让作品101检查，再确认保存为正式剧情。')
-  }
+  if (!ready) return <p className="narrative-loading">正在恢复编辑对话…</p>
   return <div className="narrative-editor">
-    <header className="narrative-toolbar"><span>作品101 · 故事编辑</span><button onClick={onSettings}>模型设置</button><button onClick={onOpening}>阅读固定开场</button><button onClick={load}>重新载入资料</button></header>
-    <div className="narrative-editor-grid">
-      <aside className="narrative-library">
-        <h2>故事资料</h2><div className="narrative-buttons"><button onClick={() => startNew('character')}>添加人物</button><button onClick={() => startNew('event')}>添加事件</button></div>
-        {docs.filter((d) => !d.path.endsWith('profile.json')).map((doc) => <button className={selected?.path === doc.path ? 'is-selected' : ''} key={doc.path} onClick={() => select(doc)}>{documentLabel(doc.path)}</button>)}
-        <h2>本地生成剧情</h2>
-        {!sessions.length && <p>阅读模式生成后，可以在这里选择正式剧情。</p>}
-        {sessions.map((s) => <details key={s.id}><summary>{characters.find((c) => c.id === s.viewpointId)?.locales.zh.title || s.viewpointId} · {s.turns.length} 段</summary>{s.turns.map((t, i) => <button key={t.id} onClick={() => promote(s, i)}>{i + 1}. {t.title} · 审阅</button>)}</details>)}
-      </aside>
-      <section className="narrative-document">
-        <h2>{newItem ? '准备添加' : selected ? '修改原文' : '从一段过去开始'}</h2>
-        {newItem && <div className="narrative-new-fields">
-          <label>文件标识<input value={newItem.id} placeholder="小写字母、数字和连字符" onChange={(e) => setNewItem({ ...newItem, id: e.target.value })} /></label>
-          {newItem.kind === 'character' && <label>人物姓名<input value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} /></label>}
-          {newItem.kind === 'canon' && <label>归属人物<select value={newItem.characterId} onChange={(e) => setNewItem({ ...newItem, characterId: e.target.value })}>{characters.map((c) => <option key={c.id} value={c.id}>{c.locales.zh.title}</option>)}</select></label>}
-        </div>}
-        {(selected || newItem) ? <>
-          {selected && <p>{documentLabel(selected.path)}</p>}
-          <textarea className="narrative-source" aria-label="故事原文" spellCheck="false" value={draft} onChange={(e) => setDraft(e.target.value)} />
-          {selected && <details><summary>查看修改前的原文</summary><pre>{selected.content}</pre></details>}
-          {hasConflict && <div className="narrative-suggestion"><p>修改尚未保存：narrative/editor — 项目原文已更新。请对照最新原文修改草稿，再确认保存。</p><details><summary>查看项目中的最新原文</summary><pre>{latestDocument.content}</pre></details><button onClick={() => { setSelected(latestDocument); setNotice('草稿已保留。请核对与最新原文的差异，再确认保存。') }}>以最新原文为基准继续核对</button></div>}
-          <div className="narrative-buttons"><button disabled={saving || hasConflict || (!newItem && draft === selected?.content)} onClick={save}>{saving ? '正在保存…' : newItem?.kind === 'canon' ? '确认保存为正式剧情' : '确认保存以上内容'}</button><button onClick={() => setMessage('请检查当前待保存文本的叙事一致性，指出实际矛盾，并提出最多三个值得我思考的问题。')}>请作品101检查</button></div>
-        </> : <p>选择人物的经历原文，或添加一个角色、一个未来事件。与作品101讨论后，建议会先进入可审阅的草稿。</p>}
-        {notice && <p role="status">{notice}</p>}
-        {error && <p role="alert" className="narrative-error">{error}</p>}
-      </section>
-      <section className="narrative-companion">
-        <h2>与作品101讨论</h2>
-        <div className="narrative-messages" aria-live="polite">{messages.map((m, i) => <article key={i}><strong>{m.role === 'user' ? '你' : '作品101'}</strong><p>{m.text}</p></article>)}</div>
-        {answer?.questions.length > 0 && <div className="narrative-questions">{answer.questions.map((q, i) => <p key={i}>{q}</p>)}</div>}
-        {answer?.suggestions.map((s, i) => <div className="narrative-suggestion" key={i}><p>{s.reason}</p><button onClick={() => { setSelected({ path: s.path, content: docs.find((d) => d.path === s.path)?.content || '', revision: s.revision }); setDraft(s.content); setNewItem(null) }}>审阅「{documentLabel(s.path)}」的建议</button></div>)}
-        {answer?.preferenceSuggestion && <div className="narrative-suggestion"><p>写作偏好建议：{answer.preferenceSuggestion}</p><button onClick={() => { const doc = docs.find((d) => d.path === 'preferences.md'); if (doc) { select(doc); setDraft(`${doc.content.trim()}\n\n${answer.preferenceSuggestion}\n`) } }}>审阅偏好更新</button></div>}
-        <form onSubmit={(e) => { e.preventDefault(); chat() }}><label>本次想讨论什么<textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={10000} placeholder="写下一段过去，或告诉我哪里还没有想清楚。" /></label><button disabled={busy || !message.trim()}>{busy ? '作品101正在阅读…' : '发送给作品101'}</button>{busy && <button type="button" onClick={() => abort.current?.abort()}>取消</button>}</form>
-      </section>
+    <header className="narrative-toolbar"><span>作品101 · 故事编辑</span><button onClick={onSettings}>模型设置</button><button disabled={busy || saving} onClick={newDiscussion}>新的编辑对话</button><button disabled={busy || saving} onClick={() => setShowHistory(true)}>编辑对话记录</button><button disabled={busy || saving} onClick={onArchive}>对话 ZIP</button><button disabled={busy || saving} onClick={onOpening}>阅读固定开场</button><button disabled={busy || saving} onClick={() => { try { setSessions(readSessions()); setShowStories(true) } catch { setError('剧情未载入：narrative/editor — 浏览器存档无法读取。') } }}>带入阅读剧情</button></header>
+    <div className="narrative-stage narrative-editor-stage">
+      <CharacterDisplay key={latest?.id || 'welcome'} character={display} locale="zh" definitions={definitions} autoOpen storageSuffix={`editor-${latest?.id || 'welcome'}`} composer={
+        <form className="narrative-editor-input" onSubmit={(e) => { e.preventDefault(); chat() }}>
+          <label htmlFor="editor-message">对作品101说<textarea id="editor-message" ref={input} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={10000} placeholder="告诉我你想怎样修改故事…" /></label>
+          <div className="narrative-buttons"><button disabled={busy || saving || !message.trim()} type="submit">{busy ? '作品101正在思考…' : '发送'}</button><button disabled={busy || saving} type="button" onClick={preview}>预览修改{changes.length ? ` (${changes.length})` : ''}</button><button disabled={busy || saving || !changes.length || reviewedChanges !== changes} type="button" onClick={saveReviewed}>{saving ? '正在保存…' : '确认保存'}</button>{busy && <button type="button" onClick={() => abort.current?.abort()}>取消</button>}{attachment && <button type="button" onClick={() => setAttachment(null)}>移除附带剧情</button>}<span role="status">{notice}</span></div>
+        </form>
+      } />
     </div>
+    {error && <p role="alert" className="narrative-error">{error}</p>}
+    {showReview && <EditorReview changes={changes} settings={settings} onReviewed={() => setReviewedChanges(changes)} onClose={() => setShowReview(false)} onRevise={() => { setShowReview(false); setMessage('请根据最新原文重新检查当前候选修改，解决冲突后准备新的预览。'); input.current?.focus() }} onSaved={(index, label) => { setChanges((items) => items.filter((_, i) => i !== index)); keep([...messages, { id: crypto.randomUUID(), role: 'assistant', text: `已按你的确认保存「${label}」。可以继续告诉我下一处修改。` }]) }} />}
+    {showHistory && <div className="narrative-modal" role="dialog" aria-modal="true" aria-label="编辑对话记录"><section className="narrative-settings narrative-archive"><div className="narrative-heading"><h2>编辑对话记录</h2><button onClick={() => setShowHistory(false)}>关闭</button></div>{messages.map((m) => <article key={m.id}><strong>{m.role === 'user' ? '你' : '作品101'}</strong><p>{m.text}</p>{m.details && <details><summary>当时的候选修改</summary><p>{m.details}</p></details>}</article>)}{!messages.length && <p>开始交谈后，消息会自动保存在这里。</p>}</section></div>}
+    {showStories && <div className="narrative-modal" role="dialog" aria-modal="true" aria-label="带入阅读剧情"><section className="narrative-settings"><div className="narrative-heading"><h2>带入阅读剧情</h2><button onClick={() => setShowStories(false)}>关闭</button></div><p>选择片段作为本次讨论的材料，作品101会先核对，不会直接采纳。</p>{sessions.map((s) => <details key={s.id}><summary>{characters.find((c) => c.id === s.viewpointId)?.locales.zh.title || s.viewpointId} · {s.turns.length} 段</summary>{s.turns.map((t, i) => <button key={t.id} onClick={() => attach(s, i)}>{t.title}</button>)}</details>)}</section></div>}
   </div>
 }

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import CharacterDisplay from '../CharacterDisplay'
-import { request, readSessions, saveSession, download, historyOf, episodeCharacter, validateImport } from '../../lib/narrative/client.mjs'
+import { request, readSessions, saveSession, rememberOpening, historyOf, episodeCharacter } from '../../lib/narrative/client.mjs'
 
-export default function NarrativeReader({ character, characters, definitions, tracks, settings, onSettings, onEditor }) {
+export default function NarrativeReader({ character, characters, definitions, tracks, settings, onSettings, onEditor, canEdit, onArchive }) {
   const [session, setSession] = useState(null)
   const [stage, setStage] = useState('opening')
   const [action, setAction] = useState('')
@@ -16,7 +16,11 @@ export default function NarrativeReader({ character, characters, definitions, tr
   const lock = useRef(false)
   const openingRef = useRef([])
   const sceneRef = useRef(null)
-  const rememberOpening = useCallback((value, scene) => { openingRef.current = value; sceneRef.current = scene }, [])
+  const recordOpening = useCallback((value, scene) => {
+    openingRef.current = value; sceneRef.current = scene
+    try { rememberOpening(`${character.id}:zh`, value, scene) }
+    catch { setError('对话未缓存：narrative/storage — 浏览器存储不可用，请下载已有对话。') }
+  }, [character.id])
   const counterpart = characters.find((c) => c.id === session?.characterId) || character
   const turn = session?.turns[session.cursor]
   const rendered = useMemo(() => turn ? episodeCharacter(counterpart, turn, tracks) : null, [counterpart, turn, tracks])
@@ -60,28 +64,19 @@ export default function NarrativeReader({ character, characters, definitions, tr
     } catch (err) { setError(err.message); setNotice('') }
     finally { setBusy(false); lock.current = false }
   }
-  const importFile = async (file) => {
-    try {
-      if (!file || file.size > 5000000) throw new Error('无法导入：narrative/storage — 文件需小于5MB。')
-      const value = validateImport(JSON.parse(await file.text()), characters)
-      if (value.viewpointId !== character.id) throw new Error('无法导入：narrative/storage — 请先进入该存档对应的人物视角。')
-      persist(value); setStage('generated')
-    } catch (err) { setError(err.message) }
-  }
   if (!session) return <p className="narrative-loading">正在读取本地故事…</p>
   return <div className="narrative-reader">
     <div className="narrative-toolbar">
-      <span>你的视角 · {character.locales.zh.title}</span>
+      <span>{canEdit ? '你的视角' : '网页预览'} · {character.locales.zh.title}</span>
       <button onClick={onSettings}>模型设置</button>
       <button disabled={busy} onClick={() => { if (stage === 'opening') { if (session.turns.length) setStage('generated'); else enter(openingRef.current) } else setStage('opening') }}>{stage === 'opening' ? onEditor ? '返回故事编辑' : '自由续写' : '固定开场'}</button>
-      {!onEditor && <Link href="/cast/artifact101">故事编辑</Link>}
+      {!onEditor && canEdit && <Link href="/cast/artifact101">故事编辑</Link>}
       <button disabled={busy} onClick={() => { setSession(fresh()); setStage('generated'); setNotice('已开始新的故事，旧存档仍然保留。') }}>新故事</button>
-      <button onClick={() => download(`chestnut-${session.id}.json`, session)}>导出存档</button>
-      <label className="narrative-file-button">导入存档<input aria-label="导入存档" type="file" accept="application/json,.json" disabled={busy} onChange={(e) => importFile(e.target.files[0])} /></label>
+      <button disabled={busy} onClick={() => onArchive(session)}>对话 ZIP</button>
     </div>
     <div className="narrative-reader-body">
       <div className="narrative-stage">
-        {stage === 'opening' && Object.keys(character.locales.zh.graph).length > 0 ? <CharacterDisplay key={`opening-${character.id}`} character={character} locale="zh" definitions={definitions} autoOpen onTranscript={rememberOpening} onAgent={(_, opening, scene) => enter(opening, scene)} /> : rendered ? <CharacterDisplay key={turn.id} storageSuffix={turn.id} character={rendered} locale="zh" definitions={definitions} autoOpen onAgent={(target) => generate(turn.choices[Number(target.split(':')[1])]?.action || action)} /> : <div className="narrative-empty"><span>未写下的下一页</span><h2>{counterpart.locales.zh.title}</h2><p>选择对话对象，写下你想采取的行动。</p></div>}
+        {stage === 'opening' && Object.keys(character.locales.zh.graph).length > 0 ? <CharacterDisplay key={`opening-${character.id}`} character={character} locale="zh" definitions={definitions} autoOpen onTranscript={recordOpening} onAgent={(_, opening, scene) => enter(opening, scene)} /> : rendered ? <CharacterDisplay key={turn.id} storageSuffix={turn.id} character={rendered} locale="zh" definitions={definitions} autoOpen onAgent={(target) => generate(turn.choices[Number(target.split(':')[1])]?.action || action)} /> : <div className="narrative-empty"><span>未写下的下一页</span><h2>{counterpart.locales.zh.title}</h2><p>选择对话对象，写下你想采取的行动。</p></div>}
       </div>
       <aside className="narrative-reader-panel">
         <label>对话对象<select disabled={busy || session.turns.length > 0} value={session.characterId} onChange={(e) => setSession({ ...session, characterId: e.target.value })}>{characters.map((c) => <option key={c.id} value={c.id}>{c.locales.zh.title}</option>)}</select></label>

@@ -2,6 +2,19 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-08 Preview And Conversational Editor Round
+
+- Public preview retains AI reading but denies all author APIs and file writes.
+  The local editor uses CharacterDisplay, free text, preview and save controls.
+- ZIP files are imported/exported only in the browser, preserve prior futures,
+  include editing discussions, and exclude settings and credential stores.
+- Twenty focused tests passed for context isolation, access, reviewable
+  creation proposals, ZIP round-trips, conflict preservation and quota rollback.
+- Final production and browser verification is recorded in the progress log.
+- Production build passed. Browser validation covered conversation, reload,
+  before/after preview, an unchanged-source save, and ZIP download/upload.
+  Public-host author endpoints returned 403; public cast props disabled editing.
+
 ## Common Errors In This Project
 
 1. Leaving dead links after removing a feature.

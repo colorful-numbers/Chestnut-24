@@ -82,7 +82,7 @@ export const siteCopy = {
       sections: [
         {
           heading: '我们收集的信息',
-          body: '阅读存档、讨论记录和一般设置保存在本机浏览器；自行填写的API密钥与作者口令仅保存在当前浏览器会话。生成请求会将所需资料与凭据发送到本站服务端，再调用配置的模型服务，其数据处理规则由该服务决定。作者确认保存的正文、事件和偏好写入项目文件，旧版本保留在服务端本地修订目录中。导出的阅读存档不包含API密钥。',
+          body: '阅读存档、讨论记录和一般设置保存在本机浏览器；自行填写的API密钥与作者口令仅保存在当前浏览器会话。生成请求会将所需资料与凭据发送到本站服务端，再调用配置的模型服务，其数据处理规则由该服务决定。只有本地编辑模式经作者预览并确认保存后，才会写入正文、事件和偏好；网页版禁止项目文件编辑。对话 ZIP 包含各视角存档、固定对话和写作讨论，不包含模型设置与API密钥。ZIP 导入只恢复浏览器缓存。',
         },
         {
           heading: '调试数据',
@@ -185,7 +185,7 @@ export const siteCopy = {
       sections: [
         {
           heading: 'Information We Collect',
-          body: 'Reading sessions, discussions, and general settings use local browser storage. Supplied API keys and author tokens use browser session storage. Generation sends required context and credentials to this server to call the configured provider, whose own data policies apply. Confirmed author saves write project files and retain prior versions in a local server revision directory. Exported reading sessions do not contain API keys.',
+          body: 'Reading sessions, discussions, and general settings use local browser storage. Supplied API keys and author tokens use browser session storage. Generation sends required context and credentials to this server to call the configured provider, whose own data policies apply. Only previewed, confirmed saves in local editing mode write project files; web preview forbids project editing. Dialogue ZIP archives include reading sessions, fixed conversations and editing discussions, but exclude model settings and API keys. ZIP imports restore browser cache only.',
         },
         {
           heading: 'Debugging Data',

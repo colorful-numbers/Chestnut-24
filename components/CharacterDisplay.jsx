@@ -75,6 +75,7 @@ export default function CharacterDisplay({
   onAgent,
   storageSuffix = '',
   onTranscript,
+  composer,
 }) {
   const copy = character.locales?.[locale] || character.locales?.zh
   const graph = copy.graph || {}
@@ -450,6 +451,7 @@ export default function CharacterDisplay({
 
   // Right-click toggles a clean "view the art" mode that hides the dialogue chrome.
   const onContextMenu = (event) => {
+    if (event.target.closest?.('[data-dialog-input]')) return
     event.preventDefault()
     setShowHints(false)
     setHideUi((current) => !current)
@@ -477,6 +479,7 @@ export default function CharacterDisplay({
     const onKeyDown = (event) => {
       const actions = actionsRef.current
       const target = event.target
+      if (target?.closest?.('[data-dialog-input]')) return
       const interactive = target && (
         ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName)
         || target.isContentEditable
@@ -512,6 +515,8 @@ export default function CharacterDisplay({
     const onBlur = () => actionsRef.current.stopSkip()
 
     const onWheel = (event) => {
+      if (composer) return
+      if (event.target.closest?.('[data-dialog-input]')) return
       const actions = actionsRef.current
       if (actions.showHints || actions.showBacklog) return
       event.preventDefault()
@@ -636,7 +641,9 @@ export default function CharacterDisplay({
           className="character-stage__bgm"
         />
 
-        {choicesShown && (
+        {composer && <div className="dialog-composer" data-dialog-input>{composer}</div>}
+
+        {!composer && choicesShown && (
           <div className="dialog-choices" aria-label={copy.choiceLabel}>
             {visibleChoices.map((choice) => (
               <button key={`${stateId}-${choice.to}`} type="button" onClick={() => choose(choice.to)}>

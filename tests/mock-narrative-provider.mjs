@@ -17,6 +17,7 @@ const server = http.createServer(async (req, res) => {
     } else if (role.includes('写作伴侣')) {
       const target = context.documents.find((d) => d.path === 'preferences.md')
       result = { reply: '本地测试：我已读取全局资料。以下建议仍需要作者审阅。', questions: ['这一事件发生前，人物已经知道哪些信息？'], suggestions: target ? [{ path: target.path, content: target.content + '\n\n测试建议，尚未保存。\n', reason: '验证建议审阅流程，不改变现有资料。' }] : [], preferenceSuggestion: '保留人物尚未说出口的想法。' }
+      if (context.message.includes('[save-noop]') && target) result = { reply: '本地测试：已准备与原文完全相同的内容，用于验证保存按钮。', questions: [], suggestions: [{ path: target.path, content: target.content, reason: '保存流程测试：原文保持一致。' }], preferenceSuggestion: '' }
     } else {
       result = { approved: true, reason: 'Internal fixture check', choices: ['继续询问', '停下来想一想', '谈谈眼前的事情'].map((label) => ({ label, action: label })), occurredEvents: context.dueEvents.map((e) => e.id) }
     }

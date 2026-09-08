@@ -1,12 +1,13 @@
 {
   "private": true,
   "scripts": {
-    "test:narrative": "node --test tests/narrative.test.mjs",
+    "test:narrative": "node --test tests/*.test.mjs",
     "build": "next build",
     "dev": "next dev",
     "start": "next start"
   },
   "dependencies": {
+    "fflate": "^0.8.2",
     "lucide-react": "^0.474.0",
     "next": "15.5.8",
     "react": "18.2.0",
