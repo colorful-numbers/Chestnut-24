@@ -2,6 +2,15 @@
 
 ## 2026-09-10
 
+- Custom-option helper text now uses a separate single-line ellipsis layer
+  within the input's available width. Long hints cannot wrap or affect textarea
+  scroll height; full hints remain accessible as descriptions and hover titles.
+  Typed drafts retain multiline growth and the five-line scroll limit.
+- Verified in headless Edge at 1440x900, 390x844 and 844x390, both collapsed
+  and focused, with a long generated-style hint and a nine-line draft. No empty
+  input Y overflow; clearing a draft restores the single-line space. 47 tests,
+  production build and main route checks passed. No inference or story writes.
+
 - Request progress renders only its latest entry instead of a scrolling list
   of three visible rows. Log messages and the separate save/error notice stay
   on one line with ellipsis; full text remains in the DOM and hover title.

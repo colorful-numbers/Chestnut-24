@@ -3,6 +3,7 @@ import { ArrowUp, Minimize2 } from 'lucide-react'
 import { DEFAULT_PLACEHOLDER } from '../../lib/narrative/dialogue.mjs'
 
 export default function DialogueComposer({ custom, expanded, onExpand, onCollapse }) {
+  const helper = custom.placeholder || DEFAULT_PLACEHOLDER
   const inputRef = useRef(null)
   const composing = useRef(false)
   const [height, setHeight] = useState(42)
@@ -36,7 +37,9 @@ export default function DialogueComposer({ custom, expanded, onExpand, onCollaps
     custom.onSubmit()
   }
   return <form className={`dialog-composer ${expanded ? 'is-expanded' : ''}`} onSubmit={event=>{event.preventDefault();submit()}} data-dialog-input>
-    <textarea ref={inputRef} rows={1} aria-label="自定义对话" placeholder={custom.placeholder || DEFAULT_PLACEHOLDER}
+    <div className="dialog-composer__field">
+    {!custom.value && <span className="dialog-composer__helper" aria-hidden="true">{helper}</span>}
+    <textarea ref={inputRef} rows={1} aria-label="自定义对话" aria-description={helper} title={helper}
       style={{height}} value={custom.value} disabled={custom.disabled} maxLength={custom.maxLength || 10000}
       onFocus={onExpand} onChange={event=>custom.onChange(event.target.value)}
       onCompositionStart={()=>{composing.current=true}} onCompositionEnd={()=>{composing.current=false}}
@@ -45,6 +48,7 @@ export default function DialogueComposer({ custom, expanded, onExpand, onCollaps
         if (event.key==='Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault();submit() }
         if (event.key==='Escape') { event.preventDefault();event.stopPropagation();onCollapse();inputRef.current?.blur() }
       }} />
+    </div>
     {expanded && <div className="dialog-composer__controls">
       <button type="button" aria-label="收起输入框" onClick={()=>{onCollapse();inputRef.current?.blur()}}><Minimize2 size={15}/></button>
       <button type="submit" aria-label="发送自定义对话" title="Ctrl / ⌘ + Enter" disabled={custom.disabled || !custom.value.trim()}><ArrowUp size={17}/></button>

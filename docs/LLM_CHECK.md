@@ -2,6 +2,18 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-10 Custom Helper Overflow
+
+- Root cause: native textarea placeholders wrapped independently of the
+  value-only height measurement. The hint is now an absolute single-line
+  ellipsis layer inside the input field, excluding controls from its width.
+- Headless Edge checks passed at desktop, mobile portrait and short landscape
+  sizes: collapsed/focused hints fit, empty inputs have no vertical scroll
+  overflow, and multiline drafts remain intact with a five-line scroll limit.
+- 47 tests, production build, main route checks and whitespace checks passed.
+  Updated the existing browser verification to read the accessible hint.
+  No new dependencies, private data changes or real-provider calls.
+
 ## 2026-09-10 Latest Request Log
 
 - Root cause: GenerationStatus mapped all progress entries into a scrolling

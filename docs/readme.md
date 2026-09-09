@@ -102,3 +102,7 @@ production preview alongside the development server; this keeps build files sepa
 
 Request progress shows only the latest log entry on one line, with ellipsis
 for long messages. The separate save/error notice also stays on one line.
+
+Custom-option helper text occupies one line and truncates with an ellipsis to
+fit the available option width, including while focused. Typed drafts retain
+their full text and expand through five lines before scrolling.
