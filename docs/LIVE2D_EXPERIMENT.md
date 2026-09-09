@@ -4,6 +4,25 @@ Qi and Artifact101 each use one neutral-pose model, one texture and a persistent
 Canvas 2D skeletal mesh renderer. This is a custom Live2D-style implementation;
 it does not produce proprietary Cubism `.moc3` files.
 
+## Interactive emotion sample
+
+Open `/cast/sample` to test Artifact101 alone with the same production renderer.
+All seven target emotions stay available, including during a transition. Controls
+provide 0.1x–1x playback, pause/resume, face enlargement, pointer following and
+speech motion. Changing targets while paused retains the exact intermediate pose;
+resuming eases from that pose. The expandable table reports actual painted values.
+
+This page uses no narrative loader, provider or story cache. It ignores the saved
+still-art toggle for this visit; reduced motion shows an explicit enable button.
+Texture failures show an error and retry instead of a substitute portrait. Links
+open the real binding manifest and 23-layer contact sheet. Ordinary character
+pages keep their existing motion preferences and static fallback.
+
+Run `node scripts/puppet/verify-sample.mjs` using the Playwright environment below.
+The test covers intermediate poses, pause, interrupted targets, all seven states,
+responsive controls, reduced motion, failed-texture recovery and one texture load
+with no expression portrait or narrative requests. Screenshots use OS temp storage.
+
 ## Inspect the actual artwork
 
 - Qi: `public/source/live2d/qi/qi.ora`, `layers-contact.png`, `assembled.png`.

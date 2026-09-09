@@ -2,6 +2,18 @@
 
 ## 2026-09-10
 
+- Added `/cast/sample` to inspect Artifact101 alone with the shared renderer.
+  Seven emotion targets remain clickable during transitions; slow playback,
+  pause, face enlargement and actual painted parameters expose intermediate poses.
+  The page uses no narrative provider or story cache. It reports load failures,
+  offers retry and makes reduced-motion activation explicit for the current visit.
+- Verified all seven states, intermediate pause/resume and target interruption,
+  one texture and no expression-image/API requests, desktop/portrait/landscape,
+  reduced motion and failed-load recovery in Edge against the production build.
+  Fixed the sample's mobile clipping with an independently scrolling control panel.
+  47 staged-snapshot tests (48 workspace tests), build and seven HTTP routes pass.
+  Existing author/access edits remain separate; no artwork or manuscript changes.
+
 - Custom-option helper text now uses a separate single-line ellipsis layer
   within the input's available width. Long hints cannot wrap or affect textarea
   scroll height; full hints remain accessible as descriptions and hover titles.

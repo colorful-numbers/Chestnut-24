@@ -82,6 +82,10 @@ Motion is on by default, respects reduced
 motion, and can be switched to still artwork in the shortcuts/settings panel.
 See [Character animation](docs/LIVE2D_EXPERIMENT.md) for rigging and asset generation.
 
+Open `/cast/sample` for an Artifact101-only emotion test: all seven targets,
+slow playback, pause, face enlargement and actual rig parameters. It uses the
+same renderer without narrative requests or replacement expression images.
+
 ## Documentation
 
 The `docs/` directory is intended to be published as a GitHub Pages documentation site.

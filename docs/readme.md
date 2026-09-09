@@ -48,6 +48,12 @@ arm, clothing and face layers. Emotion changes move the same rig. There are no
 extra runtime dependencies; see
 [Character animation](LIVE2D_EXPERIMENT.md) for authoring and validation.
 
+`/cast/sample` isolates Artifact101 in the shared renderer, with seven emotion
+targets, 0.1x–1x playback, pause and an actual-pose table for intermediate states.
+It has no narrative API or storage effects, exposes texture errors, and provides
+a per-visit reduced-motion override. Run `scripts/puppet/verify-sample.mjs` for
+the dedicated browser check.
+
 ## Definition Surface
 
 The `/defn` route lists world-setting terms parsed from markdown. Inline labels written as `【term】` are linked by `components/DefinitionText.jsx` when the term exists in `data/definitions/`.

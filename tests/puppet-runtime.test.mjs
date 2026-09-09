@@ -108,3 +108,28 @@ test('the texture deadline reports failure without scheduling animation',t=>{
   runtime.setExpression('neutral');[...env.timers.values()][0]()
   assert.equal(errors.length,1);assert.equal(env.frames.size,0);runtime.dispose()
 })
+
+test('sample slow playback and pause retain intermediate poses across interrupted emotion changes',t=>{
+  const env=environment(t), poses=[]
+  const controls={playbackRate:0.1,followPointer:false}
+  const runtime=createPuppetRuntime(env.canvas(),{
+    characterId:'qi',resolve:()=>rig,input:()=>controls,onReady:()=>{},
+    onError:error=>assert.fail(error.message),onFrame:frame=>poses.push(frame),
+  })
+  runtime.setExpression('happy');env.images[0].onload();env.paint(100)
+  assert.ok(poses.at(-1).pose.smile>0 && poses.at(-1).pose.smile<0.1)
+  assert.ok(poses.at(-1).pose.time<0.004)
+  controls.paused=true
+  const frozen=poses.at(-1).pose
+  runtime.setExpression('tired');env.paint(150);env.paint(200)
+  assert.equal(poses.at(-1).mood,'tired')
+  assert.deepEqual(poses.at(-1).pose,frozen,'pause freezes blink, hair, face and speech together')
+  controls.paused=false;env.paint(250)
+  assert.ok(poses.at(-1).pose.smile<frozen.smile)
+  assert.ok(poses.at(-1).pose.smile>-0.5,'resume must interpolate from the frozen pose')
+  assert.equal(env.images.length,1,'interruption must never fetch replacement art')
+  controls.playbackRate=1
+  for(let i=0;i<45;i++)env.paint(300+i*40)
+  assert.ok(Math.abs(poses.at(-1).pose.smile+0.5)<0.001)
+  runtime.dispose()
+})

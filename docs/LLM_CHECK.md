@@ -2,6 +2,22 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-10 Artifact101 Emotion Sample
+
+- `/cast/sample` uses the shared Canvas renderer and all seven emotion targets.
+  Real painted-state feedback, slow playback and pause expose intermediate poses;
+  new targets keep the same canvas and texture. No narrative or manuscript access.
+- Silent static fallback made animation failures hard to inspect. The sample
+  exposes unsupported/reduced-motion/load-error states and retry, with no portrait
+  substitution. Standard character preferences and fallback behavior are retained.
+- 47 tests passed in the isolated staged snapshot (48 in the working tree), plus
+  the production build and HTTP checks for seven routes. Edge checks covered all
+  states, real intermediate values, interruption while paused, desktop and mobile,
+  reduced-motion opt-in, failed-texture recovery and one image request. No page errors.
+- Fixed mobile control clipping before the final browser pass. Readme, overview
+  and animation guide updated. No new dependency, data changes or retained media;
+  browser screenshots are temporary. Unrelated access/settings edits are unstaged.
+
 ## 2026-09-10 Custom Helper Overflow
 
 - Root cause: native textarea placeholders wrapped independently of the
