@@ -2,6 +2,15 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-10 Latest Request Log
+
+- Root cause: GenerationStatus mapped all progress entries into a scrolling
+  list with a 3.9em height. It now renders the final entry with a 1.3em limit,
+  nowrap, hidden overflow and ellipsis. The separate notice also cannot wrap.
+- 47 tests and production build passed. HTTP smoke checks passed for /, /defn,
+  /fragments, /cast and /cast/artifact101. Whitespace check passed. Visual browser
+  layout and live inference were not evaluated. No authored data edits.
+
 ## 2026-09-09 Confirmed Narrative Migration
 
 - Author confirmed existing dates and multishot openings. Shared markers use

@@ -99,3 +99,6 @@ npm run build
 
 Set `CHESTNUT_BUILD_DIR=.next-qa` for both build and start when checking a
 production preview alongside the development server; this keeps build files separate.
+
+Request progress shows only the latest log entry on one line, with ellipsis
+for long messages. The separate save/error notice also stays on one line.

@@ -1,5 +1,15 @@
 # Progress Log
 
+## 2026-09-10
+
+- Request progress renders only its latest entry instead of a scrolling list
+  of three visible rows. Log messages and the separate save/error notice stay
+  on one line with ellipsis; full text remains in the DOM and hover title.
+- Removed log auto-scrolling. The shared status component applies this compact
+  presentation to editor and reader. No story data changed.
+- 47 tests, production build and five route HTTP checks passed. No live-provider
+  or visual browser evaluation; unrelated working-tree changes preserved.
+
 ## 2026-09-09
 
 ### Confirmed chronology and multishot examples
