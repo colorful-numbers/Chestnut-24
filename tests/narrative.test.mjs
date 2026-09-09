@@ -147,14 +147,14 @@ test('conversational editor produces reviewable changes and creations without wr
     { kind: 'document', path: 'preferences.md', content: 'A candidate', reason: 'Requested edit' },
     { kind: 'character', id: 'new-chat-person', name: '候选人物', content: 'Author-provided history', reason: 'Requested character' },
     { kind: 'event', id: 'new-event', content: '---\nstatus: candidate\n---\n待确定', reason: 'Requested event' },
-    { kind: 'canon', id: 'adoption', characterId: 'alpha', content: 'Review this scene', reason: 'Requested review' },
+    { kind: 'memory', id: '2090XXXX', characterId: 'alpha', content: 'Review this scene', reason: 'Requested review' },
   ] }, all)
   assert.equal(changes[0].revision, all.find((d) => d.path === 'preferences.md').revision)
   assert.equal(changes[0].original, all.find((d) => d.path === 'preferences.md').content)
   assert.equal(changes.length, 4)
   assert.deepEqual(documents(), all)
   assert.throws(() => editorChanges({ suggestions: [{ kind: 'document', path: '../.env', content: 'secret', reason: '' }] }, all), /可编辑/)
-  assert.throws(() => editorChanges({ suggestions: [{ kind: 'canon', id: 'bad', characterId: 'missing', content: '', reason: '' }] }, all), /目标无效/)
+  assert.throws(() => editorChanges({ suggestions: [{ kind: 'memory', id: '2090XXXX', characterId: 'missing', content: '', reason: '' }] }, all), /目标无效/)
 })
 
 test('editor offers two allowlisted actions and reserves custom dialogue without executing tools', async () => {

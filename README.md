@@ -36,9 +36,10 @@ Definition files live in `data/definitions/`, parallel to `data/sideStories/`.
 
 ## Character Displays
 
-Character histories and fixed openings live under `data/narrative/characters/<id>/`,
+Character memories and multishot dialogue examples live under `data/narrative/characters/<id>/`,
 with media under `public/characters/<id>/`. Shared future events live under
-`data/narrative/events/`.
+`data/narrative/events/`. Openings demonstrate voice and responses; their stories
+are compacted into dated memories and do not become fixed reader scenes.
 
 On a local deployment, enter Artifact101 to edit stories with the writing
 companion through the same full-window character display as reading. Its three
@@ -76,7 +77,7 @@ for configuration, context rules, and current limitations.
 Qi and Artifact101 have animated hair, natural blinking, breathing and smooth
 rig-driven facial expressions in dialogue. Each character has one unified model
 with independent hair, arms, clothing and facial PNG layers plus an editable
-OpenRaster master in `assets/live2d/`. Expressions move the same rig.
+OpenRaster master in `public/source/live2d/`. Expressions move the same rig.
 Motion is on by default, respects reduced
 motion, and can be switched to still artwork in the shortcuts/settings panel.
 See [Character animation](docs/LIVE2D_EXPERIMENT.md) for rigging and asset generation.
@@ -104,7 +105,7 @@ Homepage frame copy is bilingual.
 
 ## Agent Notes
 
-Canonical agent guidance is supplied by the root `AGENTS.md` submodule. Chestnut-24-specific rules live in `docs/AGENTS.md`, and the round-end checklist lives in `docs/LLM_CHECK.md`.
+Canonical agent guidance is supplied by the root `AGENTS.md` submodule. `CODEX.md` and `CLAUDE.md` include the project rules in [docs/AGENTS.md](docs/AGENTS.md). Read its author-data boundaries before development: code work does not authorize story changes. All retained media lives under `public/`, including source art in `public/source/`. The round-end checklist lives in `docs/LLM_CHECK.md`.
 
 ## Development
 

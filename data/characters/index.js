@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { parseCharacterChapters, parseCharacterMarkdown } from '../../lib/characters'
+import { parseFrontmatter } from '../../lib/markdown'
 
 const CHARACTERS_DIR = path.join(process.cwd(), 'data', 'narrative', 'characters')
 const PUBLIC_DIR = path.join(process.cwd(), 'public', 'characters')
@@ -116,43 +116,22 @@ const CHROME = {
 
 // --- Loader ----------------------------------------------------------------
 
-function readChapterFiles(rootDir, currentDir = rootDir) {
-  return fs.readdirSync(currentDir, { withFileTypes: true })
-    .flatMap((entry) => {
-      const absolute = path.join(currentDir, entry.name)
-      if (entry.isDirectory()) return readChapterFiles(rootDir, absolute)
-      if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.md')) return []
-      const relative = path.relative(rootDir, absolute).split(path.sep).join('/')
-      return [{
-        id: relative.replace(/\.md$/i, '').toLowerCase(),
-        source: fs.readFileSync(absolute, 'utf8'),
-      }]
-    })
-    .sort((left, right) => {
-      if (left.id === 'index') return -1
-      if (right.id === 'index') return 1
-      return left.id.localeCompare(right.id)
-    })
-}
-
+// Openings are server-side multishot examples. Only presentation metadata is
+// public; never serialize example prose or a dialogue graph into cast props.
 function loadLocaleDialogue(characterDir, lang, id) {
-  const chapterDir = path.join(characterDir, 'opening', lang)
-  if (fs.existsSync(chapterDir) && fs.statSync(chapterDir).isDirectory()) {
-    const chapters = readChapterFiles(chapterDir)
-    return parseCharacterChapters(chapters, { id, bgmMap: BGM })
+  const file = path.join(characterDir, 'opening', lang, 'index.md')
+  if (!fs.existsSync(file)) return null
+  const { frontmatter } = parseFrontmatter(fs.readFileSync(file, 'utf8'))
+  const expression = frontmatter.defaultExpression || ''
+  return {
+    title: frontmatter.title || id,
+    speaker: frontmatter.speaker || frontmatter.title || id,
+    starterNode: '', defaultNode: '', graph: {}, lines: {},
+    defaultExpressionSrc: expression && expression !== 'EMPTY'
+      ? expression.startsWith('/') ? expression : `/characters/${id}/${expression}` : '',
+    defaultBackground: '',
+    defaultBgm: BGM[frontmatter.defaultBGM] || null,
   }
-
-  const legacyFile = path.join(characterDir, `${lang}.md`)
-  if (fs.existsSync(legacyFile)) {
-    return parseCharacterMarkdown(fs.readFileSync(legacyFile, 'utf8'), { id, bgmMap: BGM })
-  }
-
-  const rootIndex = path.join(characterDir, 'index.md')
-  if (lang === 'zh' && fs.existsSync(rootIndex)) {
-    return parseCharacterMarkdown(fs.readFileSync(rootIndex, 'utf8'), { id, bgmMap: BGM })
-  }
-
-  return null
 }
 
 // Pick the still used by cast cards and previews (everything outside the live
@@ -200,7 +179,7 @@ export function getCharacters() {
           tracks: TRACK_NAMES[lang],
           title: parsed.title,
           speaker: parsed.speaker,
-          body: parsed.body,
+          body: profile.summary || '',
           starterNode: parsed.starterNode,
           defaultNode: parsed.defaultNode,
           defaultExpressionSrc: parsed.defaultExpressionSrc,

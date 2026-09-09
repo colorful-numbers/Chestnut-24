@@ -87,11 +87,11 @@ def mesh(bounds, bone, kind='part'):
 def build(character):
     folder = ROOT / 'public' / 'characters' / 'models' / character
     (folder / 'layers').mkdir(parents=True, exist_ok=True)
-    master = ROOT / 'assets' / 'live2d' / character
+    master = ROOT / 'public' / 'source' / 'live2d' / character
     master.mkdir(parents=True, exist_ok=True)
     source = Image.open(ROOT / 'public' / 'characters' / character / 'expression-neutral.png').convert('RGBA')
-    skin = Image.open(ROOT / 'output' / 'imagegen' / f'{character}-skin-plate.png').convert('RGBA')
-    under = key_green(Image.open(ROOT / 'output' / 'imagegen' / f'{character}-underbody.png'))
+    skin = Image.open(ROOT / 'public' / 'source' / 'imagegen' / f'{character}-skin-plate.png').convert('RGBA')
+    under = key_green(Image.open(ROOT / 'public' / 'source' / 'imagegen' / f'{character}-underbody.png'))
     visible = source.copy()
     features = []
     lm = LANDMARKS[character]['neutral']

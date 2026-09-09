@@ -13,7 +13,7 @@ test('both unified models contain separate art, valid meshes, bindings and edita
     assert.equal(model.version,2)
     const file=fs.readFileSync(new URL(`models/${character}/texture.webp`,root))
     assert.equal(file.toString('ascii',8,12),'WEBP')
-    assert.ok(fs.statSync(new URL(`../assets/live2d/${character}/${character}.ora`,import.meta.url)).size>10000)
+    assert.ok(fs.statSync(new URL(`../public/source/live2d/${character}/${character}.ora`,import.meta.url)).size>10000)
     for (const name of ['head','shirt','skirt','hair-back-left','hair-back-right','sleeve-left','sleeve-right','hand-right','eye-0','eye-1','lash-0','lash-1','brow-0','brow-1','mouth']) assert.ok(model.parts[name],name)
     assert.equal(new Set(model.drawOrder).size,Object.keys(model.parts).length)
     for (const [name,part] of Object.entries(model.parts)) {

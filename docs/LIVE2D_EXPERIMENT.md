@@ -6,8 +6,8 @@ it does not produce proprietary Cubism `.moc3` files.
 
 ## Inspect the actual artwork
 
-- Qi: `assets/live2d/qi/qi.ora`, `layers-contact.png`, `assembled.png`.
-- Artifact101: `assets/live2d/artifact101/artifact101.ora`, `layers-contact.png`, `assembled.png`.
+- Qi: `public/source/live2d/qi/qi.ora`, `layers-contact.png`, `assembled.png`.
+- Artifact101: `public/source/live2d/artifact101/artifact101.ora`, `layers-contact.png`, `assembled.png`.
 - Individual cropped transparent PNGs: `public/characters/models/<id>/layers/`.
 - Bindings, source-canvas positions, meshes and draw order: `public/characters/models/<id>/model.json`.
 - The same manifests are bundled in `lib/puppet/rigs.json` for synchronous setup.
@@ -61,7 +61,7 @@ npm run build
 ```
 
 The builder uses the checked-in original portraits and four generated
-underpaintings in `output/imagegen/`. No API or credential is needed to rebuild.
+underpaintings in `public/source/imagegen/`. No API or credential is needed to rebuild.
 `parts.py` contains traced boundaries and bone pivots; `eye_contours.json` and
 `landmarks.json` provide neutral facial landmarks. Commit PNGs, atlas, manifests
 and OpenRaster masters together after visually checking neutral and moving poses.

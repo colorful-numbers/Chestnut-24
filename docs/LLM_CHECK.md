@@ -2,6 +2,41 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-09 Confirmed Narrative Migration
+
+- Author confirmed existing dates and multishot openings. Shared markers use
+  2056XXXX, 2067XXXX, and 22830605; no date or timezone was invented.
+- Personal recollections remain distinct from shared events, dreams, optional
+  routes and nested fiction. Full lighthouse source is retained in examples;
+  the existing dated records hold compact versions. Yu siblings' prose unchanged.
+- 47 tests passed, including context/example isolation, calendar-date filtering,
+  memory adoption, stale revision checks, event precision and public-prop exclusion.
+  Production build passed; /, /defn, /fragments, /cast and both character routes
+  returned HTTP 200. Verified empty fixed graphs and no example prose in cast props.
+- Tests use temporary story directories; no live manuscript Save, inference
+  credentials, or real provider calls. Existing unrelated edits remain separate.
+  Source paths, author rules, guides and whitespace checked. No dependency change.
+- The isolated staged snapshot passed 46 tests; the working tree's 47th test
+  belongs to the pre-existing access/settings changes and is not in this commit.
+
+## 2026-09-09 Repository Organization Round
+
+- 44 tests passed, including repository media placement, dated memory revisions,
+  draft-only event proposals, partial-date event saves, and path rejection.
+- Production build passed with CHESTNUT_BUILD_DIR=.next-qa. HTTP checks passed
+  for /, /defn, /fragments, /cast, both existing character routes, one moved
+  source preview and one runtime model texture. No author Save used against
+  the manuscript. UI/model-provider behavior was not re-evaluated this round.
+- Verified all 53 moved media files against their original Git blob hashes.
+  Modified Python scripts compile; git diff --check passed after preserving
+  the repository's LF line endings. No artwork regeneration or dependency change.
+- Reviewed entry points, project rules, narrative/media guides, and media paths.
+  No private story records moved into public. Existing unrelated author/access
+  changes are preserved and unstaged. No credentials or build output added.
+- Concrete Qi and Miracle drafts remain in ignored local review storage.
+  Timeline and opening-layout confirmation remains outstanding; no authored
+  narrative changes adopted, no commit and no push.
+
 ## 2026-09-09 Unified Models And Dialogue Round
 
 - The old per-expression atlas approach did not meet the owner's single-model
@@ -83,6 +118,12 @@ Run this checklist at the end of every modification round.
 9. Serializing private narrative memories or future events into public cast props.
 10. Forwarding an environment API key to an overridden endpoint, or treating
     a generated suggestion as permission to update canon.
+11. Treating an application fix or file cleanup as permission to rewrite data.
+    Confirm proposed additions; obtain explicit approval for edits to prose,
+    dates, prompts, profiles, preferences, and other authored data.
+12. Keeping media outside public, or duplicating character history across
+    memory.md, memory, canon and openings. Follow the project layout and obtain
+    approval before migrating existing narrative text or resolving conflicting years.
 
 ## End-Of-Round Check
 

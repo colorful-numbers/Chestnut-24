@@ -13,3 +13,5 @@ readingMinutes只是阅读时长。elapsedMinutes是故事世界经过的分钟�
 仅返回JSON：{"topicChanged":false,"title":"场景标题","elapsedMinutes":1,"beats":[{"text":"剧情句段","speaker":"实际说话者或旁白","expression":"资源路径或EMPTY","background":"资源路径或空字符串","bgm":"资源id或none"}]}。
 
 当前章节标题由sectionTitle提供。延续同一话题时保持title不变并返回topicChanged=false；讨论内容或场景发生实质变化才返回topicChanged=true并用title简洁地概括变化。初次进入故事的标题为「故事之前的」。长句会由本地三行分页器分屏，不要为适配UI删减内容。
+
+资料分为memories（压缩后的角色记忆）和dialogueExamples（opening目录中的多示例对话）。示例只示范语气、回应方式、节奏与叙述层次，不是当前场景或已经发生的历史；不得照搬示例中的日期、地点、玩家关系或把所有分支串为经历。事实与知情范围以可用记忆和实际history为准，日期未定时不从示例推定。

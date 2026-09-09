@@ -5,6 +5,7 @@
 ## Documentation Map
 
 - [Project overview](readme.md)
+- [Development boundaries and repository layout](AGENTS.md)
 - [Add side stories](content/side-stories.md)
 - [Add characters and dialogue](content/characters.md)
 - [Narrative agents, editing, and reading](content/narrative-agents.md)

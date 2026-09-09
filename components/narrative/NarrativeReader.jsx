@@ -105,7 +105,6 @@ export default function NarrativeReader({ character, characters, definitions, tr
     <details><summary>剧情回溯 · {session.turns.length} 段</summary><p>从之前的片段续写，会保留原未来并另存故事。</p>{session.turns.map((item, index) => <button key={item.id} aria-current={index === session.cursor ? 'step' : undefined} onClick={() => { persist({ ...session, cursor: index }); setStage('generated'); close() }}>{index + 1}. {item.title}</button>)}</details>
     <div className="dialog-inline-buttons">
       <button onClick={() => tools.handle('settings')}>模型设置</button><button onClick={() => tools.handle('download')}>下载对话</button><button onClick={() => tools.handle('upload')}>上传对话</button><button onClick={() => tools.handle('history')}>对话记录</button>
-      <button onClick={() => { setStage('opening'); close() }}>固定开场</button>
       <button onClick={() => { persist(fresh()); setStage('generated'); close() }}>新故事</button>
       {onEditor ? <button onClick={onEditor}>返回故事编辑</button> : canEdit && <Link href="/cast/artifact101">故事编辑</Link>}
     </div>

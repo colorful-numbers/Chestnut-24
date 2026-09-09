@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 contours = json.loads(Path(__file__).with_name('eye_contours.json').read_text())
 landmarks = json.loads(Path(__file__).with_name('landmarks.json').read_text())
-target = ROOT / 'tmp' / 'imagegen'
+target = ROOT / 'public' / 'source' / 'imagegen' / 'masks'
 target.mkdir(parents=True, exist_ok=True)
 for character in ['qi', 'artifact101']:
     mask = Image.new('RGBA', (1024,1536), (255,255,255,255))

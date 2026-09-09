@@ -2,6 +2,46 @@
 
 ## 2026-09-09
 
+### Confirmed chronology and multishot examples
+
+- Adopted the author's instruction to keep source dates. Added shared event
+  markers for The Miracle (2056), Qi's initial-meeting recollection (2067), and
+  the ruined-city visit (2283-06-05), without invented times or scheduler at values.
+- Compacted Qi's opening into dated memories plus undated boundaries. Compacted
+  Artifact101's existing 20260909/20270321 lighthouse records, retaining full
+  original prose as multishot examples and undated self-descriptions separately.
+  Yu Xuqing and Yu Xuyun's author-written memories remain unchanged.
+- Openings now serve as multishot examples, separate from memories and actual
+  session history. Cast props expose presentation metadata only; new readers
+  start in generated dialogue. Original example branches are not public graphs.
+- Added calendar-precision knownOn filtering for memories and examples without
+  invented timestamps. Unknown-time sessions receive undated examples only.
+  New adopted scenes target memory/date files; parallel canon creation is disabled.
+- 47 tests and the production build passed. Six production routes returned HTTP
+  200; cast props contain no example prose or fixed graphs. No real provider
+  evaluation or manuscript Save smoke test. Earlier migration drafts are superseded.
+
+### Repository media and author-data boundaries
+
+- Moved 53 retained art/source files into public/source/art-source,
+  public/source/live2d, and public/source/imagegen. Original Git blob hashes
+  match every moved file; runtime artwork URLs remain valid. Updated builders,
+  master-file checks, and current documentation.
+- Added explicit project rules for author confirmation before data additions,
+  approval of existing-text changes, consolidated dated character memories,
+  partial-date shared events, and preservation of pre-existing work. CODEX and
+  CLAUDE entry points include project rules; data/public have scoped guidance.
+- New character creation uses memory/index.md. Existing dated memories can be
+  reviewed/saved, and partial-date event ids work through proposal and save
+  validation without inventing exact scheduler timestamps.
+- All 44 tests, the production build, eight route/media HTTP smoke checks,
+  Python script compilation, and git diff whitespace checks passed.
+- Qi/opening consolidation and The Miracle event are not adopted: proposed
+  years conflict with existing 2283 and 2056 references. Concrete review drafts
+  are in ignored .narrative-local/structure-review, outside runtime data.
+  Existing authored content and unrelated work remain untouched. No commit or
+  push while these content decisions remain pending.
+
 ### Unified character models and local dialogue
 
 - Replaced expression-atlas dissolves with one bound model/texture per character.

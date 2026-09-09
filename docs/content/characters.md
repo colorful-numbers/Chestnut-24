@@ -1,20 +1,16 @@
-# Add Characters And Dialogue
+# Characters And Multishot Dialogue Examples
 
-For role histories, AI continuation, the editor and future events, start with
-[Narrative agents](narrative-agents.md). This page documents the fixed opening
-format preserved by the migration. Opening files now live under
-`data/narrative/characters/<id>/opening/<locale>/`.
+For compact dated memories, shared event markers and the author editor, start
+with [Narrative agents](narrative-agents.md). `opening/<locale>/` retains original
+dialogue as server-side multishot examples; it no longer starts a fixed reader
+scene. Extract approved story material into `memory/` by existing dates, keeping
+undated material and interpretation boundaries in memory/index.md.
 
-Character conversations are rendered by `components/CharacterDisplay.jsx`. On the
-homepage they appear as preview cards in `components/CharacterCarousel.jsx`; the
-full interactive dialogue lives inside the reading workspace on
-`pages/cast/[id].js`. Artifact101 opens the editor and offers its fixed opening
-as a separate view.
-
-A conversation can be split into **one markdown file per chapter**. The markdown
-is parsed by `lib/characters.js` into one namespaced graph, so chapters may reuse
-node headings without collisions. The original one-file-per-language layout is
-still supported.
+The public loader uses only profile and presentation metadata. Reader dialogue
+is generated in `CharacterDisplay`; example prose and private memories are not
+serialized into cast-page props. Existing examples keep their original Markdown
+syntax for voice, branching and narrative-layer reference. The format below
+documents that retained syntax; it is not a requirement to author new fixed scenes.
 
 ## Folder Layout
 
@@ -25,7 +21,7 @@ data/narrative/characters/<id>/opening/en/index.md      (optional)
 public/characters/<id>/
 ```
 
-`index.md` is the entry chapter. Chapter ids come from their relative filenames,
+`index.md` supplies presentation metadata; other files supply additional examples. Chapter ids come from their relative filenames,
 so `routes/park.md` is addressed as `./routes/park.md/#arrival`. Current migrated
 characters both use the chapter layout.
 

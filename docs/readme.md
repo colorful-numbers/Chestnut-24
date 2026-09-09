@@ -18,12 +18,24 @@ The public homepage should prioritize:
 - Side stories: `data/sideStories/`
 - Definitions: `data/definitions/`
 - Character loader: `data/characters/index.js`
-- Histories and openings: `data/narrative/characters/`
+- Memories and multishot examples: `data/narrative/characters/`
 - Shared future events: `data/narrative/events/`
 - Agent prompts and server logic: `data/narrative/prompts/`, `lib/narrative/`
 - ZIP dialogue archives: browser-side `fflate` via `lib/narrative/archive.mjs`
 - Author and generation endpoints: `pages/api/narrative/`
-- Media: `public/story-media/` and `public/characters/`
+- Runtime media: `public/story-media/`, `public/characters/`, `public/animation/`, `public/music/`
+- Source media and editable masters: `public/source/`
+- Author-owned data boundaries and migration rules: `docs/AGENTS.md`
+
+## Repository Editing
+
+All retained media, including source artwork, lives under `public/`. Scripts
+live under `scripts/`; private narrative text stays under `data/`. Data changes
+require author confirmation of the proposed addition or explicit approval of
+the existing-text edit. Character prose targets a consolidated `memory/`
+collection with dated or partial-date event files. Openings are multishot
+examples, separate from memory and session history. Shared event markers retain
+the existing 2056, 2067 and 2283-06-05 dates. See [project rules](AGENTS.md).
 
 ## Character Animation
 

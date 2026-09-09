@@ -1,4 +1,5 @@
 ---
+knownOn: 2283-06-05
 "title": "器"
 "speaker": "器"
 "defaultExpression": "expression-neutral.png"

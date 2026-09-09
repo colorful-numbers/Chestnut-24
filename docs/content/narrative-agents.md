@@ -65,27 +65,41 @@ data/narrative/
     editor.md                    Artifact101 writing companion
   characters/<id>/
     profile.json                 public name, summary, optional existing art
-    memory.md                    character history and interpretation boundaries
-    opening/zh/*.md              existing fixed opening scenes
-    canon/*.md                   author-adopted scenes
-  events/*.md                    shared events and future commitments
+    memory/index.md              undated history and interpretation boundaries
+    memory/YYYYMMDD.md           consolidated past-event prose
+    memory/YYYYXXXX.md           past event with only a confirmed year
+    opening/zh/*.md              original multishot dialogue examples
+  events/*.md                    dated shared markers and future commitments
 ```
 
-The old Qi and Artifact101 dialogue files were moved into `opening/zh/` without
-rewriting the story. Closing restart choices now target `@agent`. The city park
-also has an explicit handoff. The lighthouse retains its nested-fiction status;
-migration does not make its endings objective shared history. Existing scene
-ids, cross-chapter links, illustrations, and music remain usable.
+Character histories are consolidated in `memory/`. New characters start with
+`memory/index.md`; reviewed new memories use `kind: memory` and a date id.
+Same-date additions update the existing record after preview. New parallel canon
+creation is disabled; legacy canon remains readable for older projects.
 
-Only `opening/<locale>/` is parsed by the fixed dialogue loader. Private memory,
-canon, global framing, preferences, prompts, and scheduled-event documents are
-not serialized in cast-page props. Existing public definitions and fragments
-remain at their original paths and are included in B's global context.
+The author confirmed retaining existing dates: `events/2056XXXX.md` records The
+Miracle, `2067XXXX.md` marks Qi's recollection of first meeting Artifact101, and
+`22830605.md` marks her ruined-city visit. Qi's compact memories use the latter
+two dates. Artifact101's existing 20260909 and 20270321 records compact the
+lighthouse fiction; undated self-descriptions remain in memory/index.md. The
+original lighthouse prose remains in its multishot file. Yu Xuqing and Yu Xuyun's
+existing dated prose is unchanged.
 
-Read history is source text, not a collection of implicitly certified facts.
-Retain ambiguity, dreams, character beliefs, and alternative paths in prose.
-The author can reference a shared event from several histories without
-duplicating a single supposedly objective interpretation in every character.
+`opening/<locale>/` now holds multishot examples of voice, response style and
+narrative framing. It is not a fixed reader scene, canonical personal history,
+or a transcript of what this player has experienced. A receives its own examples
+as `dialogueExamples`, separately from `memories` and actual `history`. B receives
+all examples in a separate collection for review. Explicitly retain dreams,
+beliefs, mutually exclusive routes and nested fiction as such.
+
+The public loader reads only presentation metadata from opening/index.md and
+profile.json. Cast props have empty fixed graphs and contain no example prose,
+private memories, prompts or event documents. New reading sessions start in the
+generated dialogue interface. Older saved opening transcripts remain observed
+history for those existing sessions and are not rebuilt from example files.
+
+Read the [project editing boundaries](../AGENTS.md) before changing source
+material. Development alone does not authorize narrative additions or edits.
 
 ## A And B Contexts
 
@@ -101,7 +115,7 @@ duplicating a single supposedly objective interpretation in every character.
    250–1,250 Chinese characters and the validator rejects obvious length
    mismatches. Reading time and elapsed time inside the story are independent.
 3. **B** sees all narrative records, the existing world definitions/fragments,
-   the viewpoint opening, shared interaction history, A's unpublished scene,
+   separately labeled multishot examples, shared interaction history, A's unpublished scene,
    and applicable future events. It either rejects the scene or produces 1–3
    distinct choices consistent with motives, current knowledge and future
    commitments. Choice labels and actions are both reader-visible.
@@ -114,12 +128,17 @@ is not merely told to ignore its secrets. Nonetheless semantic secrecy and
 causal plausibility still depend on the selected models; schema validation is
 not proof of narrative truth. Neither agent has file-write tools.
 
+Optional `knownOn: YYYY`, `YYYY-MM`, or `YYYY-MM-DD` restricts memories and
+examples at the precision actually supplied. It compares against the UTC
+calendar of the current story clock, without creating a scheduled timestamp.
+Date-limited material is withheld when the clock is unknown.
+
 Optional `knownAt: <ISO timestamp>` frontmatter restricts when a character
 record is supplied to A. Adopted canon uses `at` if `knownAt` is absent. Dated
 records are withheld when the story clock is unknown or precedes that date.
 Undated histories are treated as applicable character material. Authors must
-date memories whose knowledge is specific to a later era; an entire undated
-opening is a reference account, not an automatic sentence-level chronology.
+date memories whose knowledge is specific to a later era; an undated example
+is a style reference, not a factual history or a sentence-level chronology.
 
 ## Scheduled Events
 
@@ -132,6 +151,11 @@ status: confirmed
 at: <an author-confirmed ISO timestamp including its timezone>
 characters: [<character-id>]
 ```
+
+Year-only event filenames such as `2027XXXX.md` and month-only filenames such
+as `202703XX.md` are supported by event proposals and saves. Omit `at` for
+partial dates; the filename is an identifier, not an exact scheduler deadline.
+Do not turn an unknown day into January 1 or infer a timezone.
 
 An empty character list means a world event. The body describes the required
 minimum outcome, established causes, prerequisites, what a player may change,
@@ -154,9 +178,8 @@ outcome the story actually needs, and leave earlier player choices consequential
 
 ## Reading, Storage, And Adoption
 
-- Fixed openings keep the existing sentence, backlog, auto-play, expression,
-  background and BGM controls. `@agent` hands off the visited transcript; readers
-  may open custom dialogue from the existing backlog. Reading settings, including
+- Generated dialogue keeps the existing sentence, backlog, auto-play, expression,
+  background and BGM controls. Reading settings, including
   interlocutor, duration, saves and rewind, occupy the original dialogue box.
   The backdrop and sprite
   can change between generated beats, and long beats are split for the text box.
@@ -219,8 +242,8 @@ a newline; Ctrl/Cmd+Enter sends except during IME composition. Escape collapses
 without submitting or losing the draft. Playback pauses while writing.
 The default placeholder is 自定义对话; B supplies contextual follow-up hints.
 For example, a download request produces
-**Download / Back / Custom dialogue**. Settings, history, new discussion, fixed
-opening and reading-scene adoption are contextual operations, not toolbar items.
+**Download / Back / Custom dialogue**. Settings, history, new discussion, entering
+reading and reading-scene adoption are contextual operations, not toolbar items.
 Only clicking a choice executes it; B cannot trigger a download or save itself.
 Before configuration, or after a failed request, Settings / Back remain available
 without a successful AI call. Describe histories, new characters,
@@ -271,8 +294,8 @@ conversation for B to prepare a new candidate against the current revision.
 Previous file contents are kept in ignored `.narrative-local/revisions/` for
 manual recovery. No agent response can directly select arbitrary filesystem
 paths. Saved documents immediately affect the next generation; new profiles
-appear on the server-rendered cast list. Manual opening edits still need valid
-node names and references, just like existing chapter authoring.
+appear on the server-rendered cast list. Multishot examples retain original node labels and references for context,
+but are not parsed into public fixed scenes.
 
 The writable project directory must persist on the server. Use `npm run dev` or
 `npm run build` plus `npm start` on a Node host with persistent storage. Pure
