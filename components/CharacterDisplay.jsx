@@ -5,6 +5,10 @@ import Typing from './Typing'
 import RichText from './RichText'
 import DefinitionText from './DefinitionText'
 import BgmPlayer from './BgmPlayer'
+import DialogueComposer from './narrative/DialogueComposer'
+import GenerationStatus from './narrative/GenerationStatus'
+import useDialoguePages from './narrative/useDialoguePages'
+import { pageForOffset } from '../lib/narrative/dialogue.mjs'
 import LayeredCharacterPuppet from './LayeredCharacterPuppet'
 import { PUPPET_RIGS, resolvePuppet } from '../lib/puppetRigs'
 import { EFFECTS } from '../lib/effects'
@@ -85,6 +89,7 @@ export default function CharacterDisplay({
   const [isOpen, setIsOpen] = useState(autoOpen)
   const [stateId, setStateId] = useState(starterNode)
   const [lineIndex, setLineIndex] = useState(0)
+  const [pageOffset, setPageOffset] = useState(0)
   const [history, setHistory] = useState([])
   const [autoPlay, setAutoPlay] = useState(false)
   const [skipping, setSkipping] = useState(false)
@@ -92,12 +97,15 @@ export default function CharacterDisplay({
   const [lineDone, setLineDone] = useState(false)
   const [showBacklog, setShowBacklog] = useState(false)
   const [showHints, setShowHints] = useState(false)
+  const [composerExpanded, setComposerExpanded] = useState(false)
+  const openCustomInput = () => { setAutoPlay(false); setSkipping(false); setComposerExpanded(true) }
   const [hideUi, setHideUi] = useState(false)
   const [speedKey, setSpeedKey] = useState('normal')
   // Hydrate from the still portrait, then honor the saved motion preference.
   const [motionOn, setMotionOn] = useState(false)
   const [puppetFailed, setPuppetFailed] = useState(false)
   const [progressReady, setProgressReady] = useState(false)
+  const [loadedProgressKey, setLoadedProgressKey] = useState('')
   const [prevBackground, setPrevBackground] = useState(copy.defaultBackground || '')
   const [prevExpression, setPrevExpression] = useState('')
 
@@ -140,6 +148,9 @@ export default function CharacterDisplay({
   // Every restored position is checked against the latest graph, so editing a
   // chapter cannot strand a reader on a node that no longer exists.
   useEffect(() => {
+    // Replies reuse the renderer, but each new episode starts at its first page.
+    setStateId(starterNode); setLineIndex(0); setPageOffset(0); setHistory([])
+    setInstant(false); setLineDone(false); setSkipping(false); setAutoPlay(false)
     try {
       const saved = JSON.parse(window.localStorage.getItem(progressKey) || 'null')
       const migratePosition = (entry) => entry && ({ ...entry, node: graph[entry.node] ? entry.node : `index::${entry.node}` })
@@ -154,38 +165,46 @@ export default function CharacterDisplay({
       if (position && validPosition(position)) {
         setStateId(position.node)
         setLineIndex(position.line)
+        setPageOffset(Number.isInteger(position.offset) ? position.offset : 0)
         setHistory(Array.isArray(saved.history) ? saved.history.map(migratePosition).filter(validPosition) : [])
       }
     } catch {
       // Ignore malformed or unavailable local storage and start normally.
     }
     setProgressReady(true)
-    // The route keys this component by character and locale.
+    setLoadedProgressKey(progressKey)
+    // The storage key identifies the character, locale and generated episode.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progressKey])
 
   useEffect(() => {
-    if (!progressReady) return
+    if (!progressReady || loadedProgressKey !== progressKey) return
     try {
       window.localStorage.setItem(progressKey, JSON.stringify({
         node: stateId,
         line: lineIndex,
+        offset: pageOffset,
         history: history.slice(-1000),
       }))
     } catch {
       // Dialogue remains usable when storage is unavailable or full.
     }
-  }, [history, lineIndex, progressKey, progressReady, stateId])
+  }, [history, lineIndex, pageOffset, progressKey, progressReady, loadedProgressKey, stateId])
 
   const node = graph[stateId] || graph[starterNode]
   const line = copy.lines?.[stateId] || {}
   const sentences = sentencesOf(copy, stateId)
-  const currentText = sentences[lineIndex] || ''
-  const atLastLine = lineIndex >= sentences.length - 1
+  const sourceText = sentences[lineIndex] || ''
+  const { textRef, pages } = useDialoguePages(sourceText, copy.paginated, isOpen && !interaction?.content)
+  const pageIndex = pageForOffset(pages, pageOffset)
+  const currentPage = pages[pageIndex]
+  const currentText = currentPage.text
+  const hasMorePages = pageIndex < pages.length-1
+  const atLastLine = lineIndex >= sentences.length - 1 && !hasMorePages
 
   const isDecision = atLastLine && hasChoices(node)
   const canAdvanceNode = !hasChoices(node) && typeof node?.next === 'string'
-  const hasMoreLines = lineIndex < sentences.length - 1
+  const hasMoreLines = hasMorePages || lineIndex < sentences.length - 1
   const canStep = hasMoreLines || canAdvanceNode
 
   // The sprite for the current line, resolved from per-line expression markers.
@@ -232,7 +251,7 @@ export default function CharacterDisplay({
     const sampled = sampleWeightedIndices(normalIndices.map((index) => weightOf(all[index])), MAX_VISIBLE_CHOICES)
     return { skipTo: null, indices: sampled.map((i) => normalIndices[i]) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stateId])
+  }, [stateId, progressKey])
 
   const visibleChoices = useMemo(() => {
     if (!isDecision) return []
@@ -262,7 +281,7 @@ export default function CharacterDisplay({
   useEffect(() => {
     setInstant(false)
     setLineDone(false)
-  }, [stateId, lineIndex, locale])
+  }, [stateId, lineIndex, currentPage.start, currentPage.text, locale, progressKey])
 
   // After a sprite swap finishes animating, retire the outgoing layer.
   useEffect(() => {
@@ -279,7 +298,7 @@ export default function CharacterDisplay({
     if (character.mainCg) urls.add(character.mainCg)
     if (copy.defaultExpressionSrc && copy.defaultExpressionSrc !== EMPTY_EXPRESSION) urls.add(copy.defaultExpressionSrc)
     if (copy.defaultBackground) urls.add(copy.defaultBackground)
-    Object.values(copy.lines || {}).forEach((entry) => {
+    if (!PUPPET_RIGS[character.id]) Object.values(copy.lines || {}).forEach((entry) => {
       ;(entry.expressions || []).forEach((src) => {
         if (src && src !== EMPTY_EXPRESSION) urls.add(src)
       })
@@ -288,7 +307,7 @@ export default function CharacterDisplay({
       if (entry?.background) urls.add(entry.background)
     })
     return [...urls]
-  }, [copy, graph, character.mainCg])
+  }, [copy, graph, character.mainCg, character.id])
 
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') return
@@ -300,13 +319,18 @@ export default function CharacterDisplay({
   }, [isOpen, preloadAssets])
 
   const pushHistory = () => {
-    setHistory((current) => [...current, { node: stateId, line: lineIndex }])
+    setHistory((current) => [...current, { node: stateId, line: lineIndex, offset: currentPage.start, end: currentPage.end }])
+  }
+
+  const entryText = (entry) => {
+    const text = sentencesOf(copy, entry.node)[entry.line] || ''
+    return Number.isInteger(entry.offset) ? text.slice(entry.offset, entry.end) : text
   }
 
   const enterAgent = (target = '@agent') => {
-    const transcript = [...history, { node: stateId, line: lineIndex }].map((entry) => ({
+    const transcript = [...history, { node: stateId, line: lineIndex, offset:currentPage.start, end:currentPage.end }].map((entry) => ({
       speaker: copy.lines?.[entry.node]?.speaker || copy.speaker,
-      text: sentencesOf(copy, entry.node)[entry.line] || '',
+      text: entryText(entry),
     }))
     setAutoPlay(false)
     setSkipping(false)
@@ -314,21 +338,26 @@ export default function CharacterDisplay({
   }
 
   useEffect(() => {
-    onTranscript?.([...history, { node: stateId, line: lineIndex }].map((entry) => ({
+    onTranscript?.([...history, { node: stateId, line: lineIndex, offset:currentPage.start, end:currentPage.end }].map((entry) => ({
       speaker: copy.lines?.[entry.node]?.speaker || copy.speaker,
-      text: sentencesOf(copy, entry.node)[entry.line] || '',
+      text: entryText(entry),
     })), { background: scene.background, location: line.chapterTitle || line.title || '' })
-  }, [history, stateId, lineIndex, copy, onTranscript, scene.background, line.chapterTitle, line.title])
+  }, [history, stateId, lineIndex, currentPage.start, currentPage.end, copy, onTranscript, scene.background, line.chapterTitle, line.title])
 
   const advance = () => {
-    if (hasMoreLines) {
+    if (hasMorePages) {
       pushHistory()
+      setPageOffset(pages[pageIndex+1].start)
+    } else if (hasMoreLines) {
+      pushHistory()
+      setPageOffset(0)
       setLineIndex((index) => index + 1)
     } else if (canAdvanceNode) {
       if (node.next.startsWith('@agent')) { enterAgent(node.next); return }
       pushHistory()
       setStateId(node.next)
       setLineIndex(0)
+      setPageOffset(0)
     }
   }
 
@@ -337,19 +366,22 @@ export default function CharacterDisplay({
     pushHistory()
     setStateId(to)
     setLineIndex(0)
+    setPageOffset(0)
   }
 
   // Auto play and Ctrl-skip both walk sentence nodes and pause on decisions /
   // endings. Skip runs fast and does not wait for the line to finish typing
   // (the line is revealed instantly while skipping); auto play waits.
   useEffect(() => {
-    if (!isOpen || (!autoPlay && !skipping)) return undefined
+    if (!isOpen || composerExpanded || (!autoPlay && !skipping)) return undefined
     if (isDecision || !canStep) return undefined
     if (autoPlay && !skipping && !lineDone) return undefined
     const timer = window.setTimeout(advance, skipping ? SKIP_DELAY : AUTO_DELAY)
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, autoPlay, skipping, isDecision, canStep, lineDone, stateId, lineIndex])
+  }, [isOpen, composerExpanded, autoPlay, skipping, isDecision, canStep, lineDone, stateId, lineIndex, pageOffset])
+
+  useEffect(()=>{if (isDecision || !canStep) setSkipping(false)},[isDecision,canStep])
 
   // SKIP auto-advance once the current line has finished typing.
   useEffect(() => {
@@ -366,6 +398,7 @@ export default function CharacterDisplay({
   // Skip forward through sentences and scene transitions, stopping at the next
   // decision (its last line) or an ending.
   const nextChoice = () => {
+    if (copy.paginated) { setSkipping(true); return }
     let nodeId = stateId
     let li = lineIndex
     const steps = []
@@ -393,6 +426,7 @@ export default function CharacterDisplay({
       setHistory((current) => [...current, ...steps])
       setStateId(nodeId)
       setLineIndex(li)
+      setPageOffset(0)
     }
   }
 
@@ -402,6 +436,7 @@ export default function CharacterDisplay({
       const previous = current[current.length - 1]
       setStateId(previous.node)
       setLineIndex(previous.line)
+      setPageOffset(previous.offset || 0)
       return current.slice(0, -1)
     })
   }
@@ -409,10 +444,11 @@ export default function CharacterDisplay({
   const backToLastChoice = () => {
     for (let index = history.length - 1; index >= 0; index -= 1) {
       const entry = history[index]
-      const last = entry.line >= sentencesOf(copy, entry.node).length - 1
+      const last = entry.line >= sentencesOf(copy, entry.node).length - 1 && (!Number.isInteger(entry.end) || entry.end >= sentencesOf(copy,entry.node)[entry.line].length)
       if (last && hasChoices(graph[entry.node])) {
         setStateId(entry.node)
         setLineIndex(entry.line)
+        setPageOffset(entry.offset || 0)
         setHistory(history.slice(0, index))
         return
       }
@@ -421,6 +457,7 @@ export default function CharacterDisplay({
       const first = history[0]
       setStateId(first.node)
       setLineIndex(first.line)
+      setPageOffset(first.offset || 0)
       setHistory([])
     }
   }
@@ -429,6 +466,7 @@ export default function CharacterDisplay({
     const entry = history[index]
     setStateId(entry.node)
     setLineIndex(entry.line)
+    setPageOffset(entry.offset || 0)
     setHistory(history.slice(0, index))
     setShowBacklog(false)
   }
@@ -437,6 +475,7 @@ export default function CharacterDisplay({
     setHistory([])
     setStateId(starterNode)
     setLineIndex(0)
+    setPageOffset(0)
     setAutoPlay(false)
     setShowBacklog(false)
   }
@@ -516,7 +555,8 @@ export default function CharacterDisplay({
     const onBlur = () => actionsRef.current.stopSkip()
 
     const onWheel = (event) => {
-      if (event.target.closest?.('[data-dialog-input]')) return
+      if (event.target.closest?.('[data-dialog-input], .dialog-request-log')) return
+      if (stageRef.current?.parentElement.scrollHeight > stageRef.current?.parentElement.clientHeight+1) return
       const actions = actionsRef.current
       if (actions.showHints || actions.showBacklog) return
       event.preventDefault()
@@ -641,12 +681,9 @@ export default function CharacterDisplay({
         />
 
         {interaction?.options ? (
-          <div className="dialog-choices" aria-label={copy.choiceLabel} data-dialog-input>
+          <div className={`dialog-choices dialog-choices--custom ${composerExpanded ? 'is-composing' : ''}`} aria-label={copy.choiceLabel} data-dialog-input>
             {interaction.options.map((option) => <button key={option.id} type="button" disabled={option.disabled} onClick={option.onSelect}>{option.label}</button>)}
-            {interaction.custom && <form className="dialog-choice-custom" onSubmit={(event) => { event.preventDefault(); interaction.custom.onSubmit() }}>
-              <input aria-label="自定义对话" placeholder="自定义对话" maxLength={interaction.custom.maxLength || 10000} value={interaction.custom.value} disabled={interaction.custom.disabled} onChange={(event) => interaction.custom.onChange(event.target.value)} />
-              <button type="submit" aria-label="发送自定义对话" disabled={interaction.custom.disabled || !interaction.custom.value.trim()}>↵</button>
-            </form>}
+            {interaction.custom && <DialogueComposer custom={interaction.custom} expanded={composerExpanded} onExpand={openCustomInput} onCollapse={()=>setComposerExpanded(false)} />}
           </div>
         ) : choicesShown && (
           <div className="dialog-choices" aria-label={copy.choiceLabel}>
@@ -737,17 +774,20 @@ export default function CharacterDisplay({
             <span>{line.speaker || copy.speaker}</span>
             <strong>{interaction?.title || line.title}</strong>
           </div>
-          {interaction?.content ? <div className="dialog-window__content">{interaction.content}</div> : <p>
+          {interaction?.content ? <div className="dialog-window__content">{interaction.content}</div> : <p ref={textRef} className={copy.paginated ? 'dialog-window__pages' : undefined}>
             <Typing
+              key={`${progressKey}-${stateId}-${lineIndex}-${currentPage.start}-${currentPage.text}`}
+              plain={copy.paginated}
+              cursor={!copy.paginated}
               instant={typingInstant}
               speed={typingSpeed}
               onDone={() => setLineDone(true)}
-              renderText={(value) => <DefinitionText definitions={definitions}>{value}</DefinitionText>}
+              renderText={copy.paginated ? undefined : (value) => <DefinitionText definitions={definitions}>{value}</DefinitionText>}
             >
               {currentText}
             </Typing>
           </p>}
-          {interaction?.status && <small className="dialog-window__status" role="status">{interaction.status}</small>}
+          <GenerationStatus notice={interaction?.status} progress={interaction?.progress} />
         </div>
 
         {showBacklog && (
@@ -755,7 +795,7 @@ export default function CharacterDisplay({
             <div className="dialog-backlog__head">
               <strong>{copy.backlog?.title}</strong>
               <div className="dialog-backlog__head-actions">
-                <button type="button" onClick={onContinue ? () => { setShowBacklog(false); onContinue() } : onAgent ? () => enterAgent() : resetConversation}>{onContinue ? '自定义对话' : onAgent ? '继续故事' : copy.backlog?.reset}</button>
+                <button type="button" onClick={onContinue ? () => { setShowBacklog(false); onContinue(); openCustomInput() } : onAgent ? () => enterAgent() : resetConversation}>{onContinue ? '自定义对话' : onAgent ? '继续故事' : copy.backlog?.reset}</button>
                 <button type="button" aria-label={copy.backlog?.close} onClick={() => setShowBacklog(false)}>
                   <X size={16} />
                 </button>
@@ -767,7 +807,6 @@ export default function CharacterDisplay({
               )}
               {history.map((entry, index) => {
                 const entryLine = copy.lines?.[entry.node] || {}
-                const entrySentences = sentencesOf(copy, entry.node)
                 return (
                   <li key={`${entry.node}-${entry.line}-${index}`}>
                     <button type="button" onClick={() => jumpTo(index)} title={copy.backlog?.jump}>
@@ -775,7 +814,7 @@ export default function CharacterDisplay({
                         {[entryLine.chapterTitle, entryLine.title || copy.speaker].filter(Boolean).join(' / ')}
                       </span>
                       <span className="dialog-backlog__text">
-                        <RichText definitions={definitions}>{entrySentences[entry.line]}</RichText>
+                        <RichText definitions={definitions}>{entryText(entry)}</RichText>
                       </span>
                     </button>
                   </li>

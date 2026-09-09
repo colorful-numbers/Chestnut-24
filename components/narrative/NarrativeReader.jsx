@@ -3,6 +3,7 @@ import Link from 'next/link'
 import NarrativeStage from './NarrativeStage'
 import useDialogueTools from './useDialogueTools'
 import { request, readSessions, saveSession, rememberOpening, historyOf, episodeCharacter } from '../../lib/narrative/client.mjs'
+import { DEFAULT_SECTION_TITLE, DEFAULT_PLACEHOLDER } from '../../lib/narrative/dialogue.mjs'
 
 export default function NarrativeReader({ character, characters, definitions, tracks, settings, defaults, onSettings, onEditor, canEdit }) {
   const [session, setSession] = useState(null)
@@ -14,6 +15,7 @@ export default function NarrativeReader({ character, characters, definitions, tr
   const [notice, setNotice] = useState('')
   const [saves, setSaves] = useState([])
   const [panel, setPanel] = useState('')
+  const [progress,setProgress] = useState([])
   const abort = useRef(null)
   const lock = useRef(false)
   const openingRef = useRef([])
@@ -64,11 +66,12 @@ export default function NarrativeReader({ character, characters, definitions, tr
     tools.close(); setPanel('')
     lock.current = true
     setBusy(true); setError(''); setNotice('角色正在演绎，作品101随后检查故事与选项。')
+    setProgress([{at:Date.now(),stage:'local',message:'正在连接故事服务'}])
     abort.current = new AbortController()
     try {
       const context = stage === 'opening' ? { ...session, opening: openingRef.current, initialScene: sceneRef.current } : session
       const currentScene = turn ? { background: turn.beats.at(-1).background, location: turn.title } : context.initialScene
-      const episode = await request('/api/narrative/generate', { settings, mode: 'reader', viewpointId: context.viewpointId, characterId: context.characterId, action: nextAction, history: historyOf(context), opening: context.opening, scene: currentScene, readingMinutes: minutes, storyTime: turn?.storyTimeAfter || context.initialTime }, 'POST', abort.current.signal)
+      const episode = await request('/api/narrative/generate', { settings, mode: 'reader', sectionTitle:turn?.title || DEFAULT_SECTION_TITLE, viewpointId: context.viewpointId, characterId: context.characterId, action: nextAction, history: historyOf(context), opening: context.opening, scene: currentScene, readingMinutes: minutes, storyTime: turn?.storyTimeAfter || context.initialTime }, 'POST', abort.current.signal,event=>setProgress(items=>[...items,event].slice(-40)))
       const base = context.turns.slice(0, context.cursor + 1)
       // A continuation from an earlier point forks; the prior future stays saved.
       const next = { ...context, id: context.cursor < context.turns.length - 1 ? crypto.randomUUID() : context.id, turns: [...base, episode], cursor: base.length }
@@ -77,7 +80,7 @@ export default function NarrativeReader({ character, characters, definitions, tr
     finally { setBusy(false); lock.current = false }
   }
   const emptyDisplay = useMemo(() => episodeCharacter(counterpart, {
-    title: '未写下的下一页', choices: [],
+    title: DEFAULT_SECTION_TITLE, choices: [],
     beats: [{ speaker: counterpart.locales.zh.title, text: '写下你想说的话，或选择开始续写。你也可以在阅读设置中选择对话对象、回溯故事，或保存对话档案。', expression: counterpart.locales.zh.defaultExpressionSrc || 'EMPTY', background: counterpart.locales.zh.defaultBackground || '', bgm: counterpart.locales.zh.defaultBgm?.id || 'none' }],
   }, tracks), [counterpart, tracks])
   const close = () => { tools.close(); setPanel('') }
@@ -110,17 +113,17 @@ export default function NarrativeReader({ character, characters, definitions, tr
   const options = tools.options || (panel === 'reading' ? [{ id: 'continue', label: '继续故事', onSelect: close }, { id: 'settings', label: '模型设置', onSelect: () => tools.handle('settings') }]
     : showCustom ? [{ id: 'continue', label: opening || turn ? '返回' : '开始续写', onSelect: opening || turn ? close : () => generate('根据已有关系与当前场景继续交谈。') }, { id: 'reading', label: '阅读设置', onSelect: () => setPanel('reading') }] : null)
   return <>
-    <NarrativeStage key={opening ? `opening-${character.id}` : turn?.id || 'new-story'} storageSuffix={opening ? '' : turn?.id || session.id}
+    <NarrativeStage storageSuffix={opening ? '' : turn?.id || session.id}
       character={opening ? character : rendered || emptyDisplay} definitions={definitions}
       onTranscript={opening ? recordOpening : undefined}
       onContinue={() => setPanel('action')}
       onAgent={opening ? (_, transcript, scene) => enter(transcript, scene) : (target) => generate(turn?.choices[Number(target.split(':')[1])]?.action || action)}
       interaction={{
         options: busy ? [{ id: 'cancel', label: '取消', onSelect: () => abort.current?.abort() }, { id: 'wait', label: '正在续写…', disabled: true }] : options?.map((option) => ({ ...option, disabled: tools.busy })),
-        custom: showCustom || busy ? { value: action, onChange: setAction, onSubmit: custom, disabled: busy || tools.busy, maxLength: 4000 } : null,
+        custom: showCustom || busy ? { value: action, placeholder:turn?.placeholder || DEFAULT_PLACEHOLDER, onChange: setAction, onSubmit: custom, disabled: busy || tools.busy, maxLength: 4000 } : null,
         disabled: busy || tools.busy,
         content: tools.content || (panel === 'reading' ? readingContent : null), title: tools.title || (panel === 'reading' ? '阅读设置' : undefined),
-        status: error || (busy ? '角色正在演绎，作品101随后检查选项。' : notice),
+        status: error || notice, progress,
       }} />
     {tools.fileInput}
   </>

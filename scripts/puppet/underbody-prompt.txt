@@ -1,0 +1,6 @@
+Use case: precise-object-edit
+Asset type: hidden overlap underpainting for a layered 2D animation character.
+Input image 1 is the exact edit target. Preserve the original canvas size, character position, body proportions, monochrome manga linework, lighting and costume design.
+Remove ALL hair, hair ornaments, earrings, eyebrows, eyes and mouth, leaving a complete naturally shaded bald head, ears, featureless face and neck. Reconstruct forehead/scalp and shoulders previously hidden by hair. Preserve nose and cheek marking if present.
+Remove BOTH arms and hands, including the loose outer robe sleeves if present, and remove any held sword. Preserve the central torso clothing, collar, tie if present, belt, skirt and legs exactly in position. Reconstruct the full underlying clothed torso/skirt behind the arms, hands, braid, sword and outer sleeves. The character remains fully clothed. Close the arm openings with shaded cloth; this is an animation underpainting, not an injury. No detached parts in this image.
+Background: solid pure green #00ff00 for extraction. No shadows on the background, no checkerboard, no text, no labels. Only the head/neck and central clothed body remain. Do not redesign the costume or change the pose/scale.

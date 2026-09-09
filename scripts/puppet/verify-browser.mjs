@@ -7,12 +7,16 @@ const { chromium } = await import(process.env.PUPPET_PLAYWRIGHT
   ? pathToFileURL(process.env.PUPPET_PLAYWRIGHT).href : 'playwright')
 const root = process.cwd()
 const base = process.env.PUPPET_TEST_URL || 'http://localhost:3000'
-const output = path.join(root,'.next','puppet-qa')
+const output = path.join(root,'.next-qa','puppet-qa')
 await fs.mkdir(output,{recursive:true})
 const rigs = JSON.parse(await fs.readFile(path.join(root,'lib/puppet/rigs.json'),'utf8'))
 const browser = await chromium.launch({headless:true, ...(process.env.PUPPET_BROWSER_CHANNEL ? {channel:process.env.PUPPET_BROWSER_CHANNEL} : {})})
 const errors = []
 const context = await browser.newContext({viewport:{width:1440,height:900}})
+await context.addInitScript(()=>{
+  localStorage.setItem('chestnut-narrative-settings-v1',JSON.stringify({baseURL:'http://127.0.0.1:4317/v1',modelA:'fixture',modelB:'fixture'}))
+  sessionStorage.setItem('chestnut-narrative-credentials-v1',JSON.stringify({apiKey:'local-fixture'}))
+})
 const page = await context.newPage()
 page.on('pageerror',error => errors.push(error.message))
 const ready = 'canvas[data-puppet-runtime="decomposed-mesh-2d"][data-ready="true"]'
@@ -65,7 +69,7 @@ try {
 
   const fallback = await browser.newContext()
   const fallbackPage = await fallback.newPage()
-  await fallbackPage.route('**/characters/rigs/**',route=>route.abort())
+  await fallbackPage.route('**/characters/models/**',route=>route.abort())
   await fallbackPage.goto(`${base}/cast/qi`)
   await fallbackPage.waitForSelector('.character-stage__sprite-layer > img')
   await fallbackPage.waitForFunction(() => !document.querySelector('canvas'))
@@ -77,23 +81,24 @@ try {
   // served only by Playwright interception; no diagnostic page ships to users.
   await page.route('**/__puppet-test/*.mjs',async route=>{
     const name = new URL(route.request().url()).pathname.split('/').pop()
-    assert.ok(['draw.mjs','motion.mjs','runtime.mjs'].includes(name))
+    assert.ok(['draw.mjs','motion.mjs','runtime.mjs','bind.mjs'].includes(name))
     await route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(root,'lib/puppet',name),'utf8')})
   })
   await page.goto(base)
   await page.evaluate(() => { document.body.innerHTML='<canvas id="qa" width="2048" height="1536"></canvas>'; document.body.style.cssText='margin:0;background:#888' })
   const timings = []
-  for (const [character, expressions] of Object.entries(rigs)) {
-    for (const [expression,rig] of Object.entries(expressions)) {
+  for (const [character, rig] of Object.entries(rigs)) {
+    for (const expression of ['neutral','happy','tired','uncertain']) {
       const result = await page.evaluate(async ({character,expression,rig})=>{
         const {drawPuppet} = await import('/__puppet-test/draw.mjs')
-        const {createMotion} = await import('/__puppet-test/motion.mjs')
+        const {createMotion,stepMotion} = await import('/__puppet-test/motion.mjs')
         const image = new Image()
-        image.src=`/characters/rigs/${character}/${expression}.webp`
+        image.src=rig.atlas
         await image.decode()
         const canvas=document.querySelector('#qa'), ctx=canvas.getContext('2d')
         ctx.clearRect(0,0,canvas.width,canvas.height)
         const state=createMotion(()=>0.5)
+        for(let i=0;i<120;i++)stepMotion(state,1/60,{mood:expression})
         const start=performance.now()
         drawPuppet(ctx,image,rig,state,character)
         const duration=performance.now()-start

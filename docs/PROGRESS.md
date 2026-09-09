@@ -2,6 +2,33 @@
 
 ## 2026-09-09
 
+### Unified character models and local dialogue
+
+- Replaced expression-atlas dissolves with one bound model/texture per character.
+  Qi has 22 PNG parts and Artifact101 has 23, with independent hair, arms,
+  clothing, eyes, lashes, brows and mouth. Seven hierarchical bones and explicit
+  mesh weights drive motion. Editable OpenRaster masters and contact sheets live
+  under assets/live2d; the public model folders expose every individual layer.
+- Generated skin and clothed hidden-area underpaintings through the approved
+  imagegen CLI fallback. Kept source art aligned; authored overlap at occlusions.
+  Removed the old per-expression atlases and builder. Emotion changes retain the
+  texture, canvas, blink timing and spring state across narrative replies.
+- Added measured three-line dialogue pagination with complete text and source
+  offsets, inline input expansion/growth through five lines, contextual model
+  placeholders, persistent topic titles, and a model-led opening from a sampled
+  existing story passage. Added real SSE-to-NDJSON request progress and cancellation.
+- Added an isolated optional CHESTNUT_BUILD_DIR for validation alongside a running
+  dev server after shared .next output caused missing routes in the initial rerun.
+  Corrected short landscape layout and input shrinking after submit.
+- The final reader check caught a position reset running only at mount in
+  CharacterDisplay. Reset it on episode-key changes so new replies start at their
+  first page; saved episodes still restore their position without remounting the rig.
+  Browser fixtures verify full text in consecutive reader replies and page reloads.
+- All 40 staged-snapshot tests pass (41 in the current working tree).
+  Unit coverage and production browser checks use explicit local narrative fixtures;
+  real-model prose quality was not evaluated. No canon was written by testing.
+  The previous access/settings edits remain outside this feature commit.
+
 ### Decomposed Character Animation
 
 - Replaced the three masked portrait planes with a continuous Canvas 2D mesh

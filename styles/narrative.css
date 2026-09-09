@@ -7,12 +7,7 @@
 .dialog-window--content { cursor: default; }
 .dialog-window__content { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .dialog-window__status { display: block; flex-shrink: 0; margin-top: auto; padding-top: .5rem; color: var(--stage-muted); font-size: .72rem; overflow-wrap: anywhere; }
-.dialog-choice-custom { display: flex; min-height: 40px; border: 1px solid var(--stage-line); border-radius: 8px; background: var(--stage-panel); color: var(--stage-text); backdrop-filter: blur(14px); }
-.dialog-choice-custom:focus-within { border-color: var(--stage-line-strong); }
-.dialog-choice-custom input { flex: 1; width: 0; min-width: 0; border: 0; padding: .6rem .9rem; background: transparent; color: inherit; font: inherit; outline: none; }
-.dialog-choice-custom input::placeholder { color: var(--stage-muted); }
-.dialog-choice-custom button { flex-shrink: 0; border: 0; background: transparent; backdrop-filter: none; text-align: center; }
-.dialog-choices button:disabled, .dialog-choice-custom input:disabled { opacity: .45; cursor: default; }
+.dialog-choices button:disabled { opacity: .45; cursor: default; }
 .dialog-inline-fields label { display: grid; gap: .3rem; margin: .7rem 0; font-size: .85rem; }
 .dialog-inline-fields input, .dialog-inline-fields select { width: 100%; min-width: 0; box-sizing: border-box; padding: .45rem; border: 1px solid var(--stage-line); border-radius: 4px; background: var(--stage-overlay); color: var(--stage-text); font: inherit; }
 .dialog-window__content p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; margin: .4rem 0; }
@@ -31,3 +26,35 @@
   .narrative-stage .dialog-choices { bottom: calc(37% + 3.5rem); }
   .narrative-stage .dialog-controls--choosing { display: flex; }
 }
+
+/* The third choice grows from its existing slot into the dialogue width. */
+.dialog-choices--custom { transition: width 260ms ease, max-width 260ms ease; }
+.dialog-choices--custom.is-composing { width: var(--dialog-width); max-width: var(--dialog-width); }
+.dialog-choices--custom.is-composing > button { align-self: flex-end; width: min(380px, 52%); }
+.dialog-composer { position: relative; display: flex; align-items: flex-end; width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--stage-line); border-radius: 8px; background: var(--stage-panel); transform-origin: right bottom; transition: background 220ms ease, box-shadow 220ms ease; }
+.dialog-composer.is-expanded { background: var(--stage-overlay); box-shadow: 0 12px 36px #0002; animation: composerExpand 260ms ease; }
+.dialog-composer textarea { display: block; flex: 1; width: 0; min-width: 0; min-height: 42px; box-sizing: border-box; resize: none; border: 0; outline: 0; background: transparent; color: var(--stage-text); padding: 10px 14px; font: inherit; font-size: .95rem; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; transition: height 180ms ease; }
+.dialog-composer textarea::placeholder { color: var(--stage-muted); }
+.dialog-composer:focus-within { border-color: var(--stage-line-strong); }
+.dialog-composer__controls { display: flex; align-items: center; flex: none; gap: 2px; padding: 5px; }
+.dialog-composer .dialog-composer__controls button { display: grid; place-items: center; padding: 6px; min-height: 32px; width: 32px; background: transparent; }
+.dialog-window .dialog-window__pages { min-height: 3lh; max-height: 3lh; flex-shrink: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.dialog-window__pages .typing__cursor { display: none; }
+.dialog-request-log { margin: 3px 0 0; padding: 0; max-height: 3.9em; overflow-y: auto; overscroll-behavior: contain; list-style: none; font-size: .68rem; line-height: 1.3; scrollbar-width: thin; }
+.dialog-request-log time { font-variant-numeric: tabular-nums; opacity: .65; }
+@media (max-height: 620px) and (min-width: 700px) {
+  .narrative-stage .dialog-window { left: 3%; bottom: 12px; transform: none; width: 50%; height: calc(100% - 76px); min-height: 0; padding: 12px; }
+  .narrative-stage .dialog-window__speaker { margin-bottom: 8px; }
+  .narrative-stage .dialog-window p { font-size: .94rem; line-height: 1.65; }
+  .narrative-stage .dialog-controls { left: calc(3% + 140px); top: 16px; bottom: auto; gap: 3px; }
+  .narrative-stage .dialog-controls button { width: 28px; height: 28px; }
+  .narrative-stage .dialog-choices { right: 3%; top: 60px; bottom: auto; width: 24%; max-width: 41%; }
+  .narrative-stage .dialog-choices.is-composing { width: 41%; max-width: 41%; }
+  .narrative-stage .dialog-choices.is-composing > button { width: 100%; }
+}
+@media (max-height: 620px) and (max-width: 699px) {
+  .narrative-stage .character-display--modal { overflow-y: auto; }
+  .narrative-stage .character-display--modal .character-stage { position: relative; height: 640px; min-height: 640px; }
+}
+@keyframes composerExpand { from { transform: scaleX(.98) scaleY(.94); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .dialog-choices--custom, .dialog-composer, .dialog-composer textarea { transition: none; animation: none; } }

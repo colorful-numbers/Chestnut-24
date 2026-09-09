@@ -31,7 +31,9 @@ Qi and Artifact101 use a Canvas 2D character rig with independently animated
 hair and facial parts, breathing, natural blinks and continuous expression
 transitions. The dialogue settings retain a saved still-art option, and reduced
 motion uses the original portrait. Touch devices support idle animation. The
-checked-in atlases need no extra runtime dependencies; see
+single texture per character and editable OpenRaster masters use independent hair,
+arm, clothing and face layers. Emotion changes move the same rig. There are no
+extra runtime dependencies; see
 [Character animation](LIVE2D_EXPERIMENT.md) for authoring and validation.
 
 ## Definition Surface
@@ -48,10 +50,18 @@ document access and all file writes regardless of request headers or tokens.
 Public AI continuation still works through the configured provider endpoint.
 The editor and reader share the same full-window `NarrativeStage` and
 `CharacterDisplay`, including portrait, scene, playback controls and dialogue box.
-Editing defaults to Preview / Save / a Custom dialogue input. B chooses the two
+Editing defaults to Preview / Save / Custom dialogue. Selecting Custom dialogue
+expands an inline textarea horizontally; it grows to five lines then scrolls.
+Escape retains the draft. Replies paginate by the rendered font and width into
+three-line pages without losing text. Sending/waiting/receiving/parsing/validation
+progress appears below the saved-message notice. A new writing discussion opens
+with a model-led chat inspired by a sampled 1,000–2,000-character existing passage.
+The initial title is 故事之前的; the model changes it on topic transitions and supplies
+contextual input placeholders.
+B chooses the two
 operation slots; requesting a download offers Download / Back / Custom dialogue.
 Utilities and change comparisons occupy the existing text area, with no editor
-toolbar, sidebar or extra modal. Reading keeps its 1–3 story choices; its backlog
+toolbar, sidebar or utility modal. Reading keeps its 1–3 story choices; its backlog
 provides access to custom dialogue and reading settings. Editing discussions,
 draft input, action slots and pending candidates restore
 from browser cache. The editor writes reviewed changes to
@@ -74,3 +84,6 @@ Open `http://localhost:3000`.
 ```bash
 npm run build
 ```
+
+Set `CHESTNUT_BUILD_DIR=.next-qa` for both build and start when checking a
+production preview alongside the development server; this keeps build files separate.

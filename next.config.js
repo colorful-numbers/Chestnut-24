@@ -11,6 +11,7 @@ try {
 
 /** @type {import('next').NextConfig} */
 module.exports = {
+  distDir: process.env.CHESTNUT_BUILD_DIR || '.next',
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
   },

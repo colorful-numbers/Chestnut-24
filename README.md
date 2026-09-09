@@ -42,7 +42,9 @@ with media under `public/characters/<id>/`. Shared future events live under
 
 On a local deployment, enter Artifact101 to edit stories with the writing
 companion through the same full-window character display as reading. Its three
-default choice slots are **Preview**, **Save**, and **Custom dialogue** (an input).
+default choice slots are **Preview**, **Save**, and **Custom dialogue**. Selecting
+Custom dialogue is an inline textarea: focus expands it horizontally, it grows
+through five lines, and longer input scrolls. Escape retains the draft.
 B selects the two operation slots from the conversation: asking to download
 offers **Download / Back / Custom dialogue**. Settings, history and previews
 appear inside the existing dialogue box, with no separate toolbar or modal.
@@ -53,6 +55,12 @@ knowledge, then B checks the scene and supplies at most three choices. Generated
 stories save in the browser, can be rewound, and can be reviewed for canonical
 adoption in the local editor. **Dialogue ZIP** downloads or imports an independent
 archive of all reading sessions, fixed dialogue records and writing discussions.
+
+New writing discussions start with a model-led chat inspired by a random existing
+story passage. Replies paginate locally into at most three rendered lines. The
+initial title is **故事之前的**; topic changes and contextual input hints come from
+the model. The saved-message notice includes sending, waiting, receiving, parsing
+and validation progress from the actual request.
 
 Copy `sample.env` to `.env.local` and configure the provider and A/B model ids,
 or ask Artifact101 for model settings; an unconfigured editor offers that choice
@@ -66,7 +74,10 @@ for configuration, context rules, and current limitations.
 ## Character Animation
 
 Qi and Artifact101 have animated hair, natural blinking, breathing and smooth
-expression transitions in dialogue. Motion is on by default, respects reduced
+rig-driven facial expressions in dialogue. Each character has one unified model
+with independent hair, arms, clothing and facial PNG layers plus an editable
+OpenRaster master in `assets/live2d/`. Expressions move the same rig.
+Motion is on by default, respects reduced
 motion, and can be switched to still artwork in the shortcuts/settings panel.
 See [Character animation](docs/LIVE2D_EXPERIMENT.md) for rigging and asset generation.
 
@@ -109,3 +120,6 @@ Open `http://localhost:3000`.
 ```bash
 npm run build
 ```
+
+Set `CHESTNUT_BUILD_DIR=.next-qa` for both build and start when checking a
+production preview alongside the development server; this keeps build files separate.

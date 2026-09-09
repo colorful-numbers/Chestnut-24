@@ -1,28 +1,30 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { createMotion, deformPoint, MOODS, moodFromExpression, stepMotion } from '../lib/puppet/motion.mjs'
+import { createMotion, MOODS, moodFromExpression, stepMotion } from '../lib/puppet/motion.mjs'
+
+import { boneMatrices, bindVertex } from '../lib/puppet/bind.mjs'
 
 const rigs = JSON.parse(fs.readFileSync(new URL('../lib/puppet/rigs.json', import.meta.url)))
 const root = new URL('../public/characters/',import.meta.url)
 
-test('every approved expression has a texture and measured, bounded face and hair parts', () => {
-  for (const [character, expressions] of Object.entries(rigs)) {
-    const sources = fs.readdirSync(new URL(`${character}/`,root)).filter(name => name.startsWith('expression-'))
-    assert.equal(Object.keys(expressions).length,sources.length)
-    for (const [expression, rig] of Object.entries(expressions)) {
-      const file = fs.readFileSync(new URL(`rigs/${character}/${expression}.webp`,root))
-      assert.equal(file.toString('ascii',8,12),'WEBP')
-      assert.ok(file.length > 1000)
-      for (const name of ['body','hair-left','hair-right','mouth']) assert.ok(rig.parts[name])
-      if (expression !== 'happy') {
-        for (const name of ['eye-0','eye-1','lid-0','lid-1']) assert.ok(rig.parts[name])
+test('both unified models contain separate art, valid meshes, bindings and editable masters', () => {
+  for (const [character,model] of Object.entries(rigs)) {
+    assert.equal(model.version,2)
+    const file=fs.readFileSync(new URL(`models/${character}/texture.webp`,root))
+    assert.equal(file.toString('ascii',8,12),'WEBP')
+    assert.ok(fs.statSync(new URL(`../assets/live2d/${character}/${character}.ora`,import.meta.url)).size>10000)
+    for (const name of ['head','shirt','skirt','hair-back-left','hair-back-right','sleeve-left','sleeve-right','hand-right','eye-0','eye-1','lash-0','lash-1','brow-0','brow-1','mouth']) assert.ok(model.parts[name],name)
+    assert.equal(new Set(model.drawOrder).size,Object.keys(model.parts).length)
+    for (const [name,part] of Object.entries(model.parts)) {
+      assert.ok(fs.existsSync(new URL(`models/${character}/${part.src}`,root)))
+      const [x,y,w,h]=part.bounds
+      assert.ok(x>=0 && y>=0 && w>0 && h>0 && x+w<=model.size[0] && y+h<=model.size[1],name)
+      assert.equal(part.mesh.vertices.length,part.mesh.weights.length)
+      for (const weights of part.mesh.weights) {
+        assert.ok(Math.abs(weights.reduce((n,[bone,weight])=>{assert.ok(model.bones[bone]);return n+weight},0)-1)<0.0001)
       }
-      for (const [name, part] of Object.entries(rig.parts)) {
-        const [x,y,w,h] = part.bounds
-        assert.ok(x>=0 && y>=0 && w>0 && h>0 && x+w<=rig.size[0] && y+h<=rig.size[1], `${character}/${expression}/${name} bounds`)
-        assert.ok(part.atlas.every(Number.isFinite))
-      }
+      for (const tri of part.mesh.triangles) for (const i of tri) assert.ok(part.mesh.vertices[i])
     }
   }
 })
@@ -78,12 +80,19 @@ test('emotion transitions ease the existing pose and speech settles when typing 
   assert.ok(state.mouth<0.0001)
 })
 
-test('mesh deformation leaves the feet planted and keeps the neck continuous', () => {
-  const state = createMotion(() => 0.5)
-  for (let i = 0; i < 90; i += 1) stepMotion(state,1/60,{x:1,mood:'happy'})
-  const rig = rigs.qi.neutral
-  assert.deepEqual(deformPoint(512,1536,rig,state),[512,1536])
-  const a = deformPoint(512,rig.neck[1]-0.001,rig,state)
-  const b = deformPoint(512,rig.neck[1]+0.001,rig,state)
-  assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])<0.01)
+test('the same bound facial vertices deform for emotions and a blink without replacement art', () => {
+  for (const model of Object.values(rigs)) {
+    const neutral=createMotion(()=>0.5), mood=createMotion(()=>0.5)
+    const part=model.parts['eye-0'], point=part.mesh.vertices[0], weights=part.mesh.weights[0]
+    const initial=bindVertex(point,weights,boneMatrices(model,neutral),part,neutral)
+    for (let i=0;i<90;i++) stepMotion(mood,1/60,{mood:'happy'})
+    const changed=bindVertex(point,weights,boneMatrices(model,mood),part,mood)
+    assert.notDeepEqual(changed,initial)
+    neutral.eyeOpen=0
+    const shut=bindVertex(point,weights,boneMatrices(model,neutral),part,neutral)
+    assert.ok(Math.abs(shut[1]-(part.pivot[1]+(point[0]-part.pivot[0])*(part.slope || 0)))<1)
+    assert.notDeepEqual(shut,initial)
+    const skirt=model.parts.skirt
+    assert.deepEqual(bindVertex([512,1536],[['root',1]],boneMatrices(model,mood),skirt,mood),[512,1536])
+  }
 })

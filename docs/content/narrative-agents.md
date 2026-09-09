@@ -10,7 +10,7 @@ newly created character is immediately available on `/cast` without a rebuild.
 
 Copy `sample.env` to `.env.local`, fill the provider key and both model ids, and
 restart Next.js. The endpoint must implement OpenAI-compatible
-`POST /chat/completions` with JSON mode. The base URL usually ends in `/v1`.
+`POST /chat/completions` with JSON mode and `stream:true` (SSE or a complete JSON envelope). The base URL usually ends in `/v1`.
 No particular model or real credential is preselected.
 
 ```dotenv
@@ -22,7 +22,7 @@ NARRATIVE_DEPLOYMENT_MODE=auto
 NARRATIVE_EDITOR_TOKEN=
 ```
 
-The model-settings dialog overrides these defaults for that browser. A and B
+The inline model settings override these defaults for that browser. A and B
 can use different models at the same endpoint. Model ids and the base URL use
 local storage; a supplied key and author token use session storage. Clearing a
 field restores the server default. The configuration endpoint returns only
@@ -123,7 +123,7 @@ opening is a reference account, not an automatic sentence-level chronology.
 
 ## Scheduled Events
 
-Describe the event to Artifact101 in the editor's text field. It prepares an
+Select Custom dialogue and describe the event to Artifact101. It prepares an
 event document for preview without inventing a date. A confirmed scheduled
 event has, for example, these fields:
 
@@ -188,7 +188,7 @@ It contains `manifest.json` and `history.json` inside a standard ZIP, generated
 and read by `fflate` in the browser. It includes all generated sessions and
 alternate futures, public character names, cached fixed-opening transcripts,
 line/backlog progress, and writing discussions including recorded suggestions.
-Model settings, keys, author tokens, project files and media binaries are not
+Model settings, credentials, project files and media binaries are not
 collected. Full story text is self-contained; replayed art/music references
 still use the site's existing assets. Characters absent from the current site
 remain readable as text in the archive without creating a project profile.
@@ -211,9 +211,14 @@ use an explicit data allowlist and never restore arbitrary local-storage keys.
 Editor and reader use the same `NarrativeStage` and full-window `CharacterDisplay`,
 including portrait, scene, dialogue box, BGM, backlog and playback controls.
 Only choice generation and custom dialogue differ. Editing has three original
-choice slots: **Preview**, **Save**, and **Custom dialogue** (a text input).
+choice slots: **Preview**, **Save**, and **Custom dialogue** (an inline textarea).
 B returns exactly two distinct operation identifiers from `availableActions`;
-the input is always the third slot. For example, a download request produces
+Custom dialogue is always the third slot. Focus animates horizontal expansion;
+text wraps and grows vertically through five lines, then scrolls. Enter inserts
+a newline; Ctrl/Cmd+Enter sends except during IME composition. Escape collapses
+without submitting or losing the draft. Playback pauses while writing.
+The default placeholder is 自定义对话; B supplies contextual follow-up hints.
+For example, a download request produces
 **Download / Back / Custom dialogue**. Settings, history, new discussion, fixed
 opening and reading-scene adoption are contextual operations, not toolbar items.
 Only clicking a choice executes it; B cannot trigger a download or save itself.
@@ -229,6 +234,26 @@ or duplicate save button is added. If a multi-file save fails partway,
 the UI identifies how many changes were saved and retains the remaining changes.
 Updated candidates require a fresh preview. The author can return to conversation
 to revise the result. No model output or imported conversation constitutes a save.
+
+New configured discussions automatically ask B to begin a casual conversation
+about an actual existing story detail. The server samples 1,000–2,000 characters
+when a sufficiently long source exists (otherwise the available shorter passage),
+including its source path. Opening responses cannot create suggestions or clear
+pending drafts. They run once per empty discussion, not on every render or reload.
+Initial section title: 故事之前的. Only `topicChanged:true` may replace it.
+Titles, input hints and emotion choices survive local cache and ZIP restoration.
+
+Generated replies render as plain text, with their original whitespace preserved.
+A local parser measures the actual font and available width, divides the whole
+reply into pages of at most three lines, and saves source offsets for navigation
+and resizing. No fixed-character truncation or silent clipping is used. Fixed
+story dialogue retains its authored rich-text syntax.
+
+The API streams NDJSON progress while its provider adapter consumes SSE. Progress
+records show actual context loading, sending, waiting, receiving counts, parsing,
+and validation; they never contain private reasoning or unreviewed model output.
+Only complete, validated results become dialogue. The lower notice retains
+编辑对话已自动保存. Cancellation propagates upstream; truncated streams are rejected.
 
 User messages are cached before inference, including canceled/failed requests;
 assistant replies and proposed content are cached when received. Reload restores

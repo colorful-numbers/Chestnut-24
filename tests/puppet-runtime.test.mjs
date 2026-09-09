@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createPuppetRuntime } from '../lib/puppet/runtime.mjs'
 
-const rig = JSON.parse(fs.readFileSync(new URL('../lib/puppet/rigs.json',import.meta.url))).qi.neutral
+const rig = JSON.parse(fs.readFileSync(new URL('../lib/puppet/rigs.json',import.meta.url))).qi
 
 function environment(t) {
   const originals = Object.fromEntries(['window','document','Image'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]))
@@ -32,7 +32,7 @@ function environment(t) {
   return {events,frames,timers,images,canvas,paint}
 }
 
-test('a late texture cannot roll back an expression and first readiness waits for painted pixels',t=>{
+test('expressions retain a single texture, including changes before loading; readiness waits for painted pixels',t=>{
   const env = environment(t)
   const canvas=env.canvas(), errors=[]
   let ready=0
@@ -43,17 +43,17 @@ test('a late texture cannot roll back an expression and first readiness waits fo
   runtime.setExpression('neutral')
   const stale=env.images[0].onload
   runtime.setExpression('uncertain')
-  env.images[1].onload()
+  assert.equal(env.images.length,1)
   stale()
   assert.equal(canvas.dataset.expression,'uncertain')
   assert.equal(ready,0)
   env.paint()
   assert.equal(ready,1)
   runtime.setExpression('focused')
-  env.images[2].onload()
+  assert.equal(env.images.length,1)
   env.paint(140)
   runtime.setExpression('happy')
-  env.images[3].onload()
+  assert.equal(env.images.length,1)
   env.paint(180)
   assert.equal(canvas.dataset.expression,'happy')
   assert.equal(ready,1)
@@ -87,9 +87,24 @@ test('failed and timed-out textures report a recoverable fallback without starti
     input:()=>({}),onReady:()=>assert.fail('A failed texture must never be ready'),onError:error=>errors.push(error.message),
   })
   runtime.setExpression('neutral'); env.images[0].onerror()
-  runtime.setExpression('uncertain'); [...env.timers.values()][0]()
-  assert.equal(errors.length,2)
+  assert.equal(errors.length,1)
   assert.ok(errors.every(message=>message.includes('puppet/texture')))
   assert.equal(env.frames.size,0)
   runtime.dispose()
+})
+
+test('disposing during loading ignores late success and clears the deadline',t=>{
+  const env=environment(t)
+  const runtime=createPuppetRuntime(env.canvas(),{characterId:'qi',resolve:()=>rig,input:()=>({}),onReady:()=>assert.fail('Disposed'),onError:()=>assert.fail('Disposed')})
+  runtime.setExpression('neutral')
+  const late=env.images[0].onload
+  runtime.dispose();late()
+  assert.equal(env.frames.size,0);assert.equal(env.timers.size,0)
+})
+
+test('the texture deadline reports failure without scheduling animation',t=>{
+  const env=environment(t),errors=[]
+  const runtime=createPuppetRuntime(env.canvas(),{characterId:'qi',resolve:()=>rig,input:()=>({}),onReady:()=>assert.fail('Timed out'),onError:e=>errors.push(e.message)})
+  runtime.setExpression('neutral');[...env.timers.values()][0]()
+  assert.equal(errors.length,1);assert.equal(env.frames.size,0);runtime.dispose()
 })

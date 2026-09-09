@@ -75,11 +75,11 @@ function visibleRuns(events, count) {
   return runs
 }
 
-export default function Typing({ children, speed = 28, pauseOnSpace = 80, cursor = true, instant = false, onDone, renderText }) {
+export default function Typing({ children, speed = 28, pauseOnSpace = 80, cursor = true, instant = false, onDone, renderText, plain = false }) {
   const source = typeof children === 'string' ? children : extractText(children)
   const { quote, events } = useMemo(
-    () => buildPlan(source, { speed, pauseOnSpace }),
-    [source, speed, pauseOnSpace],
+    () => plain ? {quote:false,events:Array.from(new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(source),({segment})=>({type:'insert',glyph:{ch:segment,style:{}},delay:segment===' ' ? pauseOnSpace : speed}))} : buildPlan(source, { speed, pauseOnSpace }),
+    [source, speed, pauseOnSpace, plain],
   )
   const [count, setCount] = useState(0)
   const timerRef = useRef(null)

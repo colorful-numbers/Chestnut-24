@@ -51,10 +51,14 @@ The homepage should be treated as a visual novel surface first:
   Generated scenes use valid local expressions, backgrounds, and local BGM
   tracks from `data/characters/index.js`; a `none` track stops music.
 - Local editing uses three original choice slots: Preview, Save, Custom dialogue
-  (an input). B selects two allowlisted operations; utilities are offered only
+  (an inline textarea expanding horizontally on focus, growing through five lines
+  then scrolling). Escape keeps the
+  draft; only Send or Ctrl/Cmd+Enter submits. B selects two allowlisted operations;
+  utilities are offered only
   through those slots, never executed by a model response. A download request
   offers Download / Back / Custom dialogue. Show settings, history and previews
-  inside the existing dialogue box, without extra toolbars, sidebars or modals.
+  inside the existing dialogue box, without extra toolbars, sidebars or utility
+  modals. The author explicitly replaced the former custom-input modal.
   Reader story choices remain 1–3; the original backlog opens custom dialogue
   and reading settings. Both modes share inline settings and ZIP utilities.
   Before model configuration, the editor may offer Settings / Back locally.
@@ -126,3 +130,16 @@ At the end of each modification round:
 2. Smoke-test `/`, `/defn`, `/fragments`, and `/cast`.
 3. Check that visible external links and dev/process notes have not been reintroduced into the homepage.
 4. Update `docs/PROGRESS.md` with a brief entry.
+
+## Current Author Overrides
+
+- Work directly on main and commit locally; do not create branches or push.
+- Qi and Artifact101 use one layered model each. Hair, arms, clothing and face
+  parts must be inspectable PNGs and editable layers with explicit mesh bindings.
+  Expressions deform that same rig; never replace or crossfade expression textures.
+- Generated dialogue uses measured three-line pages, preserving the full reply.
+  Request progress reflects actual network/parsing stages, without hidden rationale.
+- Initial title: 故事之前的. Change it only on an explicit model topic transition.
+  The inline custom input starts with 自定义对话, then uses model-supplied hints.
+- New configured writing discussions start with a model-led casual opening based
+  on a random existing passage. It proposes no edits and never writes canon.

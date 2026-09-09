@@ -2,6 +2,29 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-09 Unified Models And Dialogue Round
+
+- The old per-expression atlas approach did not meet the owner's single-model
+  requirement. Replaced it with independent PNGs, editable ORA masters, explicit
+  bone bindings and deformation of persistent textures; no animated image swaps.
+- Verified 40 tests against the exact staged snapshot (41 in the working tree
+  including pre-existing access tests), an isolated production build and Edge
+  browser checks for both characters, open/closed/emotional poses, six routes,
+  saved static fallback, reduced motion, texture failure and touch rendering.
+- Dialogue fixture checks cover all text across measured three-line pages,
+  five-line wrapping/scrolling, clear-input shrink, no modal, model-led opening
+  once per discussion, actual streaming progress, topic/title/hint persistence,
+  same-canvas replies and desktop/portrait/short landscape layouts. No page errors.
+- Consecutive reader replies retain every passage and restore saved pages on reload.
+  Fixed CharacterDisplay's mount-only position reset to run for each episode key.
+- Earlier checks exposed overlap masks, thin blink lashes, a textarea measurement
+  affected by its CSS transition, and competing dev/build outputs; corrected them.
+- Readme, project overview, agent overrides and animation/narrative guides updated.
+  No new production dependency or credentials. Source prompts and underpaintings
+  are retained for rebuilding; transient masks and obsolete atlases are excluded.
+- Main only, local commit only. Existing unrelated access/settings edits preserved
+  outside this feature commit. Validation uses localhost mock data, never canon writes.
+
 ## 2026-09-09 Character Animation Round
 
 - Covered all nine approved expressions with measured facial parts and hair
