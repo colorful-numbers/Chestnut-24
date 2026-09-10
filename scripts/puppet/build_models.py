@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from parts import PARTS, PIVOTS, BROWS
 from articulation import APERTURES, separate_iris, add_hand_bones, hand_weights
+from arm_art import complete_arm_art
 
 ROOT = Path(__file__).resolve().parents[2]
 SIZE = (1024, 1536)
@@ -73,12 +74,12 @@ def key_green(source):
 def mesh(bounds, bone, kind='part'):
     x, y, w, h = bounds
     cols, rows = (max(12,w//2) if kind=='lash' else 4, max(3, min(20, h // 40)))
-    if kind == 'hand': cols, rows = 16, 22
+    if kind in ('hand', 'forearm'): cols, rows = 16, 22
     vertices, triangles, weights = [], [], []
     for row in range(rows + 1):
         for col in range(cols + 1):
             vertices.append([round(x + col * w / cols, 3), round(y + row * h / rows, 3)])
-            weights.append(hand_weights(vertices[-1]) if kind == 'hand' else [[bone, 1]])
+            weights.append(hand_weights(vertices[-1]) if kind in ('hand', 'forearm') else [[bone, 1]])
     for row in range(rows):
         for col in range(cols):
             a = row * (cols + 1) + col
@@ -162,6 +163,7 @@ def build(character):
         margin.alpha_composite(layer)
         kind = 'hair' if 'hair' in name or 'bangs' in name or name=='braid' else 'part'
         if character == 'artifact101' and name == 'hand-right': bone, kind = 'wrist-right', 'hand'
+        if character == 'artifact101' and name == 'arm-right': kind = 'forearm'
         layers.append((name, margin, bone, {'kind':kind}))
     residual = cut(visible, ImageChops.invert(claimed))
     if residual.getbbox():
@@ -187,6 +189,9 @@ def build(character):
         base.alpha_composite(layers[target][1])
         layers[target] = (name, base, bone, layers[target][3])
     layers.extend(features)
+    if character == 'artifact101':
+        donor = Image.open(ROOT / 'public/source/art-source/characters/artifact101/processed/expression-focused.png').convert('RGBA')
+        complete_arm_art(layers, under, donor)
 
     parents = {'root':None, 'torso':'root', 'head':'torso', 'arm-left':'torso', 'arm-right':'torso', 'hair-left':'head', 'hair-right':'head'}
     bones = {name:{'parent':parents[name], 'pivot':pivot} for name,pivot in PIVOTS[character].items()}
@@ -194,7 +199,7 @@ def build(character):
     model = {'version':2, 'id':character, 'size':list(SIZE), 'atlas':f'/characters/models/{character}/texture.webp',
              'bones':bones, 'parts':{}, 'drawOrder':[], 'parameterLimits':{'headAngle':[-0.045,0.045], 'armAngle':[-0.009,0.009], 'eyeOpen':[0.015,1.15], 'smile':[-1,1]}}
     if character == 'artifact101':
-        model['parameterLimits'].update({'armRightAngle':[-0.01,0.01], 'wristAngle':[-0.045,0.045], 'fingerAngle':[-0.1,0.1], 'gazeX':[-10,10], 'gazeY':[-5,5]})
+        model['parameterLimits'].update({'armRightAngle':[-0.45,0.18], 'wristAngle':[-0.12,0.12], 'fingerAngle':[-0.1,0.1], 'gazeX':[-10,10], 'gazeY':[-5,5]})
     atlas_width, x, y, row_h = 2048, 2, 2, 0
     packed = []
     for name, layer, bone, metadata in layers:

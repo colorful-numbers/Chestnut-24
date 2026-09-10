@@ -53,9 +53,10 @@ targets, 0.1x–1x playback, pause and an actual-pose table for intermediate sta
 It has no narrative API or storage effects, exposes texture errors, and provides
 a per-visit reduced-motion override. Run `scripts/puppet/verify-sample.mjs` for
 the dedicated browser check.
-Artifact101 has separate moving irises clipped inside the blinking eye apertures,
-plus wrist and finger joints driven by pointer motion. The sample enables both
-tracking controls by default and reports their actual values, including after zoom.
+Artifact101 has separate irises clipped inside blinking apertures and an elbow,
+wrist and finger rig driven by emotion targets. Repaired hair and sleeve layers
+cover the area exposed by moving the arm. The sample starts with eye tracking off
+and reports both facial and hand targets; moving the pointer cannot change a hand pose.
 
 ## Definition Surface
 

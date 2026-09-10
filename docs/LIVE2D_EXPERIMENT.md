@@ -11,9 +11,11 @@ All seven target emotions stay available, including during a transition. Control
 provide 0.1x–1x playback, pause/resume, face enlargement, pointer following and
 speech motion. Changing targets while paused retains the exact intermediate pose;
 resuming eases from that pose. The expandable table reports actual painted values.
-Eye and hand tracking are enabled by default and have separate toggles. Moving the
-pointer shifts both irises inside their eye apertures and articulates the raised
-right hand. Pointer coordinates follow the displayed face after zoom and scrolling.
+Every emotion has an arm, wrist and finger target. Selecting a state moves the
+same arm and hand meshes even with the pointer stationary; there is no pointer
+control for hands. Eye tracking is optional and starts off in this sample.
+When enabled, it follows the displayed face after zoom and scrolling. The target
+is marked reached only when facial and hand parameters have both settled.
 
 This page uses no narrative loader, provider or story cache. It ignores the saved
 still-art toggle for this visit; reduced motion shows an explicit enable button.
@@ -22,9 +24,12 @@ open the real binding manifest and 27-layer contact sheet. Ordinary character
 pages keep their existing motion preferences and static fallback.
 
 Run `node scripts/puppet/verify-sample.mjs` using the Playwright environment below.
-The test covers intermediate poses, pause, interrupted targets, all seven states,
+The test activates emotions by keyboard to cover hand motion without mouse input,
+intermediate poses, pause, interrupted targets, all seven states,
 responsive controls, reduced motion, failed-texture recovery and one texture load
 with no expression portrait or narrative requests. Screenshots use OS temp storage.
+`verify-gestures.mjs` renders all seven deterministic poses into a temporary contact
+sheet for visual inspection of the shoulder, elbow, wrist and uncovered artwork.
 
 ## Inspect the actual artwork
 
@@ -46,13 +51,19 @@ not generated as unrelated poses. AI edits reconstruct featureless skin and
 clothed surfaces hidden by hair, arms and accessories. Small overlap margins
 propagate each part's own edge color beneath its occluders. These are authored
 2D overlap beds; large head turns and completely new hand silhouettes require
-further artwork. Artifact101's current hand range stays near the source pose.
+further artwork. Artifact101's forearm turns around its elbow through approximately
+-25 to +9 degrees, with a blended wrist bend. It retains the source hand shape.
+The right forearm/hand masks exclude sleeve strips and hair between the fingers.
+`arm_art.py` completes the exposed sleeve from the existing arm-free underpainting
+and the lower back-hair lock from the existing focused source portrait. Those
+patches are baked into the neutral layers once, with no runtime image selection.
 
 ## Rig and motion
 
 Seven base bones form the hierarchy: root, torso, head, two arms, two hair
 roots. Artifact101 adds a wrist, index finger and grouped finger joint, for ten
-bones. The denser hand mesh blends back into the forearm at the wrist attachment.
+bones. The right arm's pivot is the bent elbow. Dense hand and forearm meshes share
+wrist weights through their overlap, then blend back to the elbow down the forearm.
 Every mesh vertex has explicit normalized bind weights. `bind.mjs`
 applies the hierarchy and facial/hair deformation; `draw.mjs` renders its triangles.
 `motion.mjs` drives a damped hair spring, head look, breathing, subtle arm motion,
@@ -67,7 +78,9 @@ active rig.** Eyelashes remain independent artwork and move toward a curved
 closed-lid position as the eye mesh closes. Facial states ease continuously;
 blink time and hair velocity survive emotion changes and narrative replies.
 Editor B also returns an allowlisted emotion; reader A uses existing expression ids.
-Speech motion follows displayed typing, not audio phonemes.
+Hand parameters ease toward the selected emotion alongside the facial parameters;
+pause and interrupted targets preserve their current values. Speech motion follows
+displayed typing, not audio phonemes.
 
 The runtime loads one texture, draws at up to 30fps, caps its backing store at
 1024 x 1536 and pauses offscreen or in hidden tabs. Touch uses idle motion;

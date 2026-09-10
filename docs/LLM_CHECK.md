@@ -2,6 +2,23 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-10 Emotion Hand Positions
+
+- Root causes: hand inputs came from the pointer; arm rotation was limited to
+  0.006 radians; inaccurate extraction carried clothing and hair with the skin.
+  Emotion targets now drive the elbow/wrist/fingers, with corrected pivots and
+  shared wrist weights. Existing source art completes the exposed sleeve/hair.
+- Verified 52 working-tree tests, keyboard-only transitions, pause/resume, target
+  interruption, optional gaze independence, all emotions, mobile layouts, reduced
+  motion, failed-load retry and one texture with no narrative API requests.
+- Inspected deterministic renders for all seven positions. Public/bundled rigs
+  match, Qi is unchanged, and the ORA reassembles exactly to its preview. Source
+  assets and code stay under the existing layout; no new generation or dependency.
+- The isolated staged snapshot passed 51 tests and the production build; its
+  Edge sample checks and all seven main/character HTTP routes passed. Python
+  authoring scripts compile. Scope/whitespace checked; unrelated access/settings
+  and author-material edits remain unstaged. Main only, local commit, no push.
+
 ## 2026-09-10 Cursor Eyes And Hand
 
 - Root causes: bind.mjs had no iris displacement or wrist/finger joints, and the

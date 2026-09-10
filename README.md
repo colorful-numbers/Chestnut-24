@@ -85,8 +85,9 @@ See [Character animation](docs/LIVE2D_EXPERIMENT.md) for rigging and asset gener
 Open `/cast/sample` for an Artifact101-only emotion test: all seven targets,
 slow playback, pause, face enlargement and actual rig parameters. It uses the
 same renderer without narrative requests or replacement expression images.
-Artifact101 now tracks the cursor with separate irises and a bound right wrist
-and finger rig. Eye and hand tracking are enabled by default in the sample.
+Artifact101 binds arm, wrist and finger targets to each emotion, with visible
+position changes and continuous transitions. Eye tracking is optional and starts
+off in the sample; hand poses never depend on the pointer.
 
 ## Documentation
 

@@ -42,8 +42,8 @@ def separate_iris(source, eye, side):
 
 def add_hand_bones(bones):
     bones.update({
-        'wrist-right': {'parent':'arm-right', 'pivot':[744,704]},
-        'index-right': {'parent':'wrist-right', 'pivot':[765,580]},
+        'wrist-right': {'parent':'arm-right', 'pivot':[746,735]},
+        'index-right': {'parent':'wrist-right', 'pivot':[778,601]},
         'fingers-right': {'parent':'wrist-right', 'pivot':[749,643]},
     })
 
@@ -53,7 +53,7 @@ def hand_weights(point):
     clamp = lambda value: max(0, min(1, value))
     index = clamp((597-y)/28)
     fingers = (1-index)*clamp((759-x)/40)*clamp((y-592)/24)*clamp((697-y)/26)
-    wrist = (1-index-fingers)*clamp((716-y)/36)
+    wrist = (1-index-fingers)*clamp((795-y)/70)
     return [[bone,round(weight,6)] for bone,weight in [
         ('arm-right',1-index-fingers-wrist),('wrist-right',wrist),('index-right',index),('fingers-right',fingers)
     ] if weight > 0]

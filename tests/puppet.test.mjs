@@ -97,11 +97,11 @@ test('the same bound facial vertices deform for emotions and a blink without rep
   }
 })
 
-test('Artifact101 irises track independently inside blinking apertures and hand joints change the silhouette',()=>{
+test('Artifact101 irises track independently inside blinking apertures',()=>{
   const model=rigs.artifact101, left=createMotion(()=>0.5), right=createMotion(()=>0.5)
   for(let i=0;i<120;i++) {
-    stepMotion(left,1/60,{x:-1,y:-1,handX:-1,handY:-1},()=>0.5)
-    stepMotion(right,1/60,{x:1,y:1,handX:1,handY:1},()=>0.5)
+    stepMotion(left,1/60,{x:-1,y:-1},()=>0.5)
+    stepMotion(right,1/60,{x:1,y:1},()=>0.5)
   }
   assert.equal(model.drawOrder.length,27)
   for(let i=0;i<2;i++) {
@@ -120,12 +120,50 @@ test('Artifact101 irises track independently inside blinking apertures and hand 
     assert.ok(Math.abs(closed[1])<0.5,'blink must close both the iris and its aperture')
     right.eyeOpen=1
   }
-  const hand=model.parts['hand-right']
+})
+
+test('emotion hand targets move the actual fingertip without pointer input and preserve joint attachments',()=>{
+  const model=rigs.artifact101, hand=model.parts['hand-right'], arm=model.parts['arm-right']
   assert.equal(hand.bone,'wrist-right')
   assert.ok(hand.mesh.weights.some(weights=>weights.some(([bone])=>bone==='index-right')))
   assert.ok(hand.mesh.weights.some(weights=>weights.some(([bone])=>bone==='fingers-right')))
+  for(const part of [hand,arm]) {
+    const overlap=part.mesh.vertices.map((p,i)=>[p,part.mesh.weights[i]]).filter(([p])=>p[1]>=700 && p[1]<=725)
+    assert.ok(overlap.length>0,'both layers must cover the wrist seam')
+    for(const [,weights] of overlap)assert.deepEqual(weights,[['wrist-right',1]],'the wrist seam must move as one joint')
+  }
   const vertex=hand.mesh.vertices.reduce((best,point,i)=>
-    Math.hypot(point[0]-697,point[1]-545)<Math.hypot(hand.mesh.vertices[best][0]-697,hand.mesh.vertices[best][1]-545) ? i : best,0)
+    Math.hypot(point[0]-700,point[1]-544)<Math.hypot(hand.mesh.vertices[best][0]-700,hand.mesh.vertices[best][1]-544) ? i : best,0)
   const bound=state=>bindVertex(hand.mesh.vertices[vertex],hand.mesh.weights[vertex],boneMatrices(model,state),hand,state)
-  assert.ok(Math.hypot(...bound(left).map((v,i)=>v-bound(right)[i]))>18,'raised hand must move across the authored overlap range')
+  const positions=[]
+  for(const mood of Object.keys(MOODS)) {
+    const state=createMotion(()=>0.5)
+    for(let i=0;i<180;i++)stepMotion(state,1/60,{mood},()=>0.5)
+    for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(state[key]-MOODS[mood][key])<0.001)
+    positions.push(bound(state))
+    // A continuous deformation may stretch, but must never invert hand triangles.
+    for(const part of [hand,arm]) for(const [a,b,c] of part.mesh.triangles) {
+      const [p,q,r]=[a,b,c].map(i=>bindVertex(part.mesh.vertices[i],part.mesh.weights[i],boneMatrices(model,state),part,state))
+      assert.ok((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])>0,`${mood}: ${part.kind} mesh folded`)
+    }
+  }
+  for(let i=0;i<positions.length;i++) for(let j=i+1;j<positions.length;j++)
+    assert.ok(Math.hypot(...positions[i].map((v,k)=>v-positions[j][k]))>12,'emotions must produce visibly distinct hand positions')
+  assert.ok(Math.hypot(...positions[1].map((v,k)=>v-positions[4][k]))>180,'happy/tired must move the hand, not only fingers')
+})
+
+test('hands interpolate between emotion targets independently of gaze and interrupted transitions',()=>{
+  const left=createMotion(()=>0.5),right=createMotion(()=>0.5)
+  for(const mood of ['happy','tired','uncertain','reserved']) {
+    const start={...left}
+    for(let i=0;i<20;i++) {
+      stepMotion(left,1/60,{mood,x:-1,y:-1},()=>0.5)
+      stepMotion(right,1/60,{mood,x:1,y:1},()=>0.5)
+      for(const key of ['armReach','wristTurn','fingerCurl']) {
+        assert.equal(left[key],right[key])
+        assert.ok(left[key]>=Math.min(start[key],MOODS[mood][key]) && left[key]<=Math.max(start[key],MOODS[mood][key]))
+      }
+    }
+    assert.notEqual(left.armReach,MOODS[mood].armReach,'transition must not snap')
+  }
 })

@@ -13,6 +13,7 @@ const STATES = [
 const PARAMETERS = [
   ['lid','眼睑开度'], ['smile','嘴角'], ['browLift','眉毛高度'],
   ['browAngle','眉毛角度'], ['tilt','头部倾斜'], ['drop','头部高度'],
+  ['armReach','手臂姿态'], ['wristTurn','手腕转角'], ['fingerCurl','手指弯曲'],
 ]
 
 // This route has no narrative loader, provider requests or story-storage effects.
@@ -21,8 +22,7 @@ export default function PuppetSamplePage() {
   const [previous, setPrevious] = useState('平静')
   const [playbackRate, setPlaybackRate] = useState(1)
   const [paused, setPaused] = useState(false)
-  const [followPointer, setFollowPointer] = useState(true)
-  const [handFollowPointer, setHandFollowPointer] = useState(true)
+  const [followPointer, setFollowPointer] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [zoom, setZoom] = useState(false)
   const [allowReducedMotion, setAllowReducedMotion] = useState(false)
@@ -55,14 +55,14 @@ export default function PuppetSamplePage() {
           <LayeredCharacterPuppet key={attempt} characterId="artifact101"
             src={`/characters/artifact101/expression-${target.id}.png`} alt="作品101分层动画模型"
             fallback={false} allowReducedMotion={allowReducedMotion} speaking={speaking}
-            playback={{playbackRate,paused,followPointer,handFollowPointer}} onFrame={painted} onStatus={setStatus} />
+            playback={{playbackRate,paused,followPointer}} onFrame={painted} onStatus={setStatus} />
           {!ready && <div className={styles.unavailable} role="status">{status.message}</div>}
         </div>
         <section className={`dialog-window ${styles.panel}`} aria-label="动画测试控制">
           <div className="dialog-window__speaker"><span>作品101</span><strong>Live2D 动画样本</strong></div>
           <h1>表情过渡测试</h1>
           <p>选择下一种表情；过渡中可再次选择。使用慢速和暂停观察中间姿态。</p>
-          <p>移动指针：眼睛跟随目标，抬起的右手转腕并弯伸手指。</p>
+          <p>每种情绪都有对应的手臂、手腕和手指姿态。选择情绪即可同时播放面部与手势过渡。</p>
           <p className={styles.transition} aria-live="polite" data-transition={settled ? 'settled' : 'moving'}>
             {previous} → {target.label} · {transition}
           </p>
@@ -78,7 +78,6 @@ export default function PuppetSamplePage() {
             <button type="button" disabled={!ready} aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? '继续动画' : '暂停动画'}</button>
             <label><input type="checkbox" checked={zoom} onChange={e => setZoom(e.target.checked)} />放大面部</label>
             <label><input type="checkbox" checked={followPointer} onChange={e => setFollowPointer(e.target.checked)} />视线跟随指针</label>
-            <label><input type="checkbox" checked={handFollowPointer} onChange={e => setHandFollowPointer(e.target.checked)} />手势跟随指针</label>
             <label><input type="checkbox" checked={speaking} onChange={e => setSpeaking(e.target.checked)} />测试说话口型</label>
           </div>
           <p className={styles.status} role="status" data-renderer-status={status.code}>
@@ -95,7 +94,6 @@ export default function PuppetSamplePage() {
             </table>
             <p>眨眼开度 {frame.pose.eyeOpen.toFixed(3)} · 发束位移 {frame.pose.hair.toFixed(3)}</p>
             <p>视线 X <span data-pose="lookX">{frame.pose.lookX.toFixed(3)}</span> / Y <span data-pose="lookY">{frame.pose.lookY.toFixed(3)}</span></p>
-            <p>抬臂 <span data-pose="armReach">{frame.pose.armReach.toFixed(3)}</span> · 转腕 <span data-pose="wristTurn">{frame.pose.wristTurn.toFixed(3)}</span> · 指弯 <span data-pose="fingerCurl">{frame.pose.fingerCurl.toFixed(3)}</span></p>
             <output data-pose="time">动画时间 {frame.pose.time.toFixed(3)} s</output>
           </details>}
           <div className={styles.resources}>

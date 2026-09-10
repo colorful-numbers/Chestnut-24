@@ -2,6 +2,20 @@
 
 ## 2026-09-10
 
+- Corrected Artifact101's emotion gestures: arm/wrist/finger values now belong
+  to each mood and ease independently of gaze. The sample starts with eye tracking
+  off and waits for hands as well as the face before reporting a settled pose.
+- Fixed forearm and hand masks that carried sleeve strips/hair. Completed the
+  exposed sleeve and lower hair from existing source artwork, moved the elbow and
+  wrist pivots, and shared wrist weights through both meshes. All seven targets
+  visibly reposition the same hand; no expression swaps or new inference.
+- Keyboard-only browser checks cover transitions, pause, interruption and gaze
+  independence. Deterministic renders inspect all seven poses; mesh tests check
+  wrist attachment, distinct fingertip positions and positive triangle orientation.
+  Updated the 27-layer texture, manifests and ORA together; Qi remains unchanged.
+  Final staged snapshot: 51 tests, production build, Edge sample checks and seven
+  HTTP routes passed. Existing access/settings work stays outside this commit.
+
 - Fixed Artifact101 cursor interaction: the old eye mesh only blinked and head
   motion never displaced its pupils. Added separate iris, sclera and eye-frame
   layers with deformed aperture clips, plus reconstructed hidden iris caps.

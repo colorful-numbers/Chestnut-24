@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createPuppetRuntime } from '../lib/puppet/runtime.mjs'
+import { MOODS } from '../lib/puppet/motion.mjs'
 
 const rig = JSON.parse(fs.readFileSync(new URL('../lib/puppet/rigs.json',import.meta.url))).qi
 
@@ -119,29 +120,32 @@ test('sample slow playback and pause retain intermediate poses across interrupte
   runtime.setExpression('happy');env.images[0].onload();env.paint(100)
   assert.ok(poses.at(-1).pose.smile>0 && poses.at(-1).pose.smile<0.1)
   assert.ok(poses.at(-1).pose.time<0.004)
+  assert.ok(poses.at(-1).pose.armReach>0 && poses.at(-1).pose.armReach<MOODS.happy.armReach)
   controls.paused=true
   const frozen=poses.at(-1).pose
   runtime.setExpression('tired');env.paint(150);env.paint(200)
   assert.equal(poses.at(-1).mood,'tired')
-  assert.deepEqual(poses.at(-1).pose,frozen,'pause freezes blink, hair, face and speech together')
+  assert.deepEqual(poses.at(-1).pose,frozen,'pause freezes blink, hair, face, hands and speech together')
   controls.paused=false;env.paint(250)
   assert.ok(poses.at(-1).pose.smile<frozen.smile)
   assert.ok(poses.at(-1).pose.smile>-0.5,'resume must interpolate from the frozen pose')
+  assert.ok(poses.at(-1).pose.armReach<frozen.armReach && poses.at(-1).pose.armReach>MOODS.tired.armReach)
   assert.equal(env.images.length,1,'interruption must never fetch replacement art')
   controls.playbackRate=1
   for(let i=0;i<45;i++)env.paint(300+i*40)
   assert.ok(Math.abs(poses.at(-1).pose.smile+0.5)<0.001)
+  for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(poses.at(-1).pose[key]-MOODS.tired[key])<0.001)
   runtime.dispose()
 })
 
-test('pointer coordinates use current zoomed and scrolled canvas bounds; hand tracking can be disabled separately',t=>{
+test('pointer coordinates use current canvas bounds without overriding the emotion hand pose',t=>{
   const env=environment(t), canvas=env.canvas(), poses=[]
   let bounds={left:30,top:20,width:600,height:900}
   canvas.getBoundingClientRect=()=>bounds
   const controls={}
   const runtime=createPuppetRuntime(canvas,{characterId:'qi',resolve:()=>rig,input:()=>controls,
     onReady:()=>{},onError:error=>assert.fail(error.message),onFrame:value=>poses.push(value.pose)})
-  runtime.setExpression('neutral');env.images[0].onload()
+  runtime.setExpression('uncertain');env.images[0].onload()
   const center=rig.parts['eye-0'].pivot.map((value,i)=>(value+rig.parts['eye-1'].pivot[i])/2)
   const point=()=>({pointerType:'mouse',clientX:bounds.left+(center[0]+rig.size[0]*0.21)*bounds.width/rig.size[0],
     clientY:bounds.top+(center[1]-rig.size[1]*0.13)*bounds.height/rig.size[1]})
@@ -149,15 +153,15 @@ test('pointer coordinates use current zoomed and scrolled canvas bounds; hand tr
   for(let i=0;i<60;i++)env.paint(100+i*40)
   assert.ok(Math.abs(poses.at(-1).lookX-0.5)<0.001)
   assert.ok(Math.abs(poses.at(-1).lookY+0.5)<0.001)
+  for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
   bounds={left:-250,top:-100,width:1200,height:1800}
   env.events.get('pointermove')(point())
-  controls.handFollowPointer=false
   for(let i=0;i<60;i++)env.paint(2500+i*40)
   assert.ok(Math.abs(poses.at(-1).lookX-0.5)<0.001,'zoom must not use stale coordinates')
-  assert.ok(Math.abs(poses.at(-1).wristTurn)<0.001)
-  assert.ok(Math.abs(poses.at(-1).fingerCurl)<0.001)
+  for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
   env.events.get('pointerleave')()
   for(let i=0;i<60;i++)env.paint(5000+i*40)
   assert.ok(Math.abs(poses.at(-1).lookX)<0.001)
+  for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
   runtime.dispose()
 })
