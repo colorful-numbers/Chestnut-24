@@ -2,6 +2,19 @@
 
 ## 2026-09-10
 
+- Fixed Artifact101 cursor interaction: the old eye mesh only blinked and head
+  motion never displaced its pupils. Added separate iris, sclera and eye-frame
+  layers with deformed aperture clips, plus reconstructed hidden iris caps.
+  The raised hand now has wrist/index/grouped-finger joints and dense blend weights.
+  Updated its model, texture and editable master to 27 layers and 10 bones.
+- Sample eye and hand tracking default on, with separate toggles and real pose
+  readouts. Pointer normalization uses current canvas bounds after zoom/scroll.
+  Bounded the hand range to the source overlaps and blended the wrist attachment.
+  Checks cover pupils relative to eyelids, fingertip displacement, pause, zoom,
+  pointer leave, all emotions, mobile controls, one texture and no API requests.
+  49 staged tests, production build, browser checks and seven HTTP routes passed;
+  ORA reconstruction matches its assembled preview. No manuscript changes.
+
 - Added `/cast/sample` to inspect Artifact101 alone with the shared renderer.
   Seven emotion targets remain clickable during transitions; slow playback,
   pause, face enlargement and actual painted parameters expose intermediate poses.

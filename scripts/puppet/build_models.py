@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from parts import PARTS, PIVOTS, BROWS
+from articulation import APERTURES, separate_iris, add_hand_bones, hand_weights
 
 ROOT = Path(__file__).resolve().parents[2]
 SIZE = (1024, 1536)
@@ -72,11 +73,12 @@ def key_green(source):
 def mesh(bounds, bone, kind='part'):
     x, y, w, h = bounds
     cols, rows = (max(12,w//2) if kind=='lash' else 4, max(3, min(20, h // 40)))
+    if kind == 'hand': cols, rows = 16, 22
     vertices, triangles, weights = [], [], []
     for row in range(rows + 1):
         for col in range(cols + 1):
             vertices.append([round(x + col * w / cols, 3), round(y + row * h / rows, 3)])
-            weights.append([[bone, 1]])
+            weights.append(hand_weights(vertices[-1]) if kind == 'hand' else [[bone, 1]])
     for row in range(rows):
         for col in range(cols):
             a = row * (cols + 1) + col
@@ -115,7 +117,18 @@ def build(character):
             ys=np.where(np.array(lashmask)[:,x]>0)[0]
             if len(ys): rest.append([x,float(np.median(ys))])
         eye = cut(source,ImageChops.subtract(mask,lashmask))
-        features.append((f'eye-{i}',eye,'head',{'pivot':pivot,'kind':'eye','slope':slope}))
+        metadata = {'pivot':pivot,'kind':'eye','slope':slope,'aperture':contour}
+        iris = None
+        if character == 'artifact101':
+            frame = cut(eye,ImageChops.invert(polygon(APERTURES[i])))
+            eye, iris = separate_iris(source, eye, i)
+            metadata['aperture'] = APERTURES[i]
+        features.append((f'eye-{i}',eye,'head',metadata))
+        if iris is not None:
+            features.append((f'iris-{i}',iris,'head',{
+                'pivot':pivot,'kind':'iris','slope':slope,'clipTo':f'eye-{i}','gazeRange':[10,5],
+            }))
+            features.append((f'eye-frame-{i}',frame,'head',{'pivot':pivot,'kind':'eye','slope':slope}))
         features.append((f'lash-{i}',lash,'head',{'pivot':pivot,'kind':'lash','slope':slope,'restCurve':rest}))
         visible = Image.composite(skin, visible, mask.filter(ImageFilter.GaussianBlur(1)))
     for i, contour in enumerate(BROWS[character]):
@@ -147,7 +160,9 @@ def build(character):
         allowance = ImageChops.lighter(mask, ImageChops.multiply(foreground, area.filter(ImageFilter.MaxFilter(21))))
         margin = cut(extend(layer, 10), ImageChops.multiply(source.getchannel('A'), allowance))
         margin.alpha_composite(layer)
-        layers.append((name, margin, bone, {'kind': 'hair' if 'hair' in name or 'bangs' in name or name=='braid' else 'part'}))
+        kind = 'hair' if 'hair' in name or 'bangs' in name or name=='braid' else 'part'
+        if character == 'artifact101' and name == 'hand-right': bone, kind = 'wrist-right', 'hand'
+        layers.append((name, margin, bone, {'kind':kind}))
     residual = cut(visible, ImageChops.invert(claimed))
     if residual.getbbox():
         # Tracing remainder follows its neighbouring material, never a static
@@ -175,8 +190,11 @@ def build(character):
 
     parents = {'root':None, 'torso':'root', 'head':'torso', 'arm-left':'torso', 'arm-right':'torso', 'hair-left':'head', 'hair-right':'head'}
     bones = {name:{'parent':parents[name], 'pivot':pivot} for name,pivot in PIVOTS[character].items()}
+    if character == 'artifact101': add_hand_bones(bones)
     model = {'version':2, 'id':character, 'size':list(SIZE), 'atlas':f'/characters/models/{character}/texture.webp',
              'bones':bones, 'parts':{}, 'drawOrder':[], 'parameterLimits':{'headAngle':[-0.045,0.045], 'armAngle':[-0.009,0.009], 'eyeOpen':[0.015,1.15], 'smile':[-1,1]}}
+    if character == 'artifact101':
+        model['parameterLimits'].update({'armRightAngle':[-0.01,0.01], 'wristAngle':[-0.045,0.045], 'fingerAngle':[-0.1,0.1], 'gazeX':[-10,10], 'gazeY':[-5,5]})
     atlas_width, x, y, row_h = 2048, 2, 2, 0
     packed = []
     for name, layer, bone, metadata in layers:
@@ -226,5 +244,10 @@ def build(character):
 
 
 if __name__ == '__main__':
-    models = {character:build(character) for character in PARTS}
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--character', choices=list(PARTS))
+    args = parser.parse_args()
+    models = json.loads((ROOT / 'lib' / 'puppet' / 'rigs.json').read_text()) if args.character else {}
+    models.update({character:build(character) for character in ([args.character] if args.character else PARTS)})
     (ROOT / 'lib' / 'puppet' / 'rigs.json').write_text(json.dumps(models,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')

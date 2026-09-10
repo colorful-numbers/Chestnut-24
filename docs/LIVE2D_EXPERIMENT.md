@@ -11,11 +11,14 @@ All seven target emotions stay available, including during a transition. Control
 provide 0.1x–1x playback, pause/resume, face enlargement, pointer following and
 speech motion. Changing targets while paused retains the exact intermediate pose;
 resuming eases from that pose. The expandable table reports actual painted values.
+Eye and hand tracking are enabled by default and have separate toggles. Moving the
+pointer shifts both irises inside their eye apertures and articulates the raised
+right hand. Pointer coordinates follow the displayed face after zoom and scrolling.
 
 This page uses no narrative loader, provider or story cache. It ignores the saved
 still-art toggle for this visit; reduced motion shows an explicit enable button.
 Texture failures show an error and retry instead of a substitute portrait. Links
-open the real binding manifest and 23-layer contact sheet. Ordinary character
+open the real binding manifest and 27-layer contact sheet. Ordinary character
 pages keep their existing motion preferences and static fallback.
 
 Run `node scripts/puppet/verify-sample.mjs` using the Playwright environment below.
@@ -34,7 +37,7 @@ with no expression portrait or narrative requests. Screenshots use OS temp stora
 
 OpenRaster masters open as editable layers in Krita or GIMP. Each uses the
 original 1024 x 1536 canvas, with fully aligned, named layers. Qi has 22 parts;
-Artifact101 has 23. Hair front/back/side locks, arms/hands, sleeves, central
+Artifact101 has 27, including separate irises, sclera and eye frames. Hair front/back/side locks, arms/hands, sleeves, central
 clothing, accessories, eyes, upper lashes, brows and mouth are separate.
 The braid is independent from Artifact101's shirt and raised hand.
 
@@ -42,15 +45,21 @@ The visible parts are traced and extracted from the original neutral portraits,
 not generated as unrelated poses. AI edits reconstruct featureless skin and
 clothed surfaces hidden by hair, arms and accessories. Small overlap margins
 propagate each part's own edge color beneath its occluders. These are authored
-2D overlap beds; large head turns and new hand poses require further artwork.
+2D overlap beds; large head turns and completely new hand silhouettes require
+further artwork. Artifact101's current hand range stays near the source pose.
 
 ## Rig and motion
 
-Seven named bones form the hierarchy: root, torso, head, two arms, two hair
-roots. Every mesh vertex has explicit normalized bind weights. `bind.mjs`
+Seven base bones form the hierarchy: root, torso, head, two arms, two hair
+roots. Artifact101 adds a wrist, index finger and grouped finger joint, for ten
+bones. The denser hand mesh blends back into the forearm at the wrist attachment.
+Every mesh vertex has explicit normalized bind weights. `bind.mjs`
 applies the hierarchy and facial/hair deformation; `draw.mjs` renders its triangles.
 `motion.mjs` drives a damped hair spring, head look, breathing, subtle arm motion,
-asymmetric blink timing, brows, eye openness and mouth curvature.
+asymmetric blink timing, brows, eye openness and mouth curvature. Artifact101's
+irises move within deformed aperture clips, underneath independent eye frames and
+lashes. `articulation.py` authors iris caps, hidden sclera and hand bind weights
+from the neutral artwork; no model inference is used for these parts.
 
 Expression paths remain compatible with story records, but only select parameter
 targets. **No expression image is fetched, swapped, dissolved or blended by the
@@ -78,6 +87,9 @@ python scripts/puppet/build_models.py
 npm run test:narrative
 npm run build
 ```
+
+Use `--character artifact101` to rebuild only that character and update its
+bundled manifest while preserving Qi's assets.
 
 The builder uses the checked-in original portraits and four generated
 underpaintings in `public/source/imagegen/`. No API or credential is needed to rebuild.

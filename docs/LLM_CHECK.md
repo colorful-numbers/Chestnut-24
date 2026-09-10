@@ -2,6 +2,23 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-10 Cursor Eyes And Hand
+
+- Root causes: bind.mjs had no iris displacement or wrist/finger joints, and the
+  sample disabled pointer following initially. Runtime pointer bounds also went
+  stale on zoom/scroll. Added clipped iris layers, explicit hand joint weights,
+  current-bounds normalization and separately enabled eye/hand controls.
+- Inspected extreme rendered poses. Corrected extracted eyelash fragments in iris
+  art, smoothed reconstructed sclera and limited the hand range to its overlap art.
+  Artifact101 now has 27 layers and ten bones; Qi assets are unchanged. The ORA
+  master reassembles to its preview. Builder supports a single-character rebuild.
+- 49 staged-snapshot tests and production build passed. Edge checks cover gaze,
+  hand movement, tracking toggles, zoom, pause, all emotions, mobile, reduced motion,
+  texture recovery and a single texture with no expression portrait or API calls.
+  Seven main/sample routes return HTTP 200. No page errors or authored data changes.
+- Documentation, staged whitespace and scope checked. Existing access/settings
+  work remains unstaged. Temporary visual checks stay in OS temporary storage.
+
 ## 2026-09-10 Artifact101 Emotion Sample
 
 - `/cast/sample` uses the shared Canvas renderer and all seven emotion targets.

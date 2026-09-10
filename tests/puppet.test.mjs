@@ -96,3 +96,36 @@ test('the same bound facial vertices deform for emotions and a blink without rep
     assert.deepEqual(bindVertex([512,1536],[['root',1]],boneMatrices(model,mood),skirt,mood),[512,1536])
   }
 })
+
+test('Artifact101 irises track independently inside blinking apertures and hand joints change the silhouette',()=>{
+  const model=rigs.artifact101, left=createMotion(()=>0.5), right=createMotion(()=>0.5)
+  for(let i=0;i<120;i++) {
+    stepMotion(left,1/60,{x:-1,y:-1,handX:-1,handY:-1},()=>0.5)
+    stepMotion(right,1/60,{x:1,y:1,handX:1,handY:1},()=>0.5)
+  }
+  assert.equal(model.drawOrder.length,27)
+  for(let i=0;i<2;i++) {
+    const iris=model.parts[`iris-${i}`], eye=model.parts[iris.clipTo]
+    assert.ok(eye.aperture.length>=8)
+    const relative=state=>{
+      const matrices=boneMatrices(model,state)
+      const pupil=bindVertex(iris.pivot,[[iris.bone,1]],matrices,iris,state)
+      const lid=bindVertex(eye.pivot,[[eye.bone,1]],matrices,eye,state)
+      return pupil.map((value,i)=>value-lid[i])
+    }
+    assert.ok(relative(right)[0]-relative(left)[0]>19,'pupils must move relative to the eye, not just rotate with the head')
+    assert.ok(relative(right)[1]-relative(left)[1]>9)
+    right.eyeOpen=0
+    const closed=relative(right)
+    assert.ok(Math.abs(closed[1])<0.5,'blink must close both the iris and its aperture')
+    right.eyeOpen=1
+  }
+  const hand=model.parts['hand-right']
+  assert.equal(hand.bone,'wrist-right')
+  assert.ok(hand.mesh.weights.some(weights=>weights.some(([bone])=>bone==='index-right')))
+  assert.ok(hand.mesh.weights.some(weights=>weights.some(([bone])=>bone==='fingers-right')))
+  const vertex=hand.mesh.vertices.reduce((best,point,i)=>
+    Math.hypot(point[0]-697,point[1]-545)<Math.hypot(hand.mesh.vertices[best][0]-697,hand.mesh.vertices[best][1]-545) ? i : best,0)
+  const bound=state=>bindVertex(hand.mesh.vertices[vertex],hand.mesh.weights[vertex],boneMatrices(model,state),hand,state)
+  assert.ok(Math.hypot(...bound(left).map((v,i)=>v-bound(right)[i]))>18,'raised hand must move across the authored overlap range')
+})
