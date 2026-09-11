@@ -82,12 +82,11 @@ Motion is on by default, respects reduced
 motion, and can be switched to still artwork in the shortcuts/settings panel.
 See [Character animation](docs/LIVE2D_EXPERIMENT.md) for rigging and asset generation.
 
-Open `/cast/sample` for an Artifact101-only emotion test: all seven targets,
-slow playback, pause, face enlargement and actual rig parameters. It uses the
-same renderer without narrative requests or replacement expression images.
-Artifact101 binds arm, wrist and finger targets to each emotion, with visible
-position changes and continuous transitions. Eye tracking is optional and starts
-off in the sample; hand poses never depend on the pointer.
+Open `/cast/sample` for Artifact101's eight emotion targets, slow playback,
+pause, original-art comparison and front/back/side hand inspection. Its 73-layer
+model has articulated fingers, independent cloth/accessory springs, opening lips
+and pupils that dilate. Eye tracking starts on; hand poses follow the emotion.
+The shared renderer retains one atlas and makes no narrative requests.
 
 ## Documentation
 

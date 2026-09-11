@@ -3,6 +3,11 @@
 .viewport { position: relative; min-width: 0; height: 100%; overflow: hidden; border-radius: 12px; background: radial-gradient(ellipse at 50% 35%, #f8f8f5, #d0d1cd); }
 .viewport :global(.character-stage__sprite) { max-width: none; }
 .zoom :global(.character-stage__sprite) { transform: translateX(-50%) scale(1.9); transform-origin: 50% 28%; }
+.referenceMode :global(.character-stage__sprite) { left: 75%; width: 50%; height: 100%; object-fit: contain; }
+.referenceImage { position: absolute; left: 0; bottom: 0; width: 50%; height: 100%; object-fit: contain; object-position: center bottom; }
+.referenceLabel, .modelLabel { position: absolute; top: 12px; font-size: .8rem; background: #ffffffb0; padding: 4px 8px; border-radius: 4px; }
+.referenceLabel { left: 15%; }
+.modelLabel { left: 65%; }
 .unavailable { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; color: #34352f; font-size: .9rem; }
 .sample .panel { position: relative; inset: auto; transform: none; width: 100%; height: 100%; max-height: none; overflow-y: auto; min-width: 0; padding: 18px; box-sizing: border-box; cursor: default; backdrop-filter: none; background: #f6f6f2; color: #22231e; }
 .panel h1 { font-size: 1.25rem; margin: 8px 0; }

@@ -1,5 +1,31 @@
 # Progress Log
 
+## 2026-09-11
+
+- Artifact101 now has 73 independent PNG layers and 109 bones: both articulated
+  arms, ten fingers, front/back/side hand surfaces, pupils, lip/cavity surfaces,
+  sleeve cuffs, tie pieces and separate braid/bow attachments. The checked-in
+  static portraits supply the hand views; no new inference was needed.
+- Shared finger landmarks align the directional surfaces during rotation. Rigid
+  wrists retain forearm attachment independently from the palm cages. Opposing
+  hand movements take separate paths. Happy eyes close into curved lashes;
+  surprise opens the mouth and dilates pupils. Speech follows displayed typing.
+- Hair cleanup preserves negative space across bangs, back hair and scalp. The
+  assembled master clears the formerly opaque floating-strand openings. Each
+  fabric/accessory attachment has its own damped spring and remains pausable.
+- The sample exposes eight states, directional hand inspection, static-reference
+  comparison, speech and facial/hand/material parameters; gaze defaults on.
+  Numerical checks, pixel/ORA checks and deterministic transition strips were
+  inspected. Production verification is recorded in the round checklist.
+- Reduced finger mesh density, omitted transparent cells and drew rigid layers
+  directly. The final deterministic full-size poses measured 8.7–18.5 ms per
+  draw in local Edge, while preserving all 73 painted layers and finger joints.
+- Final staged snapshot passed 55 tests, the production build and both Edge
+  suites. Production-fixture Artifact101 draws measured 23.2–31.4 ms; sample
+  controls, actual speech/gaze/emotion rendering and both character routes passed.
+  No real provider evaluation or manuscript writes; unrelated edits remain outside
+  the local main commit. The existing development server was preserved.
+
 ## 2026-09-10
 
 - Corrected Artifact101's emotion gestures: arm/wrist/finger values now belong

@@ -10,8 +10,12 @@ import xml.etree.ElementTree as ET
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from parts import PARTS, PIVOTS, BROWS
-from articulation import APERTURES, separate_iris, add_hand_bones, hand_weights
+from articulation import APERTURES, separate_iris, hand_weights
 from arm_art import complete_arm_art
+from hand_art import rebuild_hands, finger_weights
+from secondary_art import clean_secondary_art, secondary_bones
+from face_art import articulate_face
+from hand_views import add_hand_views
 
 ROOT = Path(__file__).resolve().parents[2]
 SIZE = (1024, 1536)
@@ -71,15 +75,27 @@ def key_green(source):
     return Image.fromarray(pixels)
 
 
-def mesh(bounds, bone, kind='part'):
+def mesh(bounds, bone, kind='part', metadata=None):
     x, y, w, h = bounds
-    cols, rows = (max(12,w//2) if kind=='lash' else 4, max(3, min(20, h // 40)))
+    cols, rows = (max(12,w//4) if kind=='lash' else 4, max(3, min(20, h // 40)))
     if kind in ('hand', 'forearm'): cols, rows = 16, 22
+    if kind=='finger': cols,rows=max(3,min(8,w//18)),max(6,min(16,h//18))
+    if kind=='limb': cols,rows=6,14
     vertices, triangles, weights = [], [], []
     for row in range(rows + 1):
         for col in range(cols + 1):
             vertices.append([round(x + col * w / cols, 3), round(y + row * h / rows, 3)])
-            weights.append(hand_weights(vertices[-1]) if kind in ('hand', 'forearm') else [[bone, 1]])
+            point=vertices[-1]
+            if kind=='finger': bind=finger_weights(point,metadata)
+            elif kind=='side-hand':
+                blend=max(0,min(1,(615-point[1])/65))
+                bind=[[name,weight] for name,weight in [(metadata['fingerBone'],blend),(bone,1-blend)] if weight>0]
+            elif kind=='limb':
+                wrist=metadata['wrist']
+                blend=max(0,min(1,(wrist[1]+80-point[1])/65))
+                bind=[[name,weight] for name,weight in [(bone,1-blend),(f"wrist-{metadata['armSide']}",blend)] if weight>0]
+            else: bind=hand_weights(point) if kind in ('hand','forearm') else [[bone,1]]
+            weights.append(bind)
     for row in range(rows):
         for col in range(cols):
             a = row * (cols + 1) + col
@@ -88,6 +104,7 @@ def mesh(bounds, bone, kind='part'):
 
 
 def build(character):
+    print(f'Building {character}: extracting face and source layers',flush=True)
     folder = ROOT / 'public' / 'characters' / 'models' / character
     (folder / 'layers').mkdir(parents=True, exist_ok=True)
     master = ROOT / 'public' / 'source' / 'live2d' / character
@@ -190,17 +207,31 @@ def build(character):
         layers[target] = (name, base, bone, layers[target][3])
     layers.extend(features)
     if character == 'artifact101':
+        print('Authoring articulated hands, face, clothing and hair attachments',flush=True)
+        articulate_face(layers,SIZE)
         donor = Image.open(ROOT / 'public/source/art-source/characters/artifact101/processed/expression-focused.png').convert('RGBA')
         complete_arm_art(layers, under, donor)
+        clean_secondary_art(layers,under,source,ROOT)
+        hand_bones=rebuild_hands(layers,Image.open(ROOT/'public/characters/artifact101/expression-happy.png').convert('RGBA'))
+        hand_views=add_hand_views(layers,hand_bones,ROOT)
 
     parents = {'root':None, 'torso':'root', 'head':'torso', 'arm-left':'torso', 'arm-right':'torso', 'hair-left':'head', 'hair-right':'head'}
     bones = {name:{'parent':parents[name], 'pivot':pivot} for name,pivot in PIVOTS[character].items()}
-    if character == 'artifact101': add_hand_bones(bones)
+    if character == 'artifact101':
+        bones={name:bone for name,bone in bones.items() if not name.startswith('arm-')}
+        bones.update(hand_bones)
+        bones.update(secondary_bones())
     model = {'version':2, 'id':character, 'size':list(SIZE), 'atlas':f'/characters/models/{character}/texture.webp',
              'bones':bones, 'parts':{}, 'drawOrder':[], 'parameterLimits':{'headAngle':[-0.045,0.045], 'armAngle':[-0.009,0.009], 'eyeOpen':[0.015,1.15], 'smile':[-1,1]}}
     if character == 'artifact101':
-        model['parameterLimits'].update({'armRightAngle':[-0.45,0.18], 'wristAngle':[-0.12,0.12], 'fingerAngle':[-0.1,0.1], 'gazeX':[-10,10], 'gazeY':[-5,5]})
+        model['handViews']=hand_views
+        model['parameterLimits'].pop('armAngle')
+        model['parameterLimits'].update({'mouthOpen':[0,1],'pupilScale':[0.8,1.45],'irisScale':[1,1.08], 'gazeX':[-10,10], 'gazeY':[-5,5]})
+        for side in ['left','right']:
+            model['parameterLimits'].update({side+'HandYaw':[-1,1],side+'HandScale':[0.6,1],side+'HandAngle':[-3.14,3.14]})
+            model['parameterLimits'].update({side+finger+'Curl':[0,1] for finger in ['Thumb','Index','Middle','Ring','Pinky']})
     atlas_width, x, y, row_h = 2048, 2, 2, 0
+    print(f'Packing {len(layers)} layers and writing editable master',flush=True)
     packed = []
     for name, layer, bone, metadata in layers:
         box = layer.getbbox()
@@ -209,7 +240,20 @@ def build(character):
         if x+w+2 > atlas_width: x,y,row_h = 2,y+row_h+4,0
         bounds = [box[0],box[1],w,h]
         crop.save(folder / 'layers' / f'{name}.png')
-        model['parts'][name] = {'src':f'layers/{name}.png', 'bounds':bounds, 'atlas':[x,y,w,h], 'bone':bone, 'mesh':mesh(bounds,bone,metadata['kind']), **metadata}
+        part={'src':f'layers/{name}.png', 'bounds':bounds, 'atlas':[x,y,w,h], 'bone':bone, 'mesh':mesh(bounds,bone,metadata['kind'],metadata), **metadata}
+        # Entirely transparent mesh cells need no Canvas clipping or draw call.
+        # Keep a pixel margin for the renderer's antialiasing overlap.
+        alpha=np.array(crop.getchannel('A'))
+        visible=[]
+        for triangle in part['mesh']['triangles']:
+            points=[part['mesh']['vertices'][i] for i in triangle]
+            left=max(0,int(np.floor(min(p[0] for p in points)-box[0]))-1)
+            top=max(0,int(np.floor(min(p[1] for p in points)-box[1]))-1)
+            right=min(w,int(np.ceil(max(p[0] for p in points)-box[0]))+2)
+            bottom=min(h,int(np.ceil(max(p[1] for p in points)-box[1]))+2)
+            if np.any(alpha[top:bottom,left:right]):visible.append(triangle)
+        part['mesh']['triangles']=visible
+        model['parts'][name] = part
         model['drawOrder'].append(name)
         packed.append((crop,x,y))
         x += w+4
@@ -220,18 +264,19 @@ def build(character):
     (folder / 'model.json').write_text(json.dumps(model,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
 
     composed = Image.new('RGBA',SIZE)
-    for _,layer,_,_ in layers: composed.alpha_composite(layer)
+    for _,layer,_,metadata in layers:
+        if metadata.get('handView','front')=='front': composed.alpha_composite(layer)
     composed.save(master / 'assembled.png')
     # OpenRaster is an editable layered master supported by Krita/GIMP.
     doc = ET.Element('image', {'w':'1024','h':'1536','name':character,'version':'0.0.3'})
     stack = ET.SubElement(doc,'stack')
     with zipfile.ZipFile(master / f'{character}.ora','w',zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('mimetype','image/openraster',compress_type=zipfile.ZIP_STORED)
-        for name,layer,_,_ in reversed(layers):
+        for name,layer,_,metadata in reversed(layers):
             path = f'data/{name}.png'
             box=layer.getbbox()
             archive.writestr(path,png_bytes(layer.crop(box)))
-            ET.SubElement(stack,'layer',{'name':name,'src':path,'x':str(box[0]),'y':str(box[1]),'opacity':'1.0','visibility':'visible','composite-op':'svg:src-over'})
+            ET.SubElement(stack,'layer',{'name':name,'src':path,'x':str(box[0]),'y':str(box[1]),'opacity':'1.0','visibility':'visible' if metadata.get('handView','front')=='front' else 'hidden','composite-op':'svg:src-over'})
         archive.writestr('stack.xml',ET.tostring(doc))
         archive.writestr('mergedimage.png',png_bytes(composed))
         thumb = composed.copy();thumb.thumbnail((256,256))

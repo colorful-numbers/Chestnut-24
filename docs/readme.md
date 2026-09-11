@@ -48,15 +48,18 @@ arm, clothing and face layers. Emotion changes move the same rig. There are no
 extra runtime dependencies; see
 [Character animation](LIVE2D_EXPERIMENT.md) for authoring and validation.
 
-`/cast/sample` isolates Artifact101 in the shared renderer, with seven emotion
+`/cast/sample` isolates Artifact101 in the shared renderer, with eight emotion
 targets, 0.1x–1x playback, pause and an actual-pose table for intermediate states.
 It has no narrative API or storage effects, exposes texture errors, and provides
 a per-visit reduced-motion override. Run `scripts/puppet/verify-sample.mjs` for
 the dedicated browser check.
-Artifact101 has separate irises clipped inside blinking apertures and an elbow,
-wrist and finger rig driven by emotion targets. Repaired hair and sleeve layers
-cover the area exposed by moving the arm. The sample starts with eye tracking off
-and reports both facial and hand targets; moving the pointer cannot change a hand pose.
+Artifact101's 73 layers include front/back/side hands with shared finger landmarks,
+separate pupils, lip surfaces, sleeve cuffs, tie pieces and hair accessories.
+Emotions drive both arms and individual fingers. Opposing hand movements take
+separate paths; each fabric or accessory has its own spring response. Hair loops
+retain transparent openings. Eye tracking starts on. The sample also offers
+hand-view inspection, speech, surprise and comparison with the original portraits;
+moving the pointer cannot change a hand pose.
 
 ## Definition Surface
 

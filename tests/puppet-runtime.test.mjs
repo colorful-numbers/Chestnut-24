@@ -120,7 +120,7 @@ test('sample slow playback and pause retain intermediate poses across interrupte
   runtime.setExpression('happy');env.images[0].onload();env.paint(100)
   assert.ok(poses.at(-1).pose.smile>0 && poses.at(-1).pose.smile<0.1)
   assert.ok(poses.at(-1).pose.time<0.004)
-  assert.ok(poses.at(-1).pose.armReach>0 && poses.at(-1).pose.armReach<MOODS.happy.armReach)
+  assert.ok(poses.at(-1).pose.leftWristY<MOODS.neutral.leftWristY && poses.at(-1).pose.leftWristY>MOODS.happy.leftWristY)
   controls.paused=true
   const frozen=poses.at(-1).pose
   runtime.setExpression('tired');env.paint(150);env.paint(200)
@@ -129,12 +129,12 @@ test('sample slow playback and pause retain intermediate poses across interrupte
   controls.paused=false;env.paint(250)
   assert.ok(poses.at(-1).pose.smile<frozen.smile)
   assert.ok(poses.at(-1).pose.smile>-0.5,'resume must interpolate from the frozen pose')
-  assert.ok(poses.at(-1).pose.armReach<frozen.armReach && poses.at(-1).pose.armReach>MOODS.tired.armReach)
+  assert.ok(poses.at(-1).pose.leftWristY<frozen.leftWristY && poses.at(-1).pose.leftWristY>MOODS.tired.leftWristY)
   assert.equal(env.images.length,1,'interruption must never fetch replacement art')
   controls.playbackRate=1
-  for(let i=0;i<45;i++)env.paint(300+i*40)
+  for(let i=0;i<90;i++)env.paint(300+i*40)
   assert.ok(Math.abs(poses.at(-1).pose.smile+0.5)<0.001)
-  for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(poses.at(-1).pose[key]-MOODS.tired[key])<0.001)
+  for(const key of ['leftWristY','rightWristX','leftIndexCurl','rightIndexCurl'])assert.ok(Math.abs(poses.at(-1).pose[key]-MOODS.tired[key])<0.001)
   runtime.dispose()
 })
 
@@ -153,15 +153,15 @@ test('pointer coordinates use current canvas bounds without overriding the emoti
   for(let i=0;i<60;i++)env.paint(100+i*40)
   assert.ok(Math.abs(poses.at(-1).lookX-0.5)<0.001)
   assert.ok(Math.abs(poses.at(-1).lookY+0.5)<0.001)
-  for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
+  for(const key of ['leftWristY','rightWristX','leftIndexCurl','rightIndexCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
   bounds={left:-250,top:-100,width:1200,height:1800}
   env.events.get('pointermove')(point())
   for(let i=0;i<60;i++)env.paint(2500+i*40)
   assert.ok(Math.abs(poses.at(-1).lookX-0.5)<0.001,'zoom must not use stale coordinates')
-  for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
+  for(const key of ['leftWristY','rightWristX','leftIndexCurl','rightIndexCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
   env.events.get('pointerleave')()
   for(let i=0;i<60;i++)env.paint(5000+i*40)
   assert.ok(Math.abs(poses.at(-1).lookX)<0.001)
-  for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
+  for(const key of ['leftWristY','rightWristX','leftIndexCurl','rightIndexCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
   runtime.dispose()
 })

@@ -103,7 +103,8 @@ test('Artifact101 irises track independently inside blinking apertures',()=>{
     stepMotion(left,1/60,{x:-1,y:-1},()=>0.5)
     stepMotion(right,1/60,{x:1,y:1},()=>0.5)
   }
-  assert.equal(model.drawOrder.length,27)
+  for(const side of ['left','right'])for(const view of ['front','back','side'])
+    assert.ok(Object.values(model.parts).some(part=>part.armSide===side && part.handView===view))
   for(let i=0;i<2;i++) {
     const iris=model.parts[`iris-${i}`], eye=model.parts[iris.clipTo]
     assert.ok(eye.aperture.length>=8)
@@ -122,34 +123,56 @@ test('Artifact101 irises track independently inside blinking apertures',()=>{
   }
 })
 
-test('emotion hand targets move the actual fingertip without pointer input and preserve joint attachments',()=>{
-  const model=rigs.artifact101, hand=model.parts['hand-right'], arm=model.parts['arm-right']
-  assert.equal(hand.bone,'wrist-right')
-  assert.ok(hand.mesh.weights.some(weights=>weights.some(([bone])=>bone==='index-right')))
-  assert.ok(hand.mesh.weights.some(weights=>weights.some(([bone])=>bone==='fingers-right')))
-  for(const part of [hand,arm]) {
-    const overlap=part.mesh.vertices.map((p,i)=>[p,part.mesh.weights[i]]).filter(([p])=>p[1]>=700 && p[1]<=725)
-    assert.ok(overlap.length>0,'both layers must cover the wrist seam')
-    for(const [,weights] of overlap)assert.deepEqual(weights,[['wrist-right',1]],'the wrist seam must move as one joint')
-  }
-  const vertex=hand.mesh.vertices.reduce((best,point,i)=>
-    Math.hypot(point[0]-700,point[1]-544)<Math.hypot(hand.mesh.vertices[best][0]-700,hand.mesh.vertices[best][1]-544) ? i : best,0)
-  const bound=state=>bindVertex(hand.mesh.vertices[vertex],hand.mesh.weights[vertex],boneMatrices(model,state),hand,state)
-  const positions=[]
+const handKeys=['leftWristX','leftWristY','rightWristX','rightWristY','leftIndexCurl','rightIndexCurl','leftPinkyCurl','rightPinkyCurl']
+const apply=(m,p)=>[m[0]*p[0]+m[2]*p[1]+m[4],m[1]*p[0]+m[3]*p[1]+m[5]]
+
+test('both arms reach reference wrist landmarks and each finger articulates independently',()=>{
+  const model=rigs.artifact101
   for(const mood of Object.keys(MOODS)) {
-    const state=createMotion(()=>0.5)
-    for(let i=0;i<180;i++)stepMotion(state,1/60,{mood},()=>0.5)
-    for(const key of ['armReach','wristTurn','fingerCurl'])assert.ok(Math.abs(state[key]-MOODS[mood][key])<0.001)
-    positions.push(bound(state))
-    // A continuous deformation may stretch, but must never invert hand triangles.
-    for(const part of [hand,arm]) for(const [a,b,c] of part.mesh.triangles) {
-      const [p,q,r]=[a,b,c].map(i=>bindVertex(part.mesh.vertices[i],part.mesh.weights[i],boneMatrices(model,state),part,state))
-      assert.ok((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])>0,`${mood}: ${part.kind} mesh folded`)
+    const state={...createMotion(()=>0.5),...MOODS[mood],time:0}
+    const matrices=boneMatrices(model,state)
+    for(const side of ['left','right']) {
+      const wrist=model.bones[`wrist-${side}`]
+      const actual=apply(matrices[`wrist-${side}`],wrist.pivot)
+      assert.ok(Math.hypot(actual[0]-state[`${side}WristX`],actual[1]-state[`${side}WristY`])<0.001)
+      const forearm=model.bones[`arm-${side}`]
+      assert.ok(Math.hypot(...apply(matrices[`arm-${side}`],forearm.tip).map((v,i)=>v-actual[i]))<0.001,'wrist and forearm must share an attachment')
     }
   }
-  for(let i=0;i<positions.length;i++) for(let j=i+1;j<positions.length;j++)
-    assert.ok(Math.hypot(...positions[i].map((v,k)=>v-positions[j][k]))>12,'emotions must produce visibly distinct hand positions')
-  assert.ok(Math.hypot(...positions[1].map((v,k)=>v-positions[4][k]))>180,'happy/tired must move the hand, not only fingers')
+  // Happy uses the actual source hands with index/pinky extended, middle/ring curled.
+  for(const side of ['left','right']) {
+    assert.equal(MOODS.happy[`${side}IndexCurl`],0)
+    assert.equal(MOODS.happy[`${side}PinkyCurl`],0)
+    assert.equal(MOODS.happy[`${side}MiddleCurl`],1)
+    for(const finger of ['thumb','index','middle','ring','pinky']) {
+      const part=model.parts[`${finger}-${side}`]
+      assert.equal(part.kind,'finger')
+      const initial={...createMotion(()=>0.5),...MOODS.happy,time:0}
+      const changed={...initial,[`${side}${finger[0].toUpperCase()+finger.slice(1)}Curl`]:0.5}
+      const a=boneMatrices(model,initial),b=boneMatrices(model,changed)
+      const tip=part.joints.at(-1),bone=part.fingerBones.at(-1)
+      assert.ok(Math.hypot(...apply(a[bone],tip).map((v,i)=>v-apply(b[bone],tip)[i]))>5,`${finger}: fingertip must bend`)
+      assert.deepEqual(a[`wrist-${side}`],b[`wrist-${side}`],'finger motion must not move the palm')
+      const other=side==='left' ? 'right' : 'left'
+      assert.deepEqual(a[`index-${other}-2`],b[`index-${other}-2`],'hands need independent channels')
+    }
+  }
+  assert.ok(MOODS.focused.leftWristX>MOODS.focused.leftElbowX+300)
+  assert.ok(MOODS.focused.rightWristY<800)
+  assert.ok(MOODS.uncertain.leftWristY>1350 && MOODS.uncertain.rightWristY>1350)
+})
+
+test('cloth and hair attachments use distinct damped springs driven by gesture motion',()=>{
+  const model=rigs.artifact101,state=createMotion(()=>0.5)
+  const names=['tie-knot','tie-tail','braid','braid-tie','braid-tip','ribbon-tail-left','sleeve-upper-left','sleeve-cuff-left']
+  for(const name of names)assert.ok(model.bones[name].physics)
+  for(let i=0;i<25;i++)stepMotion(state,1/60,{mood:'happy',model},()=>0.5)
+  assert.ok(Math.abs(state['secondary:tie-tail'])>0.0001)
+  assert.notEqual(state['secondary:tie-tail'],state['secondary:tie-knot'])
+  assert.notEqual(state['secondary:sleeve-upper-left'],state['secondary:sleeve-cuff-left'])
+  for(let i=0;i<1500;i++)stepMotion(state,1/60,{mood:i%120<60 ? 'happy' : 'tired',model},()=>0.5)
+  assert.ok(Object.values(state).every(Number.isFinite))
+  for(const name of names)assert.ok(Math.abs(state[`secondary:${name}`])<0.12)
 })
 
 test('hands interpolate between emotion targets independently of gaze and interrupted transitions',()=>{
@@ -159,11 +182,66 @@ test('hands interpolate between emotion targets independently of gaze and interr
     for(let i=0;i<20;i++) {
       stepMotion(left,1/60,{mood,x:-1,y:-1},()=>0.5)
       stepMotion(right,1/60,{mood,x:1,y:1},()=>0.5)
-      for(const key of ['armReach','wristTurn','fingerCurl']) {
+      for(const key of handKeys) {
         assert.equal(left[key],right[key])
         assert.ok(left[key]>=Math.min(start[key],MOODS[mood][key]) && left[key]<=Math.max(start[key],MOODS[mood][key]))
       }
     }
-    assert.notEqual(left.armReach,MOODS[mood].armReach,'transition must not snap')
+    assert.notEqual(left.leftWristY,MOODS[mood].leftWristY,'transition must not snap')
   }
+})
+
+test('opposing cheek/chin gestures take separate paths and land on the authored poses',()=>{
+  for(const [from,to] of [['tired','focused'],['focused','tired'],['tired','reserved']]) {
+    const state={...createMotion(()=>0.5),...MOODS[from]}
+    for(let i=0;i<90;i++) {
+      stepMotion(state,1/60,{mood:to},()=>0.5)
+      assert.ok(Math.hypot(state.leftWristX-state.rightWristX,state.leftWristY-state.rightWristY)>170,
+        `${from}->${to}: hands must not pass through one another`)
+    }
+    for(const key of handKeys)assert.ok(Math.abs(state[key]-MOODS[to][key])<0.001)
+  }
+})
+
+test('painted hand views share projected finger joints and retain a separate forearm attachment',()=>{
+  const model=rigs.artifact101
+  for(const yaw of [-1,-0.75,-0.25,0,0.25,0.75,1]) {
+    const state={...createMotion(()=>0.5),...MOODS.happy,leftHandYaw:yaw,rightHandYaw:yaw}
+    const matrices=boneMatrices(model,state)
+    for(const side of ['left','right']) {
+      const views=Object.values(model.handViews[side])
+      for(const finger of ['thumb','index','middle','ring','pinky']) {
+        const tips=views.map(view=>view.fingers[finger]).filter(digit=>digit.bones.length)
+          .map(digit=>apply(matrices[digit.bones[2]],digit.joints[3]))
+        for(const tip of tips)assert.ok(Math.hypot(tip[0]-tips[0][0],tip[1]-tips[0][1])<0.001)
+      }
+      for(const view of views)assert.ok(Math.hypot(...apply(matrices[view.palm],view.wrist)
+        .map((v,i)=>v-state[`${side}Wrist${i ? 'Y' : 'X'}`]))<0.001)
+    }
+    assert.ok(Object.values(matrices).flat().every(Number.isFinite))
+  }
+})
+
+test('speech opens a separate mouth cavity; surprise dilates pupils; happy eyes form closed arches',()=>{
+  const model=rigs.artifact101,neutral=createMotion(()=>0.5),state=createMotion(()=>0.5)
+  for(let i=0;i<90;i++)stepMotion(state,1/60,{mood:'surprised'},()=>0.5)
+  assert.ok(state.mouthOpen>0.9 && state.pupilScale>1.4 && state.irisScale>1.07)
+  for(const name of ['pupil-0','pupil-1','mouth-cavity','upper-lip'])assert.ok(model.parts[name])
+  const pupil=model.parts['pupil-0'],point=[pupil.pupilCenter[0]+5,pupil.pupilCenter[1]]
+  const radius=s=>{
+    const matrices=boneMatrices(model,s)
+    const center=bindVertex(pupil.pupilCenter,[[pupil.bone,1]],matrices,pupil,s)
+    return Math.hypot(...bindVertex(point,[[pupil.bone,1]],matrices,pupil,s).map((v,i)=>v-center[i]))
+  }
+  assert.ok(radius(state)>radius(neutral)*1.4)
+  for(let i=0;i<120;i++)stepMotion(state,1/60,{mood:'happy'},()=>0.5)
+  assert.ok(state.lid<0.001 && state.mouthOpen<0.001)
+  const lash=model.parts['lash-0'],m=boneMatrices(model,state)
+  const points=[-30,0,30].map(x=>{
+    const rest=lash.restCurve.reduce((a,b)=>Math.abs(a[0]-lash.pivot[0]-x)<Math.abs(b[0]-lash.pivot[0]-x) ? a : b)
+    return bindVertex(rest,[[lash.bone,1]],m,lash,state)
+  })
+  assert.ok(points[1][1]<(points[0][1]+points[2][1])/2,'happy lashes arch upward')
+  for(let i=0;i<25;i++)stepMotion(state,1/60,{speaking:true},()=>0.5)
+  assert.ok(state.mouthOpen>0.1)
 })

@@ -2,6 +2,33 @@
 
 Run this checklist at the end of every modification round.
 
+## 2026-09-11 Articulated Hands, Face And Materials
+
+- Root causes: one palm was folded into incompatible hand views; wrists inherited
+  forearm deformation; lip and pupil surfaces were not independent; hidden hair
+  underpainting and overlapping bangs filled the floating-strand openings.
+- Added common projected finger landmarks across three views, separate palm and
+  wrist bindings, bilateral emotion gestures and clearance for opposing paths.
+  Added lip/cavity and pupil parts, closed happy lashes and material springs.
+- 56 workspace tests passed. Pixel checks confirm both atlases match source PNGs,
+  both ORAs reconstruct exactly with directional layers hidden appropriately,
+  public/bundled manifests agree, and nine repaired hair openings have zero alpha.
+  Deterministic full poses and slow transition strips were visually inspected.
+- No new inference, dependency, credential or manuscript change. Qi's artwork is
+  unchanged. README, overview and rigging guide describe the actual authoring
+  sources and the bounded 2D hand rig. Existing unrelated changes stay separate.
+- Final isolated staged snapshot: 55 tests and the production build passed.
+  Production Edge checks passed for both characters, all eight sample states,
+  three hand views, speech, pupils, closed happy eyes, slow/pause/interruption,
+  gaze, static-reference comparison, mobile layouts and asset-failure recovery.
+  The sample fetched one model texture and made no narrative requests. The broader
+  character-page check used the local fixture provider, never a real model.
+- Optimized rigid drawing and mesh density after measuring excessive draw time.
+  Final full-resolution production-fixture draws measured 23.2–31.4 ms for
+  Artifact101 on this machine. Rechecked rendered contours, wrist bindings,
+  source pixels and transparency. No dependency changes; scope and whitespace
+  audits passed. Work stays on main with a local commit only; port 3000 untouched.
+
 ## 2026-09-10 Emotion Hand Positions
 
 - Root causes: hand inputs came from the pointer; arm rotation was limited to

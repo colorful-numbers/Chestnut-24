@@ -81,7 +81,7 @@ try {
   // served only by Playwright interception; no diagnostic page ships to users.
   await page.route('**/__puppet-test/*.mjs',async route=>{
     const name = new URL(route.request().url()).pathname.split('/').pop()
-    assert.ok(['draw.mjs','motion.mjs','runtime.mjs','bind.mjs'].includes(name))
+    assert.ok(['draw.mjs','motion.mjs','runtime.mjs','bind.mjs','gestures.mjs','hands.mjs','secondary.mjs'].includes(name))
     await route.fulfill({contentType:'text/javascript',body:await fs.readFile(path.join(root,'lib/puppet',name),'utf8')})
   })
   await page.goto(base)
@@ -98,12 +98,12 @@ try {
         const canvas=document.querySelector('#qa'), ctx=canvas.getContext('2d')
         ctx.clearRect(0,0,canvas.width,canvas.height)
         const state=createMotion(()=>0.5)
-        for(let i=0;i<120;i++)stepMotion(state,1/60,{mood:expression})
+        for(let i=0;i<120;i++)stepMotion(state,1/60,{mood:expression,model:rig})
         const start=performance.now()
         drawPuppet(ctx,image,rig,state,character)
         const duration=performance.now()-start
         ctx.save(); ctx.translate(1024,0)
-        state.eyeOpen=0; state.hair=9; state.lookX=0.4; state.mouth=0.8
+        state.eyeOpen=0; state.hair=9; state.lookX=0.4; state.mouth=0.8;state.mouthOpen=0.8
         drawPuppet(ctx,image,rig,state,character)
         ctx.restore()
         return {duration,data:canvas.toDataURL()}
