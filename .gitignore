@@ -27,3 +27,6 @@ pnpm-debug.log*
 
 # Build / debug logs
 *.log
+
+# reference artworks
+/reference

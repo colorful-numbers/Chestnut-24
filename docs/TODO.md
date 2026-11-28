@@ -1,0 +1,26 @@
+# Fiction project task plan
+
+PCP category: **Fictions**. Root tasks are `chestnut-24` and `kaleidoscape`.
+Task paths describe work ownership, not physical source-directory moves.
+
+| Path | Next outcome / acceptance | State |
+|---|---|---|
+| chestnut-24/general/planning on colorization and art theme | Reference review, hierarchy and restart brief | Implemented |
+| chestnut-24/general/documentation | Keep owner boundaries, workspace path and deployment guidance current | Ongoing |
+| chestnut-24/animation/page transitions | Route recovery, restrained reveals, live reduced motion; hosted desktop/mobile checks | First pass |
+| chestnut-24/animation/character rigs | Inspect blinking, hair, hand and emotion transitions; retain one rig per character | Existing foundation; refine next |
+| chestnut-24/artworks/character generation | Identity-consistent candidate sheets, then author selection | Planned |
+| chestnut-24/artworks/background colorization | Three palette studies from existing hero composition | Rendered; selection pending |
+| chestnut-24/artworks/selection and layer preparation | Select palette, correct drift, separate layers and verify occlusion | Awaiting selection |
+| chestnut-24/interface/color theme | Cyan/blue/amber surfaces, readable type and full-color media | First pass |
+| chestnut-24/narrative/stories and journals | Preserve human additions; offer future drafts for explicit adoption | Human entries included |
+| chestnut-24/narrative/editor and reader | Preserve Preview/Save separation and public author-access restrictions | Existing tests pass |
+| chestnut-24/delivery | Pull and push main; verify Cloudflare hosted result | In progress |
+| kaleidoscape/general | Keep creative workflow handoff current across the C: migration | Coordinated with migration chat |
+| kaleidoscape/workflows/chestnut color studies | Native graphs, fixed seeds, prompt provenance and user selection | Three workflows rendered |
+| kaleidoscape/infrastructure | GPU, checkpoints, repository remotes and station portability | Existing tasks retained |
+
+Execution order: animation correctness -> color direction selection -> background
+refinement -> character artwork and layer preparation -> rig polish -> further
+stories/journals. Do not automatically mark historical tasks complete based on
+old summaries. See [the restart review](general/colorization-and-art-theme.md).

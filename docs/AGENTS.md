@@ -115,14 +115,18 @@ The homepage should be treated as a visual novel surface first:
 - Use `components/CharacterDisplay.jsx` for the game-dialog character experience. On `/cast/[id]` it opens as a full-window modal (everything except the navbar) with the back button embedded in the upper-left of the stage. Keep the six tooltip controls (back to last choice, back to last sentence, backlog, auto play, next sentence, next choice). Auto play and the "next" controls advance sentence nodes only and pause on decision/end nodes.
 - Use `components/BgmPlayer.jsx` for background music (corner circle that expands to a panel holding an Apple Music embed with its own controls). BGM `bgm.src` values are Apple Music embed URLs; the iframe stays mounted while collapsed so playback continues. Cross-origin embeds only play once deployed to a real domain — they will not play on localhost, which is acceptable. Scene changes switch `background` and `bgm` from the active node, with a crossfade on the background image.
 - Localization policy: author Chinese (`zh`) fully; use placeholders for English (`en`) until a translation pass is explicitly requested. The maintainer previews the Chinese site only.
-- Keep the primary visual theme monochrome: black, white, gray, and low-saturation accents only. Titles in heroes and cards use the top-to-bottom `titleFadeDown` reveal.
+- The 2026-11-27 direction supersedes the monochrome theme: use cyan/sky blue,
+  ocean ink, amber light and pale paper based on the owner's `reference/` images.
+  Keep type readable and motion purposeful; respect live reduced-motion changes.
+  New generated art stays in a review queue until the author selects it.
 - Record meaningful implementation progress in `docs/PROGRESS.md`.
 - Do not modify the root `AGENTS.md` submodule; project rules live here in `docs/AGENTS.md`.
 
 ## Narrative Workspace (Current Override)
 
 - `/cast/artifact101` opens the author editor only for direct localhost access;
-  public access opens reading and must reject author APIs, even with a token.
+  public access opens reading and must reject author APIs. There is no author
+  password or token setting; direct localhost and same-origin checks are required.
   `NARRATIVE_DEPLOYMENT_MODE=preview` is an unconditional author-access lock.
   Other cast routes open reading
   with a separate player viewpoint and interlocutor. Cast routes use server
@@ -218,7 +222,9 @@ At the end of each modification round:
 
 ## Current Author Overrides
 
-- Work directly on main and commit locally; do not create branches or push.
+- Work directly on main. The author authorized pulling and pushing this restart,
+  including existing human story edits, for Cloudflare's persistent deployment.
+  Do not run a local preview server; use builds/tests and the hosted result.
 - Qi and Artifact101 use one layered model each. Hair, arms, clothing and face
   parts must be inspectable PNGs and editable layers with explicit mesh bindings.
   Expressions deform that same rig; never replace or crossfade expression textures.

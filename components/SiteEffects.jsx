@@ -71,7 +71,7 @@ export default function SiteEffects() {
       let revealIndex = 0
       REVEAL_SELECTORS.forEach((selector) => {
         document.querySelectorAll(selector).forEach((el) => {
-          if (seen.has(el) || el.classList.contains('fx-reveal')) return
+          if (seen.has(el) || el.classList.contains('is-revealed')) return
           seen.add(el)
           el.classList.add('fx-reveal')
           if (EFFECTS.cardStagger) {
@@ -100,11 +100,19 @@ export default function SiteEffects() {
   // J: move the world-field geometry with the pointer. This is intentionally
   // directional rather than luminous, so it never behaves like a spotlight.
   useEffect(() => {
-    if (!EFFECTS.worldScene || prefersReducedMotion()) return undefined
+    if (!EFFECTS.worldScene) return undefined
 
     const root = document.documentElement
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
+    const resetWorld = () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      frame = 0
+      ;['--world-x', '--world-y', '--world-x-inverse', '--world-y-inverse']
+        .forEach(property => root.style.removeProperty(property))
+    }
     const onMove = (event) => {
+      if (prefersReducedMotion() || event.pointerType === 'touch') return
       if (frame) return
       frame = window.requestAnimationFrame(() => {
         frame = 0
@@ -118,13 +126,11 @@ export default function SiteEffects() {
     }
 
     window.addEventListener('pointermove', onMove, { passive: true })
+    motionPreference.addEventListener('change', resetWorld)
     return () => {
       window.removeEventListener('pointermove', onMove)
-      if (frame) window.cancelAnimationFrame(frame)
-      root.style.removeProperty('--world-x')
-      root.style.removeProperty('--world-y')
-      root.style.removeProperty('--world-x-inverse')
-      root.style.removeProperty('--world-y-inverse')
+      motionPreference.removeEventListener('change', resetWorld)
+      resetWorld()
     }
   }, [])
 
@@ -152,7 +158,7 @@ export default function SiteEffects() {
         if (rect.bottom < -100 || rect.top > window.innerHeight + 100) return
         const center = rect.top + rect.height / 2
         const progress = Math.max(-1, Math.min(1, (viewportCenter - center) / window.innerHeight))
-        const motionScale = prefersReducedMotion() ? 0.45 : 1
+        const motionScale = prefersReducedMotion() ? 0 : 1
         element.style.setProperty('--media-shift', `${(progress * 34 * motionScale).toFixed(2)}px`)
       })
     }
@@ -162,12 +168,15 @@ export default function SiteEffects() {
     }
 
     const timer = window.setTimeout(collectMedia, 0)
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    motionPreference.addEventListener('change', requestUpdate)
     window.addEventListener('scroll', requestUpdate, { passive: true })
     window.addEventListener('resize', requestUpdate)
     router.events.on('routeChangeComplete', collectMedia)
 
     return () => {
       window.clearTimeout(timer)
+      motionPreference.removeEventListener('change', requestUpdate)
       window.removeEventListener('scroll', requestUpdate)
       window.removeEventListener('resize', requestUpdate)
       router.events.off('routeChangeComplete', collectMedia)

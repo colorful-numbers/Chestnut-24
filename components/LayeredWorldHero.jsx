@@ -42,7 +42,7 @@ export default function LayeredWorldHero({ copy }) {
       const rect = hero.getBoundingClientRect()
       const scrollRange = Math.max(rect.height - window.innerHeight, 1)
       const progress = clamp(-rect.top / scrollRange, 0, 1)
-      const easedProgress = progress * progress * (3 - 2 * progress)
+      const easedProgress = reduceMotion.matches ? 0 : progress * progress * (3 - 2 * progress)
       const copyFade = 1 - clamp((progress - 0.32) / 0.34, 0, 1)
       const artFade = 1 - clamp((progress - 0.72) / 0.24, 0, 1)
       const whiteout = clamp((progress - 0.66) / 0.3, 0, 1)
@@ -71,10 +71,11 @@ export default function LayeredWorldHero({ copy }) {
     }
 
     const onPointerMove = (event) => {
+      if (reduceMotion.matches || event.pointerType === 'touch') return
       const rect = hero.getBoundingClientRect()
       const x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1)
       const y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1, 1)
-      const pointerScale = reduceMotion.matches ? 0.35 : 1
+      const pointerScale = 1
       hero.style.setProperty('--hero-x-background', `${(x * -4 * pointerScale).toFixed(2)}px`)
       hero.style.setProperty('--hero-y-background', `${(y * -3 * pointerScale).toFixed(2)}px`)
       hero.style.setProperty('--hero-x-balloons', `${(x * 16 * pointerScale).toFixed(2)}px`)
@@ -95,6 +96,11 @@ export default function LayeredWorldHero({ copy }) {
     }
 
     updateLayers()
+    const onMotionChange = () => {
+      resetPointer()
+      requestUpdate()
+    }
+    reduceMotion.addEventListener('change', onMotionChange)
     window.addEventListener('scroll', requestUpdate, { passive: true })
     window.addEventListener('resize', requestUpdate)
     hero.addEventListener('pointermove', onPointerMove, { passive: true })
@@ -102,6 +108,7 @@ export default function LayeredWorldHero({ copy }) {
 
     return () => {
       mounted = false
+      reduceMotion.removeEventListener('change', onMotionChange)
       window.removeEventListener('scroll', requestUpdate)
       window.removeEventListener('resize', requestUpdate)
       hero.removeEventListener('pointermove', onPointerMove)

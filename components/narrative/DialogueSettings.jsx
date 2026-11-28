@@ -6,6 +6,5 @@ export default function DialogueSettings({ value, onChange, defaults, canEdit })
     <label>API key<input type="password" autoComplete="off" {...field('apiKey')} placeholder={defaults.hasServerKey ? '已配置站点密钥' : '填写 API key'} /></label>
     <label>A · 角色模型<input {...field('modelA')} placeholder={defaults.modelA || '模型标识'} /></label>
     <label>B · 作品101模型<input {...field('modelB')} placeholder={defaults.modelB || '模型标识'} /></label>
-    {canEdit && <label>作者访问口令<input type="password" autoComplete="off" {...field('editorToken')} /></label>}
   </div>
 }

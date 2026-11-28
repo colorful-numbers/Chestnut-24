@@ -1,5 +1,9 @@
 # LLM Check
 
+## 2026-11-27 Color and motion restart
+
+Root causes: SiteEffects disconnected the observer while skipping previously marked unrevealed elements; reduced motion retained parallax; hero title animation competed with per-character timing. Fixed those behaviors, added two clock regressions, and retained existing rigs and author text. 58 tests passed. Reviewed three local ControlNet outputs: composition drift and oversaturation remain, so the author selects before further refinement. No generated candidate replaced a runtime asset. All retained candidate media is under public/source/imagegen; prompts remain in scripts. User explicitly authorized inclusion of all human edits and a main-branch push for Cloudflare; no local preview server remains.
+
 Run this checklist at the end of every modification round.
 
 ## 2026-09-11 Articulated Hands, Face And Materials

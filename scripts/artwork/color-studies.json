@@ -1,0 +1,18 @@
+{
+  "checkpoint": "Illustrious-XL-v0.1.safetensors",
+  "controlnet": "controlnet-canny-sdxl-v2.safetensors",
+  "source": "public/story-media/hero-sylph.png",
+  "width": 1344,
+  "height": 768,
+  "seed": 20261127,
+  "steps": 28,
+  "cfg": 6,
+  "control_strength": 0.65,
+  "positive": "masterpiece, best quality, detailed painted anime environment, wide cinematic composition, quiet European rooftops seen from a hill, distant city skyline, enormous translucent stratospheric weather balloons suspended over the city, delicate suspended machinery, airy atmospheric perspective, intricate fine linework, soft painted shadows, preserve the reference layout and architectural silhouettes, open pale sky around the center-left for readable page typography, empty environment, no people",
+  "negative": "monochrome, grayscale, black and white, sepia, muddy colors, oversaturated, text, lettering, watermark, logo, frame, collage, split screen, low quality, blurry architecture, distorted buildings, people, characters, extra foreground objects, harsh black outlines",
+  "studies": [
+    {"id": "sky-cyan", "label": "Sky cyan / amber light", "palette": "clear cyan blue sky, turquoise atmospheric haze, deep navy architectural shadows, small warm amber highlights, luminous ivory clouds, delicate translucent glass"},
+    {"id": "golden-hour", "label": "Golden hour / blue shadows", "palette": "golden late afternoon light, pale apricot clouds, warm yellow reflections, powder blue rooftops, deep blue shadows, restrained rose accents, luminous clear atmosphere"},
+    {"id": "ocean-dusk", "label": "Ocean dusk / lilac glass", "palette": "deep ocean blue twilight, luminous cyan mist, soft lilac reflections, delicate silver-blue glass, restrained pale gold lights, readable light sky, quiet poetic atmosphere"}
+  ]
+}

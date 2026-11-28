@@ -21,7 +21,7 @@ export default function useDialogueTools({ settings, defaults, canEdit, characte
   const handle = (id) => {
     try {
       if (id === 'settings') {
-        setValue(canEdit ? settings : { ...settings, baseURL: '', editorToken: '' }); setPanel('settings')
+        setValue(canEdit ? settings : { ...settings, baseURL: '' }); setPanel('settings')
       } else if (id === 'download') {
         download('chestnut-dialogues.zip', encodeArchive(collect()), 'application/zip')
         onNotice('已下载对话 ZIP。')

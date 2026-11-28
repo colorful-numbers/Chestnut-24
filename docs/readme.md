@@ -71,7 +71,8 @@ For generated dialogue, copy `sample.env` to `.env.local`, supply a compatible
 provider key and model ids, and restart the server. With direct localhost
 access, `/cast/artifact101` opens editing; public access opens reading instead.
 Set `NARRATIVE_DEPLOYMENT_MODE=preview` on public deployments to prohibit author
-document access and all file writes regardless of request headers or tokens.
+document access and all file writes regardless of request headers. Local editing
+needs no author password; only direct localhost requests may access the editor.
 Public AI continuation still works through the configured provider endpoint.
 The editor and reader share the same full-window `NarrativeStage` and
 `CharacterDisplay`, including portrait, scene, playback controls and dialogue box.
@@ -110,8 +111,8 @@ Open `http://localhost:3000`.
 npm run build
 ```
 
-Set `CHESTNUT_BUILD_DIR=.next-qa` for both build and start when checking a
-production preview alongside the development server; this keeps build files separate.
+Set `CHESTNUT_BUILD_DIR=.next-qa/restart-build` for isolated build validation.
+Use Cloudflare for review; do not start local preview servers.
 
 Request progress shows only the latest log entry on one line, with ellipsis
 for long messages. The separate save/error notice also stays on one line.
@@ -119,3 +120,10 @@ for long messages. The separate save/error notice also stays on one line.
 Custom-option helper text occupies one line and truncates with an ellipsis to
 fit the available option width, including while focused. Typed drafts retain
 their full text and expand through five lines before scrolling.
+# Color and motion restart (2026-11-27)
+
+The workspace is `D:/Documents/Nextcloud/Dev/Chestnut-24`. The new art direction,
+PCP task hierarchy and local candidate workflow are recorded in
+[the restart brief](general/colorization-and-art-theme.md). `/art-review` offers
+three generated color studies with a downloadable selection record. Review runs
+on the Cloudflare deployment after pushing `main`; do not start local previews.

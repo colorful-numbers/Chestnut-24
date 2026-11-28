@@ -1,0 +1,147 @@
+/* Color study: sky cyan, ocean ink, amber light and translucent paper. */
+:root {
+  --art-paper: #edf8fa;
+  --art-ink: #173650;
+  --art-cyan: #0b7185;
+  --art-gold: #dca74c;
+  --art-rose: #ab536e;
+  --motion-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html, body, .app-shell { background: var(--art-paper); }
+
+.info-site, .light .info-site, .site-nav, .light .site-nav,
+.site-footer, .light .site-footer {
+  --game-ink: var(--art-ink);
+  --game-paper: var(--art-paper);
+  --game-paper-bright: #fbfcf4;
+  --game-surface: #162f49;
+  --game-surface-soft: #26495e;
+  --game-signal: var(--art-cyan);
+  --game-cyan: #6dcbd3;
+  --site-bg: var(--art-paper);
+  --site-bg-soft: #f6fbf8;
+  --site-panel: #edf8faed;
+  --site-text: var(--art-ink);
+  --site-muted: #4b657a;
+  --site-accent: var(--art-cyan);
+  --site-line: #1c69872b;
+  --site-line-strong: #1c698766;
+}
+
+.info-site, .light .info-site {
+  background: linear-gradient(155deg, #e5f5fa, #f6f4e8 55%, #e4f0f7);
+  color: var(--art-ink);
+}
+
+.site-nav.site-nav { background: #edf8faad; backdrop-filter: blur(18px); }
+.site-nav.site-nav:hover, .site-nav.site-nav:focus-within,
+.site-nav.site-nav.is-open { background: #edf8faf2; }
+.site-nav__brand, .site-nav__links, .site-nav__links a:hover,
+.site-nav__menu, .language-switch button { color: var(--art-ink); }
+.language-switch button.is-active { background: var(--art-ink); color: #fff; }
+
+.world-hero__sticky { background: #c5e7f2; }
+.world-hero__sticky::before {
+  background: linear-gradient(90deg, #effaffc9, #effaff50 43%, transparent 67%);
+}
+.world-hero__haze {
+  background: linear-gradient(115deg, #d9f5ff8c, transparent 60%),
+    radial-gradient(ellipse at 78% 20%, #ffe3a77a, transparent 48%);
+  opacity: 0.6;
+}
+.world-hero .world-hero__copy { color: var(--art-ink); }
+.world-hero .world-hero__kicker { color: var(--art-cyan); }
+.world-hero h1.animated-text { text-shadow: 0 2px 24px #effaffb3; }
+.world-hero__soft-exit { background: var(--art-paper); }
+
+/* Preserve layer alpha and the existing silhouette until an image is selected. */
+.world-hero .world-hero__fallback,
+.world-hero .world-hero__layer--background {
+  filter: sepia(0.55) saturate(2.3) hue-rotate(145deg);
+}
+.world-hero .world-hero__layer--balloons {
+  filter: sepia(0.42) saturate(1.9) hue-rotate(145deg);
+}
+.world-hero .world-hero__layer--foreground {
+  filter: sepia(0.35) saturate(1.65) hue-rotate(155deg);
+}
+.world-hero .world-hero__layer {
+  transition: transform 320ms var(--motion-settle), opacity 600ms ease;
+}
+.world-hero .world-hero__copy {
+  transition: opacity 180ms linear;
+}
+.world-hero__kicker, .world-hero h1, .world-hero__subtitle,
+.world-hero__actions { animation: none; }
+.animated-text__character {
+  transform: translate3d(0, calc((1 - var(--character-progress)) * 0.45em), 0);
+  filter: none;
+}
+
+.character-corridor, .cast-scene, .archive-timeline {
+  background: var(--art-paper);
+  color: var(--art-ink);
+}
+.cast-scene__wash {
+  background: radial-gradient(ellipse at 50% 54%, #d3edf180 23%, #edf8fae0 71%);
+}
+.cast-scene__whiteout { background: var(--art-paper); }
+.cast-scene__plane--far > img, .cast-scene__plane--near > img {
+  filter: sepia(0.3) saturate(1.7) hue-rotate(145deg);
+}
+.definition-motion {
+  background: radial-gradient(ellipse at 50% 48%, #f5fbfc 24%, #cde9f2 74%, #b5d3e5);
+}
+.definition-motion__layer--far {
+  filter: sepia(0.45) saturate(1.8) hue-rotate(145deg) contrast(0.9) blur(1px);
+}
+.definition-motion__layer--mid, .definition-motion__layer--near {
+  filter: sepia(0.3) saturate(1.8) hue-rotate(150deg);
+}
+.definition-motion::after {
+  background: linear-gradient(90deg, #edf8facc, transparent 43%),
+    linear-gradient(0deg, #edf8fab3, transparent 42%);
+}
+.gallery-room__shell {
+  background: radial-gradient(ellipse at 50% 42%, #fff6e5 22%, transparent 67%),
+    linear-gradient(180deg, #d4eaf4 68%, #adc9dd);
+}
+.gallery-room__ceiling { background: linear-gradient(#b7d5e7, #eff8f9); }
+.gallery-room__floor { background: linear-gradient(#e2eaf0, #a5bfd2); }
+.gallery-room__wall { background-color: #d6e6ed; }
+.gallery-room__art-layer { filter: none; }
+.gallery-room__artwork--previous, .gallery-room__artwork--next { filter: contrast(0.95); }
+.card-list__item, .defn-card { border-color: #4c859538; }
+.site-footer.site-footer { background: #173650; color: #edf8fa; }
+.site-footer.site-footer a, .site-footer.site-footer p { color: #c1dae6; }
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--art-cyan);
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .info-site *, .site-nav *, .world-scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .animated-text__character, .fx-reveal, .card-hook {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+  .fx-depth-media { transform: none !important; }
+  .world-hero .world-hero__layer { transform: scale(1.08); }
+  .world-hero .world-hero__copy {
+    transform: translateY(-48%);
+    opacity: 1;
+  }
+  .world-hero__haze, .world-scene__grid, .world-scene__path,
+  .definition-motion__media, .definition-motion__layer,
+  .gallery-room__camera, .gallery-room__artwork, .gallery-room__art-layer,
+  .cast-scene__plane, .corridor-field i { transform: none !important; }
+  .cast-scene__enter { transform: none; opacity: 1; }
+}

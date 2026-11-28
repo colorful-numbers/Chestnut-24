@@ -61,7 +61,8 @@ export default function AnimationContainer({
 
   const handlePointerMove = (event) => {
     const root = rootRef.current
-    if (!root || event.pointerType === 'touch') return
+    if (!root || event.pointerType === 'touch'
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const bounds = root.getBoundingClientRect()
     const x = clamp((event.clientX - bounds.left) / bounds.width, 0, 1)
     const y = clamp((event.clientY - bounds.top) / window.innerHeight, 0, 1)

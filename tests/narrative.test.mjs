@@ -22,7 +22,7 @@ const { generateEpisode, validateEpisode, validateReview, consultEditor } = awai
 const { saveDocument, createCharacter, documents, characterDocuments, revisionOf } = await import('../lib/narrative/store.mjs')
 const { providerSettings, complete } = await import('../lib/narrative/provider.mjs')
 const { requireAuthor, sameOrigin, deploymentAccess, generationSettings } = await import('../lib/narrative/access.mjs')
-const { historyOf, validateImport, episodeCharacter } = await import('../lib/narrative/client.mjs')
+const { historyOf, validateImport, episodeCharacter, readSettings, writeSettings, request: clientRequest } = await import('../lib/narrative/client.mjs')
 const { editorChanges } = await import('../lib/narrative/editor.mjs')
 const { editorActions } = await import('../lib/narrative/editor-actions.mjs')
 
@@ -85,7 +85,7 @@ test('provider parses compatible response and does not disclose upstream errors'
   await assert.rejects(() => complete('A', 'JSON', {}, settings, async () => ({ ok: false, status: 401, text: async () => 'secret' })), /HTTP 401/)
 })
 
-test('author access is local only; a token never unlocks public project files', () => {
+test('local author access needs no token, including obsolete env config; public requests stay blocked', () => {
   const original = process.env.NARRATIVE_EDITOR_TOKEN
   delete process.env.NARRATIVE_EDITOR_TOKEN
   try {
@@ -93,6 +93,7 @@ test('author access is local only; a token never unlocks public project files', 
     assert.throws(() => requireAuthor({ headers: { host: 'example.com' }, socket: { remoteAddress: '127.0.0.1' } }), /网页版/)
     assert.throws(() => sameOrigin({ headers: { host: 'localhost:3100', origin: 'https://other.example' } }), /来源/)
     process.env.NARRATIVE_EDITOR_TOKEN = 'test-token'
+    requireAuthor({ headers: { host: 'localhost:3100' }, socket: { remoteAddress: '127.0.0.1' } })
     assert.throws(() => requireAuthor({ headers: { host: 'example.com', 'x-narrative-token': 'test-token' }, socket: { remoteAddress: '192.0.2.1' } }), /网页版/)
     requireAuthor({ headers: { host: 'localhost:3100', 'x-narrative-token': 'test-token' }, socket: { remoteAddress: '127.0.0.1' } })
   } finally { if (original === undefined) delete process.env.NARRATIVE_EDITOR_TOKEN; else process.env.NARRATIVE_EDITOR_TOKEN = original }
@@ -105,6 +106,29 @@ test('deployment detection fails closed for public, forwarded and forced-preview
   assert.equal(deploymentAccess(local, { VERCEL: '1' }).canEdit, false)
   assert.equal(deploymentAccess({ ...local, headers: { ...local.headers, 'x-forwarded-for': '192.0.2.1' } }, {}).canEdit, false)
   assert.equal(deploymentAccess({ ...local, socket: { remoteAddress: '192.0.2.1' } }, {}).canEdit, false)
+})
+
+test('client drops obsolete author credentials from restored settings, storage and requests', async (t) => {
+  const original = new Map(['localStorage', 'sessionStorage'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
+  const local = new Map([['chestnut-narrative-settings-v1', JSON.stringify({ baseURL: 'http://localhost/v1', modelA: 'a', modelB: 'b', editorToken: 'obsolete' })]])
+  const session = new Map([['chestnut-narrative-credentials-v1', JSON.stringify({ apiKey: 'fixture-key', editorToken: 'obsolete' })]])
+  try {
+    for (const [name, values] of [['localStorage', local], ['sessionStorage', session]]) Object.defineProperty(globalThis, name, { configurable: true, value: { getItem: (key) => values.get(key) || null, setItem: (key, value) => values.set(key, value) } })
+    const settings = readSettings()
+    assert.equal(settings.editorToken, undefined)
+    assert.equal(settings.apiKey, 'fixture-key')
+    writeSettings({ ...settings, editorToken: 'obsolete' })
+    assert.ok(!JSON.stringify([...local, ...session]).includes('obsolete'))
+    assert.ok(!JSON.stringify([...local]).includes('fixture-key'))
+    t.mock.method(globalThis, 'fetch', async (_, options) => {
+      assert.equal(options.headers['x-narrative-token'], undefined)
+      assert.ok(!options.body.includes('obsolete'))
+      return { ok: true, json: async () => ({ ok: true }) }
+    })
+    await clientRequest('/api/narrative/generate', { settings: { ...settings, editorToken: 'obsolete' }, mode: 'editor', message: 'test' })
+  } finally {
+    for (const [key, descriptor] of original) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key] }
+  }
 })
 
 test('web reading can generate but cannot redirect context or enter editor mode', () => {

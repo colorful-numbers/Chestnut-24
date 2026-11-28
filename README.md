@@ -50,7 +50,7 @@ B selects the two operation slots from the conversation: asking to download
 offers **Download / Back / Custom dialogue**. Settings, history and previews
 appear inside the existing dialogue box, with no separate toolbar or modal.
 The web version opens Artifact101 in reading mode and forbids all
-project-file writes, even with an author token. Other character
+project-file writes. Local editing requires no author password. Other character
 routes enter reading mode: A performs the addressed character using limited
 knowledge, then B checks the scene and supplies at most three choices. Generated
 stories save in the browser, can be rewound, and can be reviewed for canonical
@@ -115,6 +115,15 @@ Canonical agent guidance is supplied by the root `AGENTS.md` submodule. `CODEX.m
 
 ## Development
 
+The current restart uses a cyan/blue/amber art direction and reduced-motion-aware
+transitions. Review three local KALEIDOSCAPE color studies at `/art-review`; choices
+download as JSON and do not replace runtime art. See the
+[restart brief](docs/general/colorization-and-art-theme.md) and [task plan](docs/TODO.md).
+
+For this author's workflow, run tests/builds, pull and push `main`, and inspect
+Cloudflare's hosted result. Do not start a local preview server for review.
+The commands below remain available for explicit local authoring sessions.
+
 ```bash
 npm install
 npm run dev
@@ -128,5 +137,4 @@ Open `http://localhost:3000`.
 npm run build
 ```
 
-Set `CHESTNUT_BUILD_DIR=.next-qa` for both build and start when checking a
-production preview alongside the development server; this keeps build files separate.
+Set `CHESTNUT_BUILD_DIR=.next-qa/restart-build` to isolate validation build output.

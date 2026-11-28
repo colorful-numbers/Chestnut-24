@@ -19,12 +19,11 @@ NARRATIVE_API_KEY=
 NARRATIVE_MODEL_A=
 NARRATIVE_MODEL_B=
 NARRATIVE_DEPLOYMENT_MODE=auto
-NARRATIVE_EDITOR_TOKEN=
 ```
 
 The inline model settings override these defaults for that browser. A and B
 can use different models at the same endpoint. Model ids and the base URL use
-local storage; a supplied key and author token use session storage. Clearing a
+local storage; a supplied API key uses session storage. Clearing a
 field restores the server default. The configuration endpoint returns only
 non-secret defaults and whether a server key is present. Changing the endpoint
 requires an explicit browser key; the server never sends its environment key
@@ -35,9 +34,10 @@ host and any forwarded address identify direct localhost access. Cloud hosts
 and public requests enter preview mode. Set `NARRATIVE_DEPLOYMENT_MODE=preview`
 on public deployments, especially behind a reverse proxy: it disables author
 document reads, all POST/PUT file writes and editor-model calls even if a caller
-supplies the correct author token or a localhost host. An optional
-`NARRATIVE_EDITOR_TOKEN` protects the local workspace only. It never unlocks
-public editing. UI visibility and server authorization use the same decision.
+supplies a localhost host. Author passwords, token headers and token configuration
+have been removed; legacy token environment values have no effect. Direct-local
+access and same-origin checks determine authorization. UI visibility and server
+authorization use the same deployment decision.
 
 Preview mode still supports AI reading and local history. Public callers can
 supply a key and model ids, but the endpoint is fixed to the server's
