@@ -118,7 +118,7 @@ export default function PuppetSamplePage() {
           </details>}
           <div className={styles.resources}>
             <a href="/characters/models/artifact101/model.json" target="_blank" rel="noreferrer">骨骼与图层清单</a>
-            <a href="/source/live2d/artifact101/layers-contact.png" target="_blank" rel="noreferrer">{MODEL.drawOrder.length} 层分解图</a>
+            <span>{MODEL.drawOrder.length} 层</span>
           </div>
           <small>共用角色页的 Canvas 骨骼渲染器。表情改变参数；此页仅加载一张模型纹理。</small>
         </section>

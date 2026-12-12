@@ -165,3 +165,36 @@ test('pointer coordinates use current canvas bounds without overriding the emoti
   for(const key of ['leftWristY','rightWristX','leftIndexCurl','rightIndexCurl'])assert.ok(Math.abs(poses.at(-1)[key]-MOODS.uncertain[key])<0.001)
   runtime.dispose()
 })
+
+test('a directed shot ignores the pointer and a paused shot redraws only after resize or target changes', t => {
+  const env = environment(t), frames = [], canvas = env.canvas()
+  const controls = { gazeAt: { x: -0.65, y: 0.2 } }
+  const runtime = createPuppetRuntime(canvas, {
+    characterId: 'qi', resolve: () => rig, input: () => controls,
+    onReady: () => {}, onError: error => assert.fail(error.message),
+    onFrame: frame => frames.push(frame),
+  })
+  runtime.setExpression('neutral')
+  env.images[0].onload()
+  env.events.get('pointermove')({ pointerType: 'mouse', clientX: 600, clientY: 0 })
+  for (let i = 0; i < 30; i++) env.paint(100 + i*40)
+  const last = frames.at(-1)
+  assert.ok(Math.abs(last.pose.lookX + 0.65) < 0.001)
+  assert.ok(Math.abs(last.pose.lookY - 0.2) < 0.001)
+  controls.paused = true
+  env.paint(1300)
+  env.paint(1340)
+  assert.equal(frames.at(-1), last)
+  env.events.get('resize')()
+  assert.equal(frames.at(-1), last, 'unchanged dimensions must retain the bitmap')
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 450 })
+  env.events.get('resize')()
+  assert.notEqual(frames.at(-1), last, 'a resize must repaint before the next animation tick')
+  env.paint(1380)
+  assert.notEqual(frames.at(-1), last)
+  assert.deepEqual(frames.at(-1).pose, last.pose)
+  controls.paused = false
+  env.paint(1420)
+  assert.ok(frames.at(-1).pose.time > last.pose.time)
+  runtime.dispose()
+})

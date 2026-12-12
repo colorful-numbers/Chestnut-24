@@ -17,10 +17,17 @@ control for hands. Eye tracking is optional and starts on in this sample.
 When enabled, it follows the displayed face after zoom and scrolling. The target
 is marked reached only when facial and hand parameters have both settled.
 
+The eyes acquire a target before the head catches up. Gaze changes feed the
+hair and clothing response without changing the gesture target. Each blink
+keeps its original timing through an emotion change. A paused sample skips
+unchanged draws and can repaint the same pose on resize. The storyboard
+uses the same bound meshes for its idle and speaking shots.
+
 This page uses no narrative loader, provider or story cache. It ignores the saved
 still-art toggle for this visit; reduced motion shows an explicit enable button.
-Texture failures show an error and retry instead of a substitute portrait. Links
-open the real binding manifest and 73-layer contact sheet. Ordinary character
+Texture failures show an error and retry instead of a substitute portrait. The
+binding manifest remains available on the sample page. Inspect the 73-layer
+contact sheet locally in `public/source/live2d/artifact101/`. Ordinary character
 pages keep their existing motion preferences and static fallback.
 
 Run `node scripts/puppet/verify-sample.mjs` using the Playwright environment below.
