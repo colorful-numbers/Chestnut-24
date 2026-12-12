@@ -12,7 +12,8 @@ exact paragraph. **动效** switches the page effects for the current visit.
 Start at **故事板** (`/storyboard`) to read a scene by paragraph, follow its
 references or jump to a shot on the route map. The Chinese storyboard uses
 the published fragments and cast. It keeps the original line visible when
-an alternative branches away.
+an alternative branches away. **专注阅读** expands the current frame. Use
+Left and Right for pages, Space to advance and Escape to return to the desk.
 
 On direct localhost, **进入创作** opens `/studio`. Pin a line, add a constraint,
 write a choice or request three alternatives. Rehearse each route before
@@ -161,6 +162,7 @@ Open `http://127.0.0.1:3000` on the authoring computer.
 ```bash
 npm run test:narrative
 npm run build
+npm run test:studio-ui
 npm run build:reader
 ```
 

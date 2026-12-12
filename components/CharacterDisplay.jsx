@@ -559,6 +559,7 @@ export default function CharacterDisplay({
     const onBlur = () => actionsRef.current.stopSkip()
 
     const onWheel = (event) => {
+      if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
       if (event.target.closest?.('[data-dialog-input], .dialog-request-log')) return
       if (stageRef.current?.parentElement.scrollHeight > stageRef.current?.parentElement.clientHeight+1) return
       const actions = actionsRef.current

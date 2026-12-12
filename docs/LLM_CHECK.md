@@ -1,5 +1,21 @@
 # LLM Check
 
+## 2026-12-12 Storyboard reading and controls
+
+- A five-line composer could cross the dialogue when switching into landscape.
+  The short landscape layout now establishes its width immediately. Tested
+  with an open draft in Chromium and Edge at 568 × 320 and 844 × 390.
+- `npm.cmd run test:narrative` passed 95 checks including the spring and
+  scrubbing tests. `npm.cmd run build` and `npm.cmd run test:studio-ui` exercised
+  the compiled application against isolated data. Covered focus, keyboard,
+  timeline, compact graph, authoring, approval, screening and private backups.
+  No external inference, local preview listener or new environment keys.
+- `npm.cmd run build:reader` reported four published cast entries, five
+  scenes and zero selected routes. Verified the font allowlist including
+  licenses. The reader keeps author controls off on loopback. No private
+  records, test screenshots, library receipts or environment files belong
+  in the change set. The existing White Blade date decision remains open.
+
 ## 2026-12-12 Illustrated reader
 
 - Tested the cover in 33 desktop, portrait and landscape viewport sizes.

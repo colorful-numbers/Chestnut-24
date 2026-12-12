@@ -36,6 +36,10 @@ const published = JSON.parse(fs.readFileSync(path.join(pages, 'storyboard.json')
 for (const person of published.filter(item => item.kind === 'cast')) {
   const dir = 'data/narrative/characters/' + person.id
   put(dir + '/profile.json', JSON.stringify({ name: person.title, summary: person.lines[0] || '', mainCg: person.media }))
+  if (['artifact101','qi'].includes(person.id)) {
+    put(dir + '/opening/zh/index.md', ['---','title: '+person.title,'speaker: '+person.title,
+      'defaultExpression: expression-neutral.png','---',''].join('\n'))
+  }
   put(dir + '/memory/index.md', '# Test memory\n\nPRIVATE_FIXTURE')
   if (!fs.existsSync(path.join(root, 'public/characters', person.id))) continue
   for (const file of fs.readdirSync(path.join(root, 'public/characters', person.id), { withFileTypes: true }).filter(item => item.isFile())) {
@@ -192,6 +196,8 @@ const snap = async (name, width = 1440, height = 960) => {
 }
 const link = name => page.getByRole('link', { name, exact: true }).first().click()
 try {
+  const { verifyReading } = await import('./verify-reading.mjs')
+  await verifyReading({ page, base, button })
   for (const route of ['/', '/defn', '/fragments', '/storyboard']) {
     await page.goto(base + route, { waitUntil: 'networkidle' })
     assert.ok((await page.locator('main').innerText()).length > 4, route)

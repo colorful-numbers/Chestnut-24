@@ -1,0 +1,134 @@
+/* The frame uses the same pixel coordinates for both the still and the rig. */
+.cx-stage {
+  color:#fafbf8;
+  background:#102b42;
+  overflow:hidden;
+  border-radius:4px;
+  font-family:var(--ui);
+}
+.cx-screen {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  aspect-ratio:16/9;
+  min-height:324px;
+}
+.cx-screen[data-advance=true] { cursor:pointer; }
+.cx-filter-def { position:absolute; width:0; height:0; pointer-events:none; }
+.cx-light { position:absolute; inset:0; overflow:hidden; }
+.cx-screen:focus-visible { outline:2px solid #ffdb91; outline-offset:-4px; }
+.cx-backdrop { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.cx-screen::after {
+  position:absolute; inset:0; content:''; z-index:1; pointer-events:none;
+  background:linear-gradient(to top,#102b42 0,#102b42ec 70px,#102b42ac 125px,transparent 230px);
+}
+.cx-actor { position:absolute; inset:3% auto auto 50%; transform:translateX(-50%); height:97%; aspect-ratio:2/3; }
+.cx-actor[data-place=left] { left:30%; }
+.cx-actor[data-place=right] { left:70%; }
+.cx-actor[data-size=medium] { top:0; height:132%; }
+.cx-actor[data-size=close] { top:-9%; height:185%; }
+.cx-actor > img,.cx-actor > .character-stage__sprite {
+  width:100%; height:100%; max-width:none; position:absolute; inset:0; margin:0; object-fit:contain; transform:none;
+}
+.cx-slate,.cx-caption { position:absolute; z-index:2; left:4%; right:4%; }
+.cx-slate {
+  top:5.5%; display:flex; justify-content:space-between; align-items:center;
+  gap:8px; font:500 13px/1.5 var(--ui); letter-spacing:.08em; font-variant-numeric:tabular-nums;
+}
+.cx-slate span {
+  display:inline-flex; align-items:center; padding:5px 11px;
+  border-radius:3px; color:#fff; background:#122e48b3; backdrop-filter:blur(9px);
+}
+.cx-slate span:empty { display:none; }
+.cx-slate span:last-child { margin-left:auto; }
+.cx-caption { bottom:3%; text-shadow:0 1px 8px #0a1b35; }
+.cx-caption > div {
+  display:flex; align-items:baseline; gap:12px; font:500 16px/1.5 var(--ui);
+  color:#ffdb91; letter-spacing:.06em; margin-bottom:6px;
+}
+.cx-caption p {
+  margin:0; font:400 clamp(17px,1.3vw,21px)/1.82 var(--reading);
+  letter-spacing:.04em; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.cx-stage .cx-caption small { flex:none; color:#e0edf4; font:400 13px/1.5 var(--ui); }
+.cx-transport,.cx-trail,.cx-choices {
+  display:flex; align-items:center; gap:8px; padding:5px 2.8% 9px;
+}
+.cx-transport button {
+  display:grid; flex:none; width:44px; place-content:center; height:44px; border-radius:50%;
+}
+.cx-transport button:not(:disabled):hover,.cx-choices button:hover { background:#ffffff24; }
+.cx-transport input {
+  accent-color:#fac370; height:32px; min-width:0; flex:1; cursor:pointer; margin-inline:6px;
+}
+.cx-trail,.cx-choices { flex-wrap:wrap; gap:8px; font-size:15px; }
+.cx-trail { color:#bee3f0; border-top:1px solid #ffffff28; }
+.cx-trail button,.cx-choices button {
+  display:inline-flex; align-items:center; gap:6px; padding:8px 2px; min-height:42px;
+  text-align:left; min-width:0; overflow-wrap:anywhere;
+}
+.cx-choices button { flex:1 1 175px; padding:10px 12px; border:1px solid #cbdeeb55; border-radius:4px; }
+.cx-choices button svg { flex:none; }
+.cx-choices button svg:last-child { margin-left:auto; }
+
+/* Keep the current frame in place when entering focus mode, including on iOS. */
+.cx-stage[aria-modal=true] {
+  position:fixed; inset:0; z-index:100; display:flex; flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow:auto; overscroll-behavior:contain; border-radius:0;
+}
+.cx-stage[aria-modal=true] .cx-screen { flex:1 0 auto; aspect-ratio:auto; }
+.cx-stage[aria-modal=true] .cx-caption { max-width:980px; margin:auto; bottom:clamp(14px,4svh,48px); }
+.cx-stage[aria-modal=true] .cx-caption p { font-size:clamp(19px,1.7vw,25px); }
+.cx-stage[aria-modal=true] .cx-screen::after {
+  background:linear-gradient(to top,#102b42 0,#102b42ee 118px,#102b42be 200px,transparent 330px);
+}
+.cx-stage[aria-modal=true] :is(.cx-choices,.cx-transport,.cx-trail) { width:min(1090px,100%); margin:0 auto; }
+.cx-stage[aria-modal=true] .cx-choices { overflow:auto; max-height:30svh; min-height:68px; }
+.cx-stage[aria-modal=true] .cx-transport { flex-shrink:0; }
+
+.cx-strip {
+  position:relative; margin:16px -4px 0; display:grid; grid-auto-flow:column;
+  gap:12px; grid-auto-columns:minmax(116px,1fr); overflow-x:auto;
+  overscroll-behavior-x:contain; scrollbar-width:thin; padding:4px;
+}
+.cx-strip button {
+  display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:baseline; gap:8px;
+  min-width:0; text-align:left; color:var(--dim); padding-bottom:9px; border-bottom:2px solid var(--rule);
+}
+.cx-strip button[aria-pressed=true] { border-color:var(--sea); color:var(--ink); }
+.cx-strip img { grid-column:1/-1; width:100%; aspect-ratio:2; object-fit:cover; border-radius:2px; }
+.cx-strip button:hover { color:var(--sea); border-color:var(--sun); }
+.cx-strip span { font:400 17px/1 var(--display); color:var(--sea); }
+.cx-strip strong { font:400 15px/1.45 var(--ui); }
+@media (max-width:700px) {
+  .cx-screen { aspect-ratio:1.05; min-height:316px; }
+  .cx-caption p { font-size:17px; line-height:1.75; }
+  .cx-slate { font-size:12px; }
+  .cx-slate span { padding:4px 9px; }
+  .cx-transport { gap:1px; padding:2px 1.5% 6px; }
+  .cx-transport button { width:clamp(37px,10.6vw,44px); }
+  .cx-strip { grid-auto-columns:clamp(118px,36%,158px); gap:9px; margin-top:12px; }
+  .cx-strip button { gap:6px; padding-bottom:7px; }
+  .cx-strip strong { font-size:14px; }
+}
+@media (max-height:500px) {
+  .cx-stage[aria-modal=true] .cx-screen { min-height:218px; }
+  .cx-stage[aria-modal=true] .cx-caption p { line-height:1.55; font-size:17px; }
+  .cx-stage[aria-modal=true] .cx-transport { padding-top:0; padding-bottom:0; }
+}
+.cx-exposure {
+  pointer-events:none; position:absolute; inset:0;
+  background:linear-gradient(133deg,#79dfff40,transparent 46%,#fecc7740);
+}
+html[data-motion=on] .cx-exposure::after {
+  position:absolute; content:''; inset:0;
+  background:linear-gradient(118deg,transparent 15%,#8affff30 39%,#f7ffff96 49%,#fff4cc70 52%,transparent 66%);
+  animation:cx-cross-light 1.1s var(--ease) both;
+}
+@keyframes cx-cross-light {
+  from { transform:translateX(-64%); opacity:.18; }
+  30% { opacity:.85; }
+  to { transform:translateX(80%); opacity:0; }
+}
+html[data-motion=on] .cx-strip button { transition:color .25s, border-color .25s; }

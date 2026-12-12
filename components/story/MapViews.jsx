@@ -1,3 +1,4 @@
+import Illustration from '../Illustration'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { keyOf, matches, timeline, typeNames } from '../../lib/atlas.mjs'
@@ -21,7 +22,7 @@ export function Lookup({ nodes, visit }) {
       <input type="search" placeholder="查找人物、词条或原文" aria-label="查找故事" value={query}
         onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
         onChange={e => { setQuery(e.target.value); setOpen(true) }}
-        onKeyDown={e => { if (e.key === 'Enter' && results.length) select(results[0]) }} />
+        onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && results.length) select(results[0]) }} />
       {open && <button type="button" onClick={() => setOpen(false)} aria-label="收起搜索"><X size={16} /></button>}
     </div>
     {open && <div className="cx-result">
@@ -39,9 +40,20 @@ export function Lookup({ nodes, visit }) {
 }
 
 export function Strip({ scenes, active, select }) {
-  return <div className="cx-strip" aria-label="片段顺序">
+  const strip = useRef(null)
+  useEffect(() => {
+    const track = strip.current
+    const selected = track?.querySelector('[aria-pressed=true]')
+    if (!selected) return
+    // Keep the active thumbnail in sight without scrolling the page during playback.
+    const left = selected.offsetLeft - 4
+    const right = left + selected.offsetWidth + 8
+    if (left < track.scrollLeft) track.scrollLeft = left
+    if (right > track.scrollLeft + track.clientWidth) track.scrollLeft = right - track.clientWidth
+  }, [active])
+  return <div className="cx-strip" ref={strip} role="group" aria-label="片段顺序">
     {scenes.map((scene, index) => <button type="button" key={scene.id} aria-pressed={scene.id === active} onClick={() => select(scene)}>
-      <img src={scene.media} alt="" draggable="false" />
+      <Illustration src={scene.media} id={scene.id} />
       <span>{String(index + 1).padStart(2, '0')}</span>
       <strong>{scene.title}</strong>
     </button>)}
@@ -66,7 +78,7 @@ export function Chronology({ nodes, active, visit, routes }) {
       {items.map(node => {
         const count = node.kind === 'scene' ? routes.filter(route => route.scene === node.id).length : 0
         return <button className="cx-time" key={keyOf(node)} onClick={() => visit(node)} aria-pressed={active === keyOf(node)}>
-          {node.media && <img src={node.media} alt="" loading="lazy" />}
+          <Illustration src={node.media} id={node.id} />
           <div><small>{typeNames[node.kind]}　{node.time?.slice(day.length)} {count > 0 && ' · ' + count + ' 条分支'}</small>
             <strong>{node.title}</strong></div>
           <ArrowUpRight size={16} />
@@ -76,7 +88,7 @@ export function Chronology({ nodes, active, visit, routes }) {
   </div>
 }
 
-export function Graph({ node, related, visit }) {
+export function Graph({ node, related, visit, inspect }) {
   const [page, setPage] = useState(0)
   const count = 6
   const pages = Math.ceil(related.length / count)
@@ -84,7 +96,7 @@ export function Graph({ node, related, visit }) {
     const angle = 2 * Math.PI * i / list.length - Math.PI / 2
     return { ...item, x: 50 + Math.cos(angle) * 32, y: 50 + Math.sin(angle) * 37 }
   })
-  return <div className="cx-paper cx-map">
+  return <div className="cx-paper cx-map" tabIndex={-1} aria-label={'关联图 · '+node.title}>
     <div className="cx-row">
       <h2>关联图</h2>
       <small>{related.length} 处关联</small>
@@ -94,9 +106,12 @@ export function Graph({ node, related, visit }) {
         <ellipse cx="50" cy="50" rx="32" ry="37" />
         {segment.map(({ node: other, x, y }) => <path key={keyOf(other)} d={'M50 50 L' + x + ' ' + y} />)}
       </svg>
-      <div className="cx-point cx-center"><small>{typeNames[node.kind]}</small><b>{node.title}</b></div>
+      <div className="cx-point cx-center">
+        <small>{typeNames[node.kind]}</small><b>{node.title}</b>
+        <button className="cx-inspect-link" type="button" onClick={inspect}>查看详情 <ArrowUpRight size={16} /></button>
+      </div>
       {segment.map(({ node: other, label, x, y }) =>
-        <button key={keyOf(other)} style={{ left: x + '%', top: y + '%' }} className="cx-point" onClick={() => visit(other)}
+        <button key={keyOf(other)} style={{ '--x': x + '%', '--y': y + '%' }} className="cx-point" onClick={() => visit(other)}
           title={typeNames[other.kind] + ' · ' + label + ' · ' + other.title}>
           <small>{typeNames[other.kind]} · {label}</small><b>{other.title}</b>
         </button>)}

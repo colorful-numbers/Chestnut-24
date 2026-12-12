@@ -6,6 +6,7 @@ Task paths describe work ownership, not physical source-directory moves.
 | Path | Next outcome / acceptance | State |
 |---|---|---|
 | chestnut-24/storyboard | Connect original paragraphs, glossary, event timeline, characters and playable forks | Implemented |
+| chestnut-24/storyboard/reading | Focused playback, native scrolling, accessible connections and compact tools | Implemented |
 | chestnut-24/narrative/continuity | Check approved rules against separate routes and the shared timeline | Implemented. Author input pending for world rules and cast details |
 | chestnut-24/narrative/source dates | Compare the two time labels for White Blade and preserve both until resolved | Author decision pending |
 | chestnut-24/artworks/shot direction | Rehearse subject, framing, expression, gaze, motion and page timing per shot | Implemented with existing runtime art |

@@ -1,5 +1,12 @@
 # Progress Log
 
+## 2026-12-12 Storyboard reading and controls
+
+Added focus mode, direct navigation between timeline entries and frames,
+and a compact connection map. The [studio guide](content/storyboard-studio.md)
+describes the controls. Isolated browser checks include small landscape
+screens and a composer that stays open during rotation.
+
 ## 2026-12-12 Illustrated reader
 
 Replaced the long cover sequence with [a responsive reading layout](general/reading-design.md).

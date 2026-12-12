@@ -1,18 +1,12 @@
 import Link from 'next/link'
 import { ArrowUpRight, BookOpen, GitBranch, Pin, PinOff } from 'lucide-react'
-import { useEffect, useRef } from 'react'
 import { keyOf, typeNames } from '../../lib/atlas.mjs'
 import { lineRef, sourceKey } from '../../lib/studio/forms.mjs'
 
-export default function Inspector({ node, related, visit, scene, frame, local, go, branch, line }) {
+export default function Inspector({ node, related, visit, scene, frame, local, go, line }) {
   const original = node.kind === 'scene'
-  const selected = useRef(null)
-  useEffect(() => {
-    const active = selected.current
-    if (active) active.parentElement.scrollTop = active.offsetTop - active.parentElement.offsetTop - 8
-  }, [node, frame, branch, line])
   const start = index => go({ view: 'write', scene: node.id, frame: index, branch: '', focus: '' })
-  return <aside className="cx-paper cx-inspector">
+  return <aside className="cx-paper cx-inspector" tabIndex={-1} aria-label={node.title}>
     <div className="cx-row">
       <span className="cx-kicker">{typeNames[node.kind]}　{node.time || node.kicker}</span>
       {node.href && <Link className="cx-link" href={node.href + (original ? '#line-' + (frame + 1) : '')}>
@@ -28,8 +22,8 @@ export default function Inspector({ node, related, visit, scene, frame, local, g
         const ref = lineRef(node, i)
         const pinned = local?.pins.some(item => sourceKey(item) === sourceKey(ref))
         const active = original ? i === frame : line === i + 1
-        return <div key={i} className="cx-line" data-active={active} ref={active ? selected : null}>
-          {original ? <button className="cx-excerpt" aria-pressed={active} onClick={() => go({ scene: node.id, frame: i, focus: '', branch: '', view: 'board' })}>
+        return <div key={i} className="cx-line" data-active={active}>
+          {original ? <button className="cx-excerpt" aria-pressed={active} onClick={() => go({ scene: node.id, frame: i, focus: '', branch: '', view: 'board' }, false, '.cx-screen')}>
             <small>{String(i + 1).padStart(2, '0')}</small>{text}
           </button> : <p className="cx-excerpt">{text}</p>}
           {local && <div className="cx-source-actions">
@@ -53,6 +47,6 @@ export default function Inspector({ node, related, visit, scene, frame, local, g
         {!related.length && <span className="cx-muted">暂未发现关联</span>}
       </div>
     </div>
-    {!original && <button className="cx-link" onClick={() => go({ view: 'board', focus: '' })}><BookOpen size={15} /> 返回《{scene.title}》</button>}
+    {!original && <button className="cx-link" onClick={() => go({ view: 'board', focus: '' }, false, '.cx-screen')}><BookOpen size={15} /> 返回《{scene.title}》</button>}
   </aside>
 }

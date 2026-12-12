@@ -11,7 +11,9 @@ The page follows the system motion preference and has a per-visit toggle.
 ## Runtime Shape
 
 The public storyboard (`/storyboard`) combines the timeline, linked sources
-and a shot-by-shot player. The local workspace (`/studio`) adds the manuscript
+and a shot-by-shot player. **专注阅读** expands the same stage. Escape restores
+the controls and reading position. A small screen shows each relationship on
+its own branch. The local workspace (`/studio`) adds the manuscript
 catalogue after an access check. It keeps alternative routes in the browser
 until the author previews and adopts a record. World and character templates
 feed continuity checks and the appropriate dialogue context. `/art-review`
@@ -121,6 +123,7 @@ For an authoring session use Node 24 and open `http://127.0.0.1:3000`.
 ```bash
 npm run test:narrative
 npm run build
+npm run test:studio-ui
 npm run build:reader
 ```
 

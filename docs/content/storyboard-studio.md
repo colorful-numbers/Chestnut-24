@@ -21,6 +21,20 @@ branch or continue along the original path. **回到上次选择** returns to th
 last fork. Rewinding keeps other routes. Reader and studio positions are
 stored separately in that browser.
 
+The last control under the picture opens **专注阅读**. It enlarges the
+existing stage, including the current character rig. Press Escape or choose
+**退出专注阅读** to return. The caption is remeasured around your current
+reading position. Advancing a frame only moves the thumbnail strip if the
+selected thumbnail leaves its bounds.
+
+On a phone, choose an event in **时间线** to jump to its details. Choose
+an excerpt to return to the corresponding frame. **关联图** uses a vertical
+branch on narrow screens so the relationship labels can wrap. Select a node
+to move the center of the graph, or **查看详情** to read the focused record.
+The studio keeps all eight views visible in two rows on narrow displays.
+An unconfigured illustration can use the reader's display colors. Choosing
+original light or any directed shot takes precedence over this display effect.
+
 ## Local authoring
 
 Use a writable checkout and direct loopback access. The project pins Node

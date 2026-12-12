@@ -14,6 +14,18 @@ import { Lookup, Chronology, Graph, Strip } from './MapViews'
 const views = [['board', '分镜', Clapperboard], ['timeline', '时间线', Clock3], ['graph', '关联图', Network]]
 const tools = [['write', '写分支', GitBranch], ['bible', '设定集', BookMarked], ['publish', '审阅与发布', Send]]
 
+// A selection may update an offscreen column in the stacked layout.
+// Move only for an intentional jump, never for autoplay or scrubbing.
+function reveal(selector) {
+  const item = document.querySelector(selector)
+  if (!item) return
+  const rect = item.getBoundingClientRect()
+  const bar = document.querySelector('.site-nav')?.getBoundingClientRect().bottom || 0
+  if (rect.top >= bar && rect.top + Math.min(rect.height, 220) <= window.innerHeight) return
+  item.focus({ preventScroll:true })
+  item.scrollIntoView({ block:'start' })
+}
+
 export default function StoryBoard({ nodes, routes = [], local, artwork = {}, credits = {}, rights }) {
   const router = useRouter()
   const query = router.query
@@ -41,7 +53,7 @@ export default function StoryBoard({ nodes, routes = [], local, artwork = {}, cr
   }, [storageKey])
   if (!scene) return <div className="cx-wrap"><Navbar /><p>尚无已发布片段。</p></div>
 
-  const go = (changes, push = false) => {
+  const go = (changes, push = false, destination) => {
     const values = { ...query, ...changes }
     if (!changes.edit) delete values.edit
     if ('focus' in changes && !changes.line) delete values.line
@@ -51,15 +63,20 @@ export default function StoryBoard({ nodes, routes = [], local, artwork = {}, cr
       try { localStorage.setItem(storageKey, JSON.stringify({ scene: values.scene || scene.id, frame: values.frame || 0, branch: values.branch || '' })) } catch {}
     }
     const method = push ? 'push' : 'replace'
-    router[method]({ pathname: router.pathname, query: values }, undefined, { shallow: true, scroll: false })
-    if (changes.view && changes.view !== view) window.scrollTo(0, 0)
+    router[method]({ pathname: router.pathname, query: values }, undefined, { shallow: true, scroll: false }).then(changed => {
+      if (!changed) return
+      if (destination) requestAnimationFrame(() => reveal(destination))
+      else if (changes.view && changes.view !== view) window.scrollTo(0, 0)
+    })
   }
   const move = ({ branch, frame }) => go({ scene: scene.id, frame, branch, focus: '' })
   const selectScene = (item, target = 'board') => go({ scene: item.id, view: target, frame: 0, focus: '', branch: '' })
   const visit = item => {
     const target = views.some(([id]) => id === view) ? view : 'board'
-    if (item.kind !== 'scene') return go({ view: target, focus: keyOf(item) }, true)
-    go({ view: target, focus: '', ...(scene.id === item.id ? {} : { scene: item.id, frame: 0, branch: '' }) }, true)
+    const detail = target === 'graph' ? '.cx-map' : '.cx-inspector'
+    if (item.kind !== 'scene') return go({ view: target, focus: keyOf(item) }, true, detail)
+    go({ view: target, focus: '', ...(scene.id === item.id ? {} : { scene: item.id, frame: 0, branch: '' }) }, true,
+      target === 'board' ? '.cx-screen' : detail)
   }
   const related = neighbors(nodes, edges, keyOf(node))
   const { branch, frame } = playing
@@ -73,7 +90,7 @@ export default function StoryBoard({ nodes, routes = [], local, artwork = {}, cr
     <Navbar />
     <main className="cx-shell">
       <header className="cx-header">
-        <div><span className="cx-kicker">{local ? 'CHESTNUT   /   LOCAL STUDIO' : 'CHESTNUT   /   STORYBOARD'}</span>
+        <div><span className="folio-label">{local ? 'LOCAL STUDIO' : 'STORYBOARD'}</span>
           <h1>{local ? '创作工作室' : '故事板'}</h1></div>
         <Lookup nodes={nodes} visit={visit} />
         {local ? <Link className="cx-link" href={{ pathname: '/storyboard', query: { scene: scene.id } }}>读者视图</Link> :
@@ -90,7 +107,7 @@ export default function StoryBoard({ nodes, routes = [], local, artwork = {}, cr
         : tool ? local.renderTool({ go, view, play, visit, query, frame, branch, scenes }) : <>
         {resume && !query.scene && !query.focus && <button className="cx-link cx-resume" onClick={() => go(resume)}>
           继续上次的《{scenes.find(s => s.id === resume.scene)?.title}》</button>}
-        <div className="cx-grid">
+        <div className="cx-grid" data-view={view}>
           <div className="cx-left">
             {view === 'board' && <>
               <Stage {...play} previousScene={index > 0 ? () => selectScene(scenes[index - 1]) : null}
@@ -107,9 +124,10 @@ export default function StoryBoard({ nodes, routes = [], local, artwork = {}, cr
               </div>}
             </>}
             {view === 'timeline' && <Chronology nodes={nodes} active={keyOf(node)} visit={visit} routes={routes} />}
-            {view === 'graph' && <Graph key={keyOf(node)} node={node} related={related} visit={visit} />}
+            {view === 'graph' && <Graph key={keyOf(node)} node={node} related={related} visit={visit}
+              inspect={() => reveal('.cx-inspector')} />}
           </div>
-          <Inspector {...{ node, related, visit, scene, frame: parentTrail(routes, branch)[0]?.anchor ?? frame, local, go, branch }}
+          <Inspector {...{ node, related, visit, scene, frame: parentTrail(routes, branch)[0]?.anchor ?? frame, local, go }}
             line={Number(query.line || 0)} />
         </div>
       </>}

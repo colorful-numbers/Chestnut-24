@@ -1,20 +1,17 @@
 .review {
-  --ink: #17364c;
-  --muted: #536f7f;
-  --teal: #096779;
-  --line: #cbdde0;
-  --paper: #fcfdf9;
-  --sky: #dbf1f4;
+  --muted: var(--dim);
+  --teal: var(--sea);
+  --line: var(--rule);
   --amber: #f0b556;
   --mono: 'SFMono-Regular', Consolas, monospace;
   min-height: 100vh;
-  background: linear-gradient(150deg, #e0f3f6, #f5f6ef 70%, #f9f3e7);
+  background: var(--paper);
   color: var(--ink);
-  font: 14px/1.5 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+  font: 15px/1.6 var(--ui);
 }
 .review *, .review *::after, .review *::before { box-sizing: border-box; }
 .review :is(h1, h2, p) { margin: 0; }
-.review h2 { font-size: 16px; font-weight: 650; letter-spacing: .035em; }
+.review h2 { font:400 20px/1.45 var(--reading); letter-spacing:.035em; }
 .review :is(button, a, summary, select) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .review :is(button, select, input, textarea) { font: inherit; color: inherit; }
 .review :is(button, a) { text-decoration: none; touch-action: manipulation; }
@@ -53,8 +50,8 @@
 .review button.textButton[aria-pressed=true], .textButton:hover:not(:disabled) { text-decoration: underline; text-underline-offset: .23em; }
 .review select { font-size: 13px; min-height: 32px; padding: 4px 8px; border-radius: 6px; }
 .review svg { flex: none; stroke-width: 1.8; }
-.header { background: #f7fbf9ef; border-bottom: 1px solid var(--line); }
-.bar, .sheet { width: min(1416px, 94%); margin: auto; }
+.header { background: var(--paper); border-bottom:1px solid var(--line); }
+.bar, .sheet { width:var(--measure); margin:auto; }
 .bar, .tools, .splitTitle, .toolbar, .actions, .options, .feedback, .problem {
   display: flex;
   align-items: center;
@@ -63,7 +60,7 @@
 .bar { min-height: 68px; gap: 22px; }
 .back { font-size: 14px; color: var(--teal); }
 .back:hover { text-decoration: underline; }
-.bar h1 { display: flex; align-items: center; gap: 11px; font-size: 19px; line-height: 1.2; letter-spacing: .06em; padding-left: 22px; border-left: 1px solid var(--line); font-weight: 650; }
+.bar h1 { display:flex; align-items:center; gap:11px; font:400 24px/1.25 var(--reading); letter-spacing:.06em; padding-left:22px; border-left:1px solid var(--line); }
 .bar h1 svg { color: var(--teal); }
 .tools { margin-left: auto; }
 .saveState { color: var(--muted); font-size: 12px; margin-right: 10px; }
@@ -87,7 +84,7 @@
   gap: 12px;
   padding: 5px 10px 5px 5px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 4px;
   color: var(--ink);
   background: #f6fbf9b0;
   scroll-snap-align: center;
@@ -106,7 +103,7 @@
 .problem { background: #fff0d4; color: #833d22; }
 .workbench { display: grid; grid-template-columns: minmax(0, 1fr) clamp(336px, 28vw, 390px); gap: clamp(18px, 2vw, 32px); align-items: start; }
 .main, .sidebar { min-width: 0; }
-.viewer, .sidebar { box-shadow: 0 8px 28px #103c5010; border-radius: 13px; }
+.viewer, .sidebar { border-radius:5px; }
 .viewer { overflow: hidden; background: #102f44; }
 .frame { position: relative; aspect-ratio: 16/9; width: 100%; overflow: hidden; isolation: isolate; background: #183b4c; color: white; }
 .backdrop, .reference, .actor > img, .actor :global(.character-stage__sprite) {
@@ -204,7 +201,7 @@
 .track[data-approved=true] .stage { color: #01746f; }
 .inspector, .history { border-top: 1px solid var(--line); }
 .provenance { font: 12px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; padding-top: 7px; }
-.field { display: block; font-size: 13px; font-weight: 550; margin-top: 13px; }
+.field { display:block; font-size:14px; font-weight:500; margin-top:13px; }
 .field input, .field textarea {
   display: block;
   width: 100%;
@@ -219,7 +216,8 @@
 .field input::placeholder, .field textarea::placeholder { color: #657c87; }
 .field textarea { resize: vertical; min-height: 76px; line-height: 1.6; }
 .actions { margin-top: 15px; gap: 10px; }
-.actions button { min-height: 39px; }
+.actions button { min-height: 42px; }
+.review .field :is(textarea,input) { font-size:16px; }
 .inspector .actions button.primary { flex: 1; }
 .history { padding: 0 19px; }
 .history summary { width: 100%; justify-content: flex-start; min-height: 49px; font-weight: 550; }
@@ -266,7 +264,7 @@
 @media (max-width: 860px) {
   .bar, .sheet { width: 93%; }
   .bar { gap: 12px; }
-  .bar h1 { font-size: 17px; padding-left: 12px; }
+  .bar h1 { font-size: 20px; padding-left: 12px; }
   .workbench { display: flex; flex-direction: column; }
   .main, .sidebar { display: contents; }
   .viewer, .choices, .trackList, .inspector, .history { width: 100%; }
@@ -289,7 +287,9 @@
 @media (max-width: 560px) {
   .bar { flex-wrap: wrap; padding: 12px 0 10px; }
   .tools { flex-basis: 100%; gap: 6px; }
-  .tools button { min-height: 35px; padding: 5px 10px; }
+  .tools button { min-height:40px; padding:5px 10px; }
+  .review select { min-height:40px; }
+  .review .toolbar button { min-height:38px; min-width:38px; }
   .tools .saveState { display: flex; margin-right: auto; }
   .strip { grid-auto-columns: minmax(154px, 44%); gap: 7px; }
   .strip a { gap: 8px; }
@@ -311,6 +311,8 @@
   .footer { line-height: 1.7; padding: 17px 0; }
 }
 @media (max-width: 365px) {
+  .bar h1 { font-size:18px; }
+  .bar h1 svg { display:none; }
   .tools .saveState svg, .trackList button.track > svg { display: none; }
   .trackList button.track, .gallery button.choice { font-size: 11px; }
   .tools .saveState { font-size: 11px; }

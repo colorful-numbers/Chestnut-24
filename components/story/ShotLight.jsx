@@ -1,5 +1,17 @@
 import { useId } from 'react'
 import { LIGHTS } from '../../lib/story-shots.mjs'
+import Illustration from '../Illustration'
+
+// Only the unconfigured archival still gets a print palette. Keep shot
+// settings, including an explicit choice of original light, authoritative.
+export function Backdrop({ visual, scene }) {
+  const src = visual.backgroundUrl || scene.media
+  if (!src) return null
+  if (visual.light || visual.background || visual.backgroundUrl || visual.portraitUrl) {
+    return <img className="cx-backdrop" src={src} alt="" draggable="false" />
+  }
+  return <Illustration className="cx-backdrop" id={scene.id} src={src} eager />
+}
 
 // Map the luminance of each rendered pixel through five color stops. This
 // preserves the linework and silhouette of both still and rigged artwork.

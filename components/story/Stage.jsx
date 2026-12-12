@@ -1,12 +1,14 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronRight, GitBranch, Pause, Play, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronRight, GitBranch, Maximize, Minimize, Pause, Play, RotateCcw } from 'lucide-react'
 import { frameState, parentTrail } from '../../lib/story-play.mjs'
 import { directedGaze } from '../../lib/art/catalog.mjs'
 import { resolveShot } from '../../lib/story-shots.mjs'
 import { pageForOffset } from '../../lib/narrative/dialogue.mjs'
 import useDialoguePages from '../narrative/useDialoguePages'
-import ShotLight from './ShotLight'
+import ShotLight, { Backdrop } from './ShotLight'
+import { useMotion } from '../SiteEffects'
+import useStageFocus from './useStageFocus'
 
 const Puppet = dynamic(() => import('../LayeredCharacterPuppet'), { ssr: false })
 const number = value => String(value).padStart(2, '0')
@@ -14,6 +16,9 @@ const number = value => String(value).padStart(2, '0')
 export default function Stage({ scene, routes = [], people, art, shots = art?.shots, cursor, move, nextScene, previousScene, draft = false }) {
   const { branch, beat, frame, count, choices, previous, next } = frameState(scene, routes, cursor)
   const [auto, setAuto] = useState(false)
+  const { enabled } = useMotion()
+  const { stage, toggle, expanded, setExpanded } = useStageFocus()
+  const focusLabel = expanded ? '退出专注阅读' : '专注阅读'
   const [{ location, offset }, setPosition] = useState({})
   const here = [scene.id, branch?.id || '', frame].join('/')
   const { textRef, pages } = useDialoguePages(beat.text, true, true)
@@ -53,7 +58,8 @@ export default function Stage({ scene, routes = [], people, art, shots = art?.sh
       else if (canAdvance) select(forward)
     }
   }
-  return <section className="cx-stage" aria-label="试演">
+  return <section ref={stage} className="cx-stage" aria-label={expanded ? '专注阅读' : '试演'}
+    role={expanded ? 'dialog' : undefined} aria-modal={expanded || undefined}>
     <div className="cx-screen" role="group" tabIndex={0} aria-keyshortcuts="ArrowLeft ArrowRight Space"
       aria-label="播放画面，左右键翻页，空格继续" onKeyDown={navigate}
       data-advance={canAdvance && !atChoice} onClick={event => {
@@ -61,14 +67,16 @@ export default function Stage({ scene, routes = [], people, art, shots = art?.sh
         if (canAdvance && !atChoice) select(forward)
       }}>
       <ShotLight light={visual.light}>
-        <img className="cx-backdrop" src={visual.backgroundUrl || scene.media} alt="" draggable="false" />
+        <Backdrop key={visual.backgroundUrl || scene.id} visual={visual} scene={scene} />
         {portrait && <div className="cx-actor" data-place={visual.placement || 'center'} data-size={visual.framing || 'wide'}>
-          {visual.animated && portrait.startsWith('/characters/' + actorId + '/expression-')
+          {enabled && visual.animated && portrait.startsWith('/characters/' + actorId + '/expression-')
             ? <Puppet key={actorId} characterId={actorId} src={portrait} alt={people.find(p => p.id === actorId)?.name || ''} speaking={visual.motion === 'speaking'}
                 playback={{ gazeAt: directedGaze(visual.gaze) }} />
             : <img src={portrait} alt={people.find(p => p.id === actorId)?.name || ''} />}
         </div>}
       </ShotLight>
+      {!visual.light && !visual.backgroundUrl && !portrait &&
+        <div key={scene.id} aria-hidden="true" className="cx-exposure" />}
       <div className="cx-slate">
         <span>{scene.time}{portrait?.startsWith('blob:') && ' · 临时立绘'}</span>
         <span>{branch ? (draft ? '草稿试演' : '分支') : '原文'}　{number(frame + 1)} / {number(count)}</span>
@@ -94,6 +102,8 @@ export default function Stage({ scene, routes = [], people, art, shots = art?.sh
         onChange={e => select(() => jump({ branch: branch?.id, frame: Number(e.target.value) }))} />
       <button title="回到片段开头" aria-label="回到片段开头" onClick={() => select(() => jump({ frame: 0 }))}><RotateCcw size={16} /></button>
       <button aria-label="后一格" title="后一格" disabled={!canAdvance || atChoice} onClick={() => select(forward)}><ArrowRight size={18} /></button>
+      <button ref={toggle} title={focusLabel} aria-label={focusLabel} aria-pressed={expanded}
+        onClick={() => setExpanded(value => !value)}>{expanded ? <Minimize size={18} /> : <Maximize size={18} />}</button>
     </div>
     {branch && <nav className="cx-trail" aria-label="分支路径">
       {last && !next && !atChoice && <button onClick={() => select(() => jump({ branch: branch.parentId, frame: branch.anchor }))}>回到上次选择</button>}

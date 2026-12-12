@@ -2,7 +2,7 @@ import { ArrowRight, GitBranch, Pencil, Play } from 'lucide-react'
 import { parentTrail } from '../../lib/story-play.mjs'
 import { Strip } from './MapViews'
 import { resolveShot } from '../../lib/story-shots.mjs'
-import ShotLight from './ShotLight'
+import ShotLight, { Backdrop } from './ShotLight'
 
 // Each branch has exactly one incoming choice. Group siblings by the
 // paragraph/beat they leave, so an alternative never looks like a sequel.
@@ -42,7 +42,7 @@ export default function Paths({ scenes, scene, routes, people, local, go, select
               <button className="cx-frame" onClick={() => choose(route, index, 'board')}>
                 <div>
                   <ShotLight light={visual.light}>
-                    <img src={visual.backgroundUrl || scene.media} alt="" />
+                    <Backdrop visual={visual} scene={scene} />
                     {visual.portraitUrl && <img className="cx-miniature" src={visual.portraitUrl} alt="" data-place={visual.placement} data-size={visual.framing} />}
                   </ShotLight>
                   <span><Play size={14} />{String(index + 1).padStart(2, '0')}</span>
