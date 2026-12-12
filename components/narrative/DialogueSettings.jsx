@@ -1,7 +1,7 @@
 export default function DialogueSettings({ value, onChange, defaults, canEdit }) {
   const field = (key) => ({ value: value[key] || '', onChange: (event) => onChange({ ...value, [key]: event.target.value }) })
   return <div className="dialog-inline-fields">
-    <p>留空使用站点默认值。密钥只保留在当前浏览器会话。</p>
+    <p>{canEdit ? '留空使用站点默认值。' : '公开阅读需要自备密钥，提交时将发送至本站和所示模型服务。'}密钥只在当前浏览器会话中保存。</p>
     <label>API 地址<input {...field('baseURL')} disabled={!canEdit} placeholder={defaults.baseURL || 'https://api.openai.com/v1'} /></label>
     <label>API key<input type="password" autoComplete="off" {...field('apiKey')} placeholder={defaults.hasServerKey ? '已配置站点密钥' : '填写 API key'} /></label>
     <label>A · 角色模型<input {...field('modelA')} placeholder={defaults.modelA || '模型标识'} /></label>

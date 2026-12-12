@@ -44,7 +44,7 @@ export default function useDialogueTools({ settings, defaults, canEdit, characte
     finally { setBusy(false) }
   }
   const saveSettings = () => {
-    try { writeSettings(value); onSettings(value); close(); onNotice('模型设置已保存。') }
+    try { writeSettings(value, canEdit); onSettings(value); close(); onNotice('模型设置已保存。') }
     catch { onError('设置未保存：浏览器存储不可用。') }
   }
   const restore = () => {

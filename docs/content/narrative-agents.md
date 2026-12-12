@@ -40,12 +40,14 @@ access and same-origin checks determine authorization. UI visibility and server
 authorization use the same deployment decision.
 
 Preview mode still supports AI reading and local history. Public callers can
-supply a key and model ids, but the endpoint is fixed to the server's
-`NARRATIVE_API_BASE_URL`; browser attempts to redirect unpublished context to
-another endpoint are rejected. Empty keys use the configured server key.
-Local author calls retain endpoint overrides. Model-based spoiler protection
-remains dependent on model behavior; the preview boundary guarantees no author
-API access or project writes, not perfect semantic secrecy in generated prose.
+choose model ids and must supply their own key. The endpoint is fixed to the
+server's `NARRATIVE_API_BASE_URL`. Their key passes through the host to that
+provider. The public server refuses empty keys and other destinations. The
+server credential is reserved for direct local use with the configured endpoint.
+Public generation sees published sources, the player's session and separate
+public instructions, even when the full author checkout is present. It receives
+no private prompts, histories, multishot examples, world sheets or future events.
+Use the [reader build](storyboard-studio.md) to omit those files altogether.
 
 Generated requests send the applicable story records and dialogue to the
 configured provider. Provider retention and availability depend on that service.
@@ -57,6 +59,7 @@ although an upstream request already sent may still finish and incur usage.
 
 ```text
 data/narrative/
+  world.json                     optional local rules and continuity settings
   context.md                     author-only cross-character framing
   preferences.md                 reviewed writing preferences
   prompts/
@@ -64,7 +67,7 @@ data/narrative/
     b.md                         global review and reader choices
     editor.md                    Artifact101 writing companion
   characters/<id>/
-    profile.json                 public name, summary, optional existing art
+    profile.json                 name, summary, art and optional private studio fields
     memory/index.md              undated history and interpretation boundaries
     memory/YYYYMMDD.md           consolidated past-event prose
     memory/YYYYXXXX.md           past event with only a confirmed year
@@ -72,8 +75,9 @@ data/narrative/
   events/*.md                    dated shared markers and future commitments
 ```
 
-Character histories are consolidated in `memory/`. New characters start with
-`memory/index.md`; reviewed new memories use `kind: memory` and a date id.
+Character histories are consolidated in `memory/`. The dialogue editor creates
+an initial `memory/index.md`. The storyboard can create a profile alone.
+Reviewed new memories use `kind: memory` and a date id.
 Same-date additions update the existing record after preview. New parallel canon
 creation is disabled; legacy canon remains readable for older projects.
 
@@ -102,6 +106,14 @@ Read the [project editing boundaries](../AGENTS.md) before changing source
 material. Development alone does not authorize narrative additions or edits.
 
 ## A And B Contexts
+
+The detailed local context below applies to direct author access. A may also
+receive the approved common-knowledge field and its own approved acting fields.
+The actor projection omits the private blind spots, history index, spelling
+watchlist and other characters' answers. In the local storyboard, the separate
+branch workshop makes two B calls using numbered pins, existing character
+cards and world rules. The second call also checks shared events. It has no
+file-write operation.
 
 1. **A** receives only the addressed character's records, the public name/id of
    the viewpoint character, shared generated dialogue, the player's action,

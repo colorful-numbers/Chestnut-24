@@ -8,9 +8,9 @@ export default function NarrativeWorkspace({ character, characters, definitions,
   const [settings, setSettings] = useState({})
   const [defaults, setDefaults] = useState({})
   useEffect(() => {
-    setSettings(readSettings())
+    setSettings(readSettings(canEdit))
     fetch('/api/narrative/config').then((r) => r.json()).then(setDefaults).catch(() => {})
-  }, [])
+  }, [canEdit])
   const shared = { character, characters, definitions, tracks, settings, defaults, canEdit, onSettings: setSettings }
   return <div className="narrative-workspace">
     {mode === 'editor' && canEdit ? <NarrativeEditor {...shared} onOpening={() => setMode('reader')} />

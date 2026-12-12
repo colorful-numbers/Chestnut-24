@@ -1,12 +1,13 @@
 import { documents, saveDocument, createCharacter, validId, validEventId, validMemoryId, fail } from '../../../lib/narrative/store.mjs'
-import { requireAuthor, handleError } from '../../../lib/narrative/access.mjs'
+import { handleError } from '../../../lib/narrative/access.mjs'
+import { requireStudio } from '../../../lib/studio/access.mjs'
 
 export const config = { api: { bodyParser: { sizeLimit: '1mb' } } }
 
 export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   try {
-    requireAuthor(req)
+    requireStudio(req, res)
     if (req.method === 'GET') return res.json({ documents: documents() })
     if (req.method === 'PUT') {
       if (req.body.confirm !== true) fail('修改尚未保存：narrative/editor — 请确认本次具体内容。')
