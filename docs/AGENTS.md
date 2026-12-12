@@ -181,6 +181,9 @@ The homepage should be treated as a visual novel surface first:
 - Bilingual content: `data/siteContent.js`
 - Side-story fragments: `data/sideStories/<id>/{zh,en}.md`
 - Side-story parser: `lib/sideStories.js`
+- Public storyboard: `pages/storyboard.js`, `components/story/`, `lib/atlas.mjs`
+- Local authoring and continuity: `pages/studio.js`, `components/studio/`, `lib/studio/`
+- Isolated reader build: `scripts/build-reader.mjs` and `scripts/verify-reader.mjs`
 - Definition markdown: `data/definitions/<slug>/{zh,en}.md`
 - Definition parser: `lib/definitions.js`
 - Shared markdown/frontmatter helpers: `lib/markdown.js`
@@ -204,8 +207,8 @@ The homepage should be treated as a visual novel surface first:
 
 ## Local Build
 
-1. Install Node.js 18 or newer.
-2. Run `npm install`.
+1. Install Node.js 24 as pinned in `.nvmrc` (minimum 20.9).
+2. Run `npm ci`.
 3. Run `npm run dev` for local development.
 4. Run `npm run build` before review or release.
 

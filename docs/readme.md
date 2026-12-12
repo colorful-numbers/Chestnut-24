@@ -12,12 +12,20 @@ The public homepage should prioritize:
 
 ## Runtime Shape
 
+The public storyboard (`/storyboard`) combines the timeline, linked sources
+and a shot-by-shot player. The local workspace (`/studio`) adds the manuscript
+catalogue after an access check. It keeps alternative routes in the browser
+until the author previews and adopts a record. World and character templates
+feed continuity checks and the appropriate dialogue context. `/art-review`
+stores scene-specific art revisions separately. See the
+[storyboard guide](content/storyboard-studio.md).
+
 - Framework: Next.js pages router
 - Styling: Tailwind base plus `styles/world-archive.css`
 - Locale state: `lib/i18n.js`
 - Side stories: `data/sideStories/`
 - Definitions: `data/definitions/`
-- Character loader: `data/characters/index.js`
+- Character loader: `data/characters/index.js` with the display-name fallback in `lib/atlas-loader.js`
 - Memories and multishot examples: `data/narrative/characters/`
 - Shared future events: `data/narrative/events/`
 - Agent prompts and server logic: `data/narrative/prompts/`, `lib/narrative/`
@@ -73,7 +81,9 @@ access, `/cast/artifact101` opens editing; public access opens reading instead.
 Set `NARRATIVE_DEPLOYMENT_MODE=preview` on public deployments to prohibit author
 document access and all file writes regardless of request headers. Local editing
 needs no author password; only direct localhost requests may access the editor.
-Public AI continuation still works through the configured provider endpoint.
+Public AI continuation uses published context and a reader-supplied key
+through the configured provider endpoint. A reader can play exported choices
+without any model or key.
 The editor and reader share the same full-window `NarrativeStage` and
 `CharacterDisplay`, including portrait, scene, playback controls and dialogue box.
 Editing defaults to Preview / Save / Custom dialogue. Selecting Custom dialogue
@@ -99,17 +109,23 @@ added characters are immediately available. Pure static hosting does not support
 this workflow. See [the narrative guide](content/narrative-agents.md).
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open `http://localhost:3000`.
+For an authoring session use Node 24 and open `http://127.0.0.1:3000`.
 
 ## Build
 
 ```bash
+npm run test:narrative
 npm run build
+npm run build:reader
 ```
+
+The reader build projects only the public materials into a fresh folder,
+checks the compiled cast pages and disables editing even on loopback.
+An optional HTTPS `/review` login grants read-only access to a selected package.
 
 Set `CHESTNUT_BUILD_DIR=.next-qa/restart-build` for isolated build validation.
 Use Cloudflare for review; do not start local preview servers.
@@ -124,6 +140,6 @@ their full text and expand through five lines before scrolling.
 
 The workspace is `D:/Documents/Nextcloud/Dev/Chestnut-24`. The new art direction,
 PCP task hierarchy and local candidate workflow are recorded in
-[the restart brief](general/colorization-and-art-theme.md). `/art-review` offers
-three generated color studies with a downloadable selection record. Review runs
-on the Cloudflare deployment after pushing `main`; do not start local previews.
+[the restart brief](general/colorization-and-art-theme.md). Local `/art-review`
+offers three candidate color studies and five approval tracks for each scene.
+Use the reader tree for authorized hosted review.

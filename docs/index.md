@@ -5,6 +5,8 @@
 ## Documentation Map
 
 - [Project overview](readme.md)
+- [Interactive storyboard, shot direction and reader builds](content/storyboard-studio.md)
+- [Reference projects and story continuity skills](general/open-source-references.md)
 - [Development boundaries and repository layout](AGENTS.md)
 - [Add side stories](content/side-stories.md)
 - [Add characters and dialogue](content/characters.md)

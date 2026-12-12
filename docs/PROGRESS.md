@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-12-12 Visual novel storyboard
+
+Added a [source-linked storyboard and local studio](content/storyboard-studio.md), character and world cards, continuity reports, per-shot staging, scene art reviews, and separate reader and screening exports. [Verification](LLM_CHECK.md) covers both builds and isolated browser fixtures. No manuscript or art selection changed.
+
 ## 2026-11-27 Color and motion restart
 
 Added cyan/blue/amber styling, repaired reveal re-observation, removed competing hero introductions and blur-heavy glyph motion, and made reduced-motion changes settle clocks and reset depth. Added /art-review with three locally rendered KALEIDOSCAPE candidates and explicit selection export. Organized 24 PCP sessions under Fictions with nested tasks. Included existing human narrative/settings edits and new Yuxuqing/Yuxuyun entries as explicitly requested. No authored prose was rewritten. Remote main was pulled and was already current. Local previews were stopped at the author request; validation uses tests/builds and hosted Cloudflare review. 58 tests and the production build passed. Cloudflare deployment verification follows the push.

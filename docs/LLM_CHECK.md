@@ -1,5 +1,41 @@
 # LLM Check
 
+## 2026-12-12 Source-linked visual novel storyboard
+
+- Baseline `0404f8e` let the second locale overwrite shared story time in
+  `lib/sideStories.js:33`, and dropped folders with no profile in
+  `lib/narrative/store.mjs:36`. The loaders now keep both original time
+  labels and expose missing profiles to the author without creating files.
+  White Blade's Chinese dusk label and English 18:21 label still need an
+  author decision. Neither was edited.
+- The old expansion path at `lib/narrative/access.mjs:43-44` allowed an empty
+  reader credential to fall back to server configuration. Public generation
+  now requires a reader key, locks the provider and constructs published-only
+  context. The reader build strips private materials before compilation.
+  Review cookies confer access to one screening and no author permissions.
+- `lib/puppet/motion.mjs:64-69` derived the closing blink from current mood.
+  Tests now cover mood changes mid-blink, eye lead, pause and resize.
+  The [studio guide](content/storyboard-studio.md) describes the staged
+  rehearsal, approval, backup and distribution boundaries.
+- Ran `npm.cmd run test:narrative` (92 passed), `npm.cmd run build`,
+  `npm.cmd run test:studio-ui` with Chromium and Edge, and
+  `npm.cmd run build:reader`. Independently ran a clean `npm.cmd ci` with
+  install scripts disabled, a second production build and the compiled
+  reader audit in the staged tree. Four cast entries and five scenes were
+  present. The real reader contains no newly selected routes.
+- Intercepted compiled browser requests without a listening port. Checked
+  `/`, `/defn`, `/fragments`, `/cast`, glossary returns, shot controls,
+  multi-level alternatives, retry, character and event approval, private
+  backup restoration, temporary portrait isolation, reader export ancestry
+  and HTTPS screening login, reload and logout. Viewports covered 320–1440
+  pixels. All saves went to disposable fixtures. No real inference was run.
+- Checked documentation paths, `sample.env` names, local versus hosted access,
+  removed source-art links, homepage external links, ignored file patterns,
+  change scope and whitespace. Both full and production-only npm audits
+  reported zero known vulnerabilities. The protected manuscript and media
+  remained unchanged. No new artwork was approved. No remote deployment,
+  Git push or live credential test was requested.
+
 ## 2026-11-27 Color and motion restart
 
 Root causes: SiteEffects disconnected the observer while skipping previously marked unrevealed elements; reduced motion retained parallax; hero title animation competed with per-character timing. Fixed those behaviors, added two clock regressions, and retained existing rigs and author text. 58 tests passed. Reviewed three local ControlNet outputs: composition drift and oversaturation remain, so the author selects before further refinement. No generated candidate replaced a runtime asset. All retained candidate media is under public/source/imagegen; prompts remain in scripts. User explicitly authorized inclusion of all human edits and a main-branch push for Cloudflare; no local preview server remains.

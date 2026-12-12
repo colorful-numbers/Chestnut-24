@@ -4,6 +4,23 @@
 
 The site goal is not to be an information hub or utility portal. The front page should feel like the opening surface of a visual novel: world premise, random fragments, character cards, and media-forward scenes that can later be expanded into side stories.
 
+## Storyboard and authoring
+
+Start at **故事板** (`/storyboard`) to read a scene by paragraph, follow its
+references or jump to a shot on the route map. The Chinese storyboard uses
+the published fragments and cast. It keeps the original line visible when
+an alternative branches away.
+
+On direct localhost, **进入创作** opens `/studio`. Pin a line, add a constraint,
+write a choice or request three alternatives. Rehearse each route before
+previewing and confirming any manuscript change. Use **设定集** for world
+rules, original character cards and continuity checks. **美术审片** opens the
+local scene and rig review at `/art-review`. A shot can change its subject,
+expression, motion and framing independently of its dialogue.
+
+See the [workflow and release guide](docs/content/storyboard-studio.md) for
+browser backups, private screenings and the separate reader build.
+
 ## Homepage Goals
 
 - Present the core world setting for the post-Miracle era.
@@ -31,7 +48,7 @@ Definition files live in `data/definitions/`, parallel to `data/sideStories/`.
 - Use the first `#` heading as the displayed term.
 - Use `aliases` frontmatter for English labels or alternate spellings.
 - The first paragraph becomes the hover tooltip text.
-- The `/defn` page lists every parsed definition.
+- The `/defn` page includes passage-level examples and links back to the source.
 - `components/DefinitionText.jsx` turns labeled terms such as `【奇迹】` and `【精灵回廊】` into links with local hover summaries.
 
 ## Character Displays
@@ -67,8 +84,9 @@ Copy `sample.env` to `.env.local` and configure the provider and A/B model ids,
 or ask Artifact101 for model settings; an unconfigured editor offers that choice
 without needing an AI request. Reading settings are reachable through the
 backlog's **Custom dialogue** entry. Public deployments should set
-`NARRATIVE_DEPLOYMENT_MODE=preview`; public AI calls use the server-configured
-provider endpoint. Requires a running Node server; local author saves
+`NARRATIVE_DEPLOYMENT_MODE=preview`. Public AI calls use a reader-supplied key
+with the server-configured endpoint and published context. A running Node
+server is required for dynamic features. Local author saves
 require persistent writable project storage. See [Narrative agents](docs/content/narrative-agents.md)
 for configuration, context rules, and current limitations.
 
@@ -120,21 +138,27 @@ transitions. Review three local KALEIDOSCAPE color studies at `/art-review`; cho
 download as JSON and do not replace runtime art. See the
 [restart brief](docs/general/colorization-and-art-theme.md) and [task plan](docs/TODO.md).
 
-For this author's workflow, run tests/builds, pull and push `main`, and inspect
-Cloudflare's hosted result. Do not start a local preview server for review.
+Use Node 24 as pinned in `.nvmrc` (minimum 20.9). For review, run tests and
+builds offline. Inspect the hosted result after an authorized deployment.
+Do not start a local preview server for review.
 The commands below remain available for explicit local authoring sessions.
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open `http://localhost:3000`.
+Open `http://127.0.0.1:3000` on the authoring computer.
 
 ## Build
 
 ```bash
+npm run test:narrative
 npm run build
+npm run build:reader
 ```
 
 Set `CHESTNUT_BUILD_DIR=.next-qa/restart-build` to isolate validation build output.
+The reader command creates and checks a new `build/reader-*` tree. Deploy only
+that tree for public reading. Keep the full author checkout and private
+exports offline. Building alone does not upload or publish anything.
