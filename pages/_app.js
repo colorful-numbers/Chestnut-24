@@ -1,12 +1,11 @@
 import '../styles/global.css'
 import '../styles/world-archive.css'
-import '../styles/interactive-world.css'
 import '../styles/narrative.css'
-import '../styles/world-color.css'
 import '../styles/studio.css'
 import { useEffect, useState } from 'react'
 import { I18nProvider } from '../lib/i18n'
 import SiteEffects from '../components/SiteEffects'
+import { PrintPlates } from '../components/Illustration'
 
 const SETTINGS_EVENT = 'index-settings-changed'
 
@@ -41,10 +40,12 @@ function AppFrame({ Component, pageProps }) {
         className="app-background"
         style={backgroundImage ? { backgroundImage: `url('${backgroundImage}')` } : undefined}
       />
-      <SiteEffects />
-      <div className="app-content">
-        <Component {...pageProps} />
-      </div>
+      <SiteEffects>
+        <PrintPlates />
+        <div className="app-content">
+          <Component {...pageProps} />
+        </div>
+      </SiteEffects>
     </div>
   )
 }

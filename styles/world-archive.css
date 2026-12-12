@@ -1,11 +1,7 @@
 @import './world-core.css';
 @import './world-home.css';
-@import './world-home-responsive.css';
+@import './world-prints.css';
 @import './world-content.css';
 @import './world-lists.css';
 @import './world-dialog.css';
 @import './live2d-experiment.css';
-@import './world-effects.css';
-@import './world-animation.css';
-@import './world-timeline.css';
-@import './world-gallery.css';

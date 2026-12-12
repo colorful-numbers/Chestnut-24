@@ -17,7 +17,7 @@ Task paths describe work ownership, not physical source-directory moves.
 | chestnut-24/artworks/character generation | Identity-consistent candidate sheets, then author selection | Planned |
 | chestnut-24/artworks/background colorization | Three palette studies from existing hero composition | Rendered; selection pending |
 | chestnut-24/artworks/selection and layer preparation | Select palette, correct drift, separate layers and verify occlusion | Awaiting selection |
-| chestnut-24/interface/color theme | Cyan/blue/amber surfaces, readable type and full-color media | First pass |
+| chestnut-24/interface/color theme | Printed cover, native scroll, readable Chinese type, optional motion and responsive source links | Implemented with existing art |
 | chestnut-24/narrative/stories and journals | Preserve human additions; offer future drafts for explicit adoption | Human entries included |
 | chestnut-24/narrative/editor and reader | Preserve Preview/Save separation and public author-access restrictions | Existing tests pass |
 | chestnut-24/delivery | Use a verified reader tree for the next authorized public deployment | Awaiting release decision |

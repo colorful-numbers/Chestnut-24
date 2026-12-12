@@ -1,5 +1,11 @@
 # Progress Log
 
+## 2026-12-12 Illustrated reader
+
+Replaced the long cover sequence with [a responsive reading layout](general/reading-design.md).
+Added local typography, direct source returns, a searchable index and optional
+motion. The original illustrations, rigs and manuscript remain unchanged.
+
 ## 2026-12-12 Motion studies
 
 Built [four interactive HTML studies](general/motion-studies.md) and verified

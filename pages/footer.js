@@ -1,61 +1,24 @@
-'use client'
-
-import { useEffect, useRef } from 'react'
+import Link from 'next/link'
+import { ArrowUp } from 'lucide-react'
+import { BookMark } from '../components/BookMark'
 import { useI18n } from '../lib/i18n'
-
-const VERSION = process.env.NEXT_PUBLIC_APP_VERSION || ''
 
 export default function Footer() {
   const { t } = useI18n()
-  const year = new Date().getFullYear()
-  const footerRef = useRef(null)
-
-  useEffect(() => {
-    const footer = footerRef.current
-    if (!footer) return undefined
-
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const rect = footer.getBoundingClientRect()
-      const range = Math.max(window.innerHeight * 0.7, 1)
-      const progress = Math.min(Math.max((window.innerHeight - rect.top) / range, 0), 1)
-      footer.style.setProperty('--footer-progress', progress.toFixed(4))
-    }
-    const requestUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(update)
-    }
-
-    update()
-    window.addEventListener('scroll', requestUpdate, { passive: true })
-    window.addEventListener('resize', requestUpdate)
-    return () => {
-      window.removeEventListener('scroll', requestUpdate)
-      window.removeEventListener('resize', requestUpdate)
-      if (frame) window.cancelAnimationFrame(frame)
-    }
-  }, [])
-
-  return (
-    <footer className="site-footer" ref={footerRef}>
-      <div className="site-footer__inner">
-        <div>
-          <span>{t.brand}</span>
-          <div className="site-footer__tagline">
-            <p>{t.footer}</p>
-            <p className="site-footer__meta">
-              © {year} {t.brand}{VERSION ? ` · ${VERSION}` : ''} · {t.footerRights}
-            </p>
-          </div>
-        </div>
-        <nav className="site-footer__menu" aria-label="Footer navigation">
-          <a href="/cast">{t.footerMenu.cast}</a>
-          <a href="/defn">{t.footerMenu.world}</a>
-          <a href="/fragments">{t.footerMenu.stories}</a>
-          <a href="/docs">{t.footerMenu.docs}</a>
-          <a href="/privacy">{t.footerMenu.privacy}</a>
-        </nav>
-      </div>
-    </footer>
-  )
+  const version = process.env.NEXT_PUBLIC_APP_VERSION
+  return <footer className="site-footer">
+    <div className="site-footer__inner">
+      <Link className="site-nav__brand" href="/" aria-label={t.brand}><BookMark /></Link>
+      <nav className="site-footer__menu" aria-label="页尾导航">
+        <Link href="/cast">{t.footerMenu.cast}</Link>
+        <Link href="/defn">{t.footerMenu.world}</Link>
+        <Link href="/fragments">{t.footerMenu.stories}</Link>
+        <Link href="/docs">{t.footerMenu.docs}</Link>
+        <Link href="/privacy">{t.footerMenu.privacy}</Link>
+      </nav>
+      <a href="#__next" className="folio-circle" aria-label="回到顶部"><ArrowUp size={18} /></a>
+      <p>{t.footer}</p>
+      <small>© {new Date().getFullYear()} {t.brand}{version ? ' · ' + version : ''} · {t.footerRights}</small>
+    </div>
+  </footer>
 }

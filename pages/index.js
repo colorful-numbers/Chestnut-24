@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import { useEffect, useState } from 'react'
 import Navbar from './navbar'
 import Footer from './footer'
 import StoryCarousel from '../components/StoryCarousel'
@@ -22,6 +23,15 @@ export async function getStaticProps() {
 
 export default function Home({ definitions, sideStories, characters }) {
   const { locale, t } = useI18n()
+  const [stories, setStories] = useState(sideStories)
+  useEffect(() => {
+    const next = sideStories.slice()
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[next[i], next[j]] = [next[j], next[i]]
+    }
+    setStories(next)
+  }, [sideStories])
 
   return (
     <div className="info-site min-h-screen flex flex-col">
@@ -33,8 +43,11 @@ export default function Home({ definitions, sideStories, characters }) {
 
       <Navbar />
 
-      <main>
-        <LayeredWorldHero copy={t.hero} />
+      <main className="novel-home">
+        <LayeredWorldHero copy={t.hero} firstStory={stories[0]} />
+
+        <WorldIndex copy={t.defn} locale={locale} definitions={definitions}
+          intro={t.hero.body} more={t.nav.defn} />
 
         <CharacterGateway
           copy={t.system}
@@ -42,14 +55,13 @@ export default function Home({ definitions, sideStories, characters }) {
           characters={characters}
         />
 
-        <WorldIndex copy={t.defn} locale={locale} definitions={definitions} />
-
         <StoryCarousel
+          label={t.notice.label}
           title={t.notice.title}
           moreLabel={t.notice.more}
           hooks={t.notice.hooks}
           locale={locale}
-          stories={sideStories}
+          stories={stories}
           maxItems={5}
         />
       </main>

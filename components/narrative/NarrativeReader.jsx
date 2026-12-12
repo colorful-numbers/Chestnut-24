@@ -112,7 +112,7 @@ export default function NarrativeReader({ character, characters, definitions, tr
   const options = tools.options || (panel === 'reading' ? [{ id: 'continue', label: '继续故事', onSelect: close }, { id: 'settings', label: '模型设置', onSelect: () => tools.handle('settings') }]
     : showCustom ? [{ id: 'continue', label: opening || turn ? '返回' : '开始续写', onSelect: opening || turn ? close : () => generate('根据已有关系与当前场景继续交谈。') }, { id: 'reading', label: '阅读设置', onSelect: () => setPanel('reading') }] : null)
   return <>
-    <NarrativeStage storageSuffix={opening ? '' : turn?.id || session.id}
+    <NarrativeStage cover={!opening && !turn} storageSuffix={opening ? '' : turn?.id || session.id}
       character={opening ? character : rendered || emptyDisplay} definitions={definitions}
       onTranscript={opening ? recordOpening : undefined}
       onContinue={() => setPanel('action')}

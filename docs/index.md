@@ -1,10 +1,12 @@
 # 栗世界 / Set of Chestnut Docs
 
-栗世界 is an interactive visual fictional novel site. The homepage is built from visual widgets: a full-bleed hero, random side-story carousel cards, and character dialogue displays.
+栗世界 is an interactive visual novel. The illustrated cover leads into
+the world index, character viewpoints, fragments and storyboard.
 
 ## Documentation Map
 
 - [Project overview](readme.md)
+- [Reader, typography and motion](general/reading-design.md)
 - [Motion studies and reusable HTML nodes](general/motion-studies.md)
 - [Interactive storyboard, shot direction and reader builds](content/storyboard-studio.md)
 - [Reference projects and story continuity skills](general/open-source-references.md)

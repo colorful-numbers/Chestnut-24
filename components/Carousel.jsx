@@ -1,209 +1,132 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { settle } from '../lib/motion.mjs'
+import { useMotion } from './SiteEffects'
 
+const wrap = (i, n) => (i % n + n) % n
+
+// Keep the selected card centered and translate just the remaining fraction
+// of the move. Neighbours wrap immediately, even without transition events.
 export default function Carousel({ ariaLabel, items, renderItem, className = '', itemClassName = '' }) {
-  const viewportRef = useRef(null)
-  const firstItemRef = useRef(null)
-  const [index, setIndex] = useState(1)
-  const [step, setStep] = useState(0)
-  const [sideOffset, setSideOffset] = useState(0)
-  const [dragOffset, setDragOffset] = useState(0)
-  const [isDragging, setIsDragging] = useState(false)
-  const [transitionEnabled, setTransitionEnabled] = useState(false)
-  const [ready, setReady] = useState(false)
-  const dragStartRef = useRef(0)
-  const activeDragRef = useRef(false)
-  const didDragRef = useRef(false)
-
-  const hasLoop = items.length > 1
-
-  // Wrap the list so the last card is cloned to the left of the first card and
-  // the first card is cloned to the right of the last card. This gives every
-  // edge a neighbour to scroll onto, enabling seamless cyclic scrolling.
-  const loopItems = useMemo(() => {
-    if (!hasLoop) return items
-    return [items[items.length - 1], ...items, items[0]]
-  }, [items, hasLoop])
-
-  const measure = useCallback(() => {
-    const viewport = viewportRef.current
-    const firstItem = firstItemRef.current
-    if (!viewport || !firstItem) return
-
-    const viewportWidth = viewport.getBoundingClientRect().width
-    const itemWidth = firstItem.getBoundingClientRect().width
-    const track = viewport.querySelector('.carousel-track')
-    const styles = window.getComputedStyle(track)
-    const gap = Number.parseFloat(styles.columnGap || styles.gap || '0') || 0
-    setStep(itemWidth + gap)
-    setSideOffset(Math.max(0, (viewportWidth - itemWidth) / 2))
-  }, [])
-
-  // Measure after mount. The server cannot perform layout measurements, and
-  // using a layout effect there produces a hydration warning.
+  const { enabled } = useMotion()
+  const [index, setIndex] = useState(0)
+  const viewport = useRef(null)
+  const motion = useRef({ target:0, offset:0, speed:0, last:0, frame:0 })
+  const pointer = useRef(null)
+  const suppress = useRef(false)
+  const n = items.length
+  const loop = n > 1
   useEffect(() => {
-    measure()
-  }, [measure, loopItems])
-
-  useEffect(() => {
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [measure])
-
-  // Once a real measurement exists and the correct frame has painted, turn on
-  // the slide transition. Doing this lazily avoids animating the initial layout.
-  useEffect(() => {
-    if (step > 0 && !ready) {
-      const raf = requestAnimationFrame(() => {
-        setReady(true)
-        setTransitionEnabled(true)
-      })
-      return () => cancelAnimationFrame(raf)
+    const el = viewport.current
+    const state = motion.current
+    const clear = () => {
+      cancelAnimationFrame(state.frame)
+      state.offset = state.last = state.frame = state.speed = 0
+      state.target = wrap(state.target,n || 1)
+      el?.style.removeProperty('--offset')
     }
-    return undefined
-  }, [step, ready])
+    clear()
+    setIndex(state.target)
+    return clear
+  }, [enabled,n])
+  if (!n) return null
 
-  useEffect(() => {
-    setIndex(hasLoop ? 1 : 0)
-  }, [items.length, hasLoop])
-
-  const moveBy = useCallback((delta) => {
-    if (!hasLoop) return
-    setTransitionEnabled(true)
-    setIndex((current) => current + delta)
-  }, [hasLoop])
-
-  const handlePointerDown = (event) => {
-    if (!hasLoop) return
-    activeDragRef.current = true
-    didDragRef.current = false
-    dragStartRef.current = event.clientX
-    // Note: pointer capture is deliberately *not* taken here. Capturing on press
-    // suppresses the synthetic click on the card link, so a plain tap would never
-    // navigate. We only capture once an actual drag is detected (below).
+  const position = value => {
+    motion.current.offset = value
+    viewport.current.style.setProperty('--offset',String(value))
   }
-
-  const handlePointerMove = (event) => {
-    if (!activeDragRef.current) return
-    const offset = event.clientX - dragStartRef.current
-    if (!didDragRef.current && Math.abs(offset) > 6) {
-      didDragRef.current = true
-      setIsDragging(true)
-      setTransitionEnabled(false)
-      event.currentTarget.setPointerCapture?.(event.pointerId)
-    }
-    if (didDragRef.current) setDragOffset(offset)
+  const draw = now => {
+    const m = motion.current
+    const next = settle(m.offset,m.speed,0,m.last ? (now-m.last)/1000 : 0,18)
+    position(next.position)
+    m.last = next.done ? 0 : now
+    m.speed = next.velocity
+    m.frame = next.done ? 0 : requestAnimationFrame(draw)
   }
-
-  const finishDrag = () => {
-    if (!activeDragRef.current) return
-    const dragged = didDragRef.current
-    activeDragRef.current = false
-    setIsDragging(false)
-    setTransitionEnabled(true)
-
-    if (dragged) {
-      const threshold = Math.max(48, step * 0.18)
-      if (dragOffset <= -threshold) {
-        moveBy(1)
-      } else if (dragOffset >= threshold) {
-        moveBy(-1)
+  const select = delta => {
+    if (!loop) return
+    const m = motion.current
+    const link = viewport.current.querySelector('a:focus')
+    if (link) viewport.current.focus({ preventScroll:true })
+    m.target = wrap(m.target+delta,n)
+    setIndex(m.target)
+    if (!enabled) return position(0)
+    const shift = Math.min(1,Math.max(-1,delta))
+    position(Math.min(1.15, Math.max(-1.15,m.offset + shift)))
+    if (!m.frame) m.frame = requestAnimationFrame(draw)
+  }
+  const start = e => {
+    if (!loop || e.button !== 0 || !e.isPrimary) return
+    suppress.current = false
+    pointer.current = {id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp}
+  }
+  const move = e => {
+    const p = pointer.current
+    if (!p || p.id !== e.pointerId) return
+    const dx = e.clientX-p.x
+    if (!p.dragging) {
+      if (Math.abs(e.clientY-p.y) > 7 && Math.abs(e.clientY-p.y) > Math.abs(dx)) {
+        pointer.current = null
+        return
       }
+      if (Math.abs(dx) < 7) return
+      const m = motion.current
+      cancelAnimationFrame(m.frame)
+      m.frame = m.last = m.speed = 0
+      p.origin = m.offset
+      p.dragging = suppress.current = true
+      p.width = Math.max(1,viewport.current.clientWidth*.8)
+      e.currentTarget.setPointerCapture(e.pointerId)
     }
-    setDragOffset(0)
+    p.direction = dx
+    position(Math.max(-1,Math.min(1,p.origin+dx/p.width)))
   }
-
-  // Swallow the click that follows a drag so cards-as-links don't navigate when
-  // the user was only swiping the carousel.
-  const handleClickCapture = (event) => {
-    if (didDragRef.current) {
-      event.preventDefault()
-      event.stopPropagation()
-      didDragRef.current = false
-    }
+  const finish = e => {
+    const p = pointer.current
+    if (!p || p.id !== e.pointerId) return
+    pointer.current = null
+    if (!p.dragging) return
+    const v = p.direction / Math.max(40,e.timeStamp-p.time)
+    const advance = e.type === 'pointerup' && (Math.abs(p.direction) > p.width*.15 || Math.abs(v) > .5)
+    motion.current.speed = advance ? Math.max(-2,Math.min(2,v*1000/p.width)) : 0
+    select(advance ? -Math.sign(p.direction) : 0)
   }
-
-  const handleTransitionEnd = () => {
-    if (!hasLoop) return
-    if (index === 0) {
-      setTransitionEnabled(false)
-      setIndex(items.length)
-      requestAnimationFrame(() => requestAnimationFrame(() => setTransitionEnabled(true)))
-    }
-    if (index === items.length + 1) {
-      setTransitionEnabled(false)
-      setIndex(1)
-      requestAnimationFrame(() => requestAnimationFrame(() => setTransitionEnabled(true)))
-    }
+  const key = e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || !loop) return
+    const deltas = {ArrowRight:1,ArrowLeft:-1,Home:-index,End:n-index-1}
+    if (!Object.hasOwn(deltas,e.key)) return
+    e.preventDefault()
+    select(deltas[e.key])
   }
-
-  const activeIndex = useMemo(() => {
-    if (!hasLoop) return 0
-    if (index === 0) return items.length - 1
-    if (index === items.length + 1) return 0
-    return index - 1
-  }, [index, items.length, hasLoop])
-
-  const goTo = (nextIndex) => {
-    if (!hasLoop) return
-    setTransitionEnabled(true)
-    setIndex(nextIndex + 1)
-  }
-
-  const transform = `translate3d(${sideOffset - index * step + dragOffset}px, 0, 0)`
-
-  return (
-    <div className={`carousel-shell ${className}`}>
-      <div
-        ref={viewportRef}
-        className={`carousel ${isDragging ? 'is-dragging' : ''}`}
-        aria-label={ariaLabel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
-        onPointerLeave={finishDrag}
-        onClickCapture={handleClickCapture}
-      >
-        <div
-          className="carousel-track"
-          style={{
-            transform,
-            transition: transitionEnabled ? 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
-          }}
-          onTransitionEnd={handleTransitionEnd}
-        >
-          {loopItems.map((item, loopIndex) => {
-            const isClone = hasLoop && (loopIndex === 0 || loopIndex === loopItems.length - 1)
-            const realIndex = hasLoop
-              ? (loopIndex === 0 ? items.length - 1 : loopIndex === loopItems.length - 1 ? 0 : loopIndex - 1)
-              : loopIndex
-            return (
-              <div
-                key={`${item.id || realIndex}-${loopIndex}`}
-                ref={loopIndex === 0 ? firstItemRef : undefined}
-                className={`carousel-item ${itemClassName}`}
-                aria-hidden={isClone}
-              >
-                {renderItem(item, realIndex, isClone)}
-              </div>
-            )
-          })}
+  return <div className={'carousel-shell '+className}>
+    <div className="carousel" ref={viewport} role="region" aria-roledescription="轮播" aria-label={ariaLabel}
+      tabIndex={loop ? 0 : -1} onKeyDown={key} onPointerDown={start} onPointerMove={move}
+      onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
+      onPointerLeave={e => { if (!pointer.current?.dragging) pointer.current = null }}
+      onClickCapture={e => {
+        if (suppress.current && e.detail > 0) {
+          e.preventDefault()
+          e.stopPropagation()
+          suppress.current = false
+        }
+      }}>
+      {(loop ? [-2,-1,0,1,2] : [0]).map(slot => {
+        const real = wrap(index+slot,n)
+        const hidden = slot !== 0
+        return <div key={slot} className={'carousel-item '+itemClassName}
+          data-active={!hidden} style={{ '--slot':slot }} aria-hidden={hidden}>
+          {renderItem(items[real],real,hidden)}
         </div>
-      </div>
-      {hasLoop && (
-        <div className="carousel-dots" aria-label={`${ariaLabel} selector`}>
-          {items.map((item, dotIndex) => (
-            <button
-              key={item.id || dotIndex}
-              type="button"
-              className={dotIndex === activeIndex ? 'is-active' : ''}
-              aria-label={`${ariaLabel} ${dotIndex + 1}`}
-              aria-current={dotIndex === activeIndex}
-              onClick={() => goTo(dotIndex)}
-            />
-          ))}
-        </div>
-      )}
+      })}
     </div>
-  )
+    {loop && <div className="carousel-controls" onKeyDown={key}>
+      <button type="button" className="folio-circle" aria-label="上一个碎片" onClick={() => select(-1)}><ArrowLeft size={18} /></button>
+      <div className="carousel-dots">
+        {items.map((item,i) => <button type="button" key={item.id || i}
+          aria-current={i === index} aria-label={ariaLabel+' '+(i+1)} onClick={() => select(i-index)} />)}
+      </div>
+      <span className="visually-hidden" aria-live="polite">{(index+1)+' / '+n}</span>
+      <button type="button" className="folio-circle" aria-label="下一个碎片" onClick={() => select(1)}><ArrowRight size={18} /></button>
+    </div>}
+  </div>
 }

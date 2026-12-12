@@ -162,7 +162,7 @@ export default function NarrativeEditor({ settings, defaults, character, charact
     : panel === 'stories' ? <div className="dialog-inline-records"><p>选择片段交给作品101核对。</p>{sessions.map((s) => <details key={s.id}><summary>{characters.find((c) => c.id === s.viewpointId)?.locales.zh.title || s.viewpointId} · {s.turns.length} 段</summary>{s.turns.map((t, i) => <button key={t.id} onClick={() => attach(s, i)}>{t.title}</button>)}</details>)}{!sessions.length && <p>还没有阅读存档。</p>}</div> : null)
   if (!ready) return <p className="narrative-loading">正在恢复编辑对话…</p>
   return <>
-    <NarrativeStage character={display} definitions={definitions} storageSuffix={`editor-${latest?.id || 'welcome'}`} interaction={{
+    <NarrativeStage cover={!latest} character={display} definitions={definitions} storageSuffix={`editor-${latest?.id || 'welcome'}`} interaction={{
       options: busy ? [{ id: 'cancel', label: saving ? '正在保存…' : '取消', disabled: saving, onSelect: () => abort.current?.abort() }, { id: 'wait', label: '正在处理…', disabled: true }] : options.map((option) => ({ ...option, onSelect: option.id === 'back' ? back : option.onSelect, disabled: option.disabled || tools.busy })),
       custom: { value: message, placeholder,onChange: setMessage, onSubmit: () => chat(), disabled: busy || tools.busy },
       content, title: tools.title || (panel === 'preview' ? '修改预览' : panel === 'stories' ? '带入阅读剧情' : undefined),

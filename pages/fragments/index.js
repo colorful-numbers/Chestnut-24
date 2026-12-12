@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import Navbar from '../navbar'
 import Footer from '../footer'
 import DefinitionText from '../../components/DefinitionText'
+import Illustration from '../../components/Illustration'
 import { useI18n } from '../../lib/i18n'
 import { getDefinitions } from '../../lib/definitions'
 import { getSideStories } from '../../lib/sideStories'
@@ -33,8 +34,8 @@ export default function FragmentsPage({ definitions, sideStories }) {
             <div>
               <span>{t.notice.label}</span>
               <h1>{t.notice.title}</h1>
-              <Link className="cx-link" href="/storyboard?view=timeline">按时间阅读 <ArrowRight size={16} /></Link>
             </div>
+            <Link className="cx-link" href="/storyboard?view=timeline">按时间阅读 <ArrowRight size={16} /></Link>
           </div>
           <div className="card-list">
             {sideStories.map((story) => {
@@ -42,7 +43,7 @@ export default function FragmentsPage({ definitions, sideStories }) {
               return (
                 <Link key={story.id} href={`/fragments/${story.id}`} className="card-list__item">
                   <div className="card-list__media">
-                    <img src={story.media} alt="" loading="lazy" draggable="false" />
+                    <Illustration id={story.id} src={story.media} />
                   </div>
                   <div className="card-list__copy">
                     <time>{copy.time || story.time}</time>

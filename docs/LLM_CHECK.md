@@ -1,5 +1,19 @@
 # LLM Check
 
+## 2026-12-12 Illustrated reader
+
+- Tested the cover in 33 desktop, portrait and landscape viewport sizes.
+  With the same compiled fixture the document height changed from 10,059 to
+  3,159 pixels at 1440 × 900 and from 9,259 to 3,055 at 390 × 844.
+  Short screens now fit the main action at 320 × 568 and 568 × 320.
+- Browser history updates can leave CSS `:target` unset. The return highlight
+  follows the actual fragment identifier. Verified the glossary jump and return,
+  reading-size persistence, original paragraph text, drag versus tap, keyboard
+  wrapping, and live changes to the motion preference.
+- Tested dialogue with a real layered portrait as well as a fixture without an
+  expression. A five-line input keeps its draft after Escape. Opening art is
+  separate from the dialogue record. No authored content or source art changed.
+
 ## 2026-12-12 Motion studies
 
 - Generated the four offline HTML files, verified deterministic scrubbing,

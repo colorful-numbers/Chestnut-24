@@ -12,6 +12,8 @@ import { pageForOffset } from '../lib/narrative/dialogue.mjs'
 import LayeredCharacterPuppet from './LayeredCharacterPuppet'
 import { PUPPET_RIGS, resolvePuppet } from '../lib/puppetRigs'
 import { EFFECTS } from '../lib/effects'
+import Illustration from './Illustration'
+import { useMotion } from './SiteEffects'
 
 const AUTO_DELAY = 1100
 const SKIP_DELAY = 28
@@ -76,12 +78,14 @@ export default function CharacterDisplay({
   fullscreen = false,
   backHref,
   experimentalPuppet = false,
+  cover = false,
   onAgent,
   storageSuffix = '',
   onTranscript,
   interaction,
   onContinue,
 }) {
+  const { enabled: motionAllowed } = useMotion()
   const copy = character.locales?.[locale] || character.locales?.zh
   const graph = copy.graph || {}
   const starterNode = copy.starterNode
@@ -216,7 +220,7 @@ export default function CharacterDisplay({
     : (rawExpression || copy.defaultExpressionSrc || character.mainCg)
   const puppetOffered = Boolean(PUPPET_RIGS[character.id])
   const puppetEnabled = Boolean(resolvePuppet(character.id, expressionSrc))
-    && (motionOn || experimentalPuppet) && !puppetFailed
+    && ((motionOn && motionAllowed) || experimentalPuppet) && !puppetFailed
   const puppetSrc = expressionSrc
 
   // Resolve how the node's choices are presented, rolled once per node visit
@@ -612,6 +616,18 @@ export default function CharacterDisplay({
         onContextMenu={onContextMenu}
       >
         <div className="character-stage__bg-layer" aria-hidden="true">
+          {/* A frontispiece belongs to the idle UI, never to a scene, transcript or save. */}
+          {!scene.background && cover && (
+            <div className="dialog-frontispiece">
+              {expressionSrc && character.id === 'artifact101' &&
+                <Illustration src="/animation/cast/artifact101/bus-stop-far.png" palette="sky" eager />}
+              {expressionSrc && character.id === 'qi' &&
+                <Illustration src="/animation/cast/qi/monument-far.png" palette="sunset" eager />}
+              {!expressionSrc && (character.mainCg
+                ? <Illustration src={character.mainCg} id={character.id} eager />
+                : <span>{copy.title}</span>)}
+            </div>
+          )}
           {prevBackground && prevBackground !== scene.background && (
             <img
               key={`bg-prev-${prevBackground}`}

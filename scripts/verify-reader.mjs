@@ -11,6 +11,10 @@ const json = name => JSON.parse(read(name))
 const output = '.next/server/pages/'
 const pages = json('.next/server/pages-manifest.json')
 const includes = page => Object.hasOwn(pages, page)
+for (const font of ['reading', 'ui', 'display']) {
+  assert.equal(read('public/fonts/' + font + '.woff2').slice(0, 4), 'wOF2')
+  assert.match(read('public/fonts/' + font + '-OFL.txt'), /SIL Open Font License/i)
+}
 assert.ok(includes('/storyboard') && includes('/review') && includes('/api/review'))
 assert.ok(!Object.keys(pages).some(page => /^\/(?:studio|art-review|api\/studio|api\/narrative\/documents)/.test(page)), 'author route in reader build')
 for (const entry of fs.readdirSync(root)) assert.doesNotMatch(entry, /^(?:\.env|\.git|\.narrative-local)/)

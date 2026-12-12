@@ -2,13 +2,11 @@
 
 栗世界 / Set of Chestnut is a bilingual interactive visual fictional novel about the post-Miracle world, the Sylph Corridor, hibernation, forgetting as a profession, and people who remain awake inside an abundant but quiet age.
 
-The public homepage should prioritize:
-
-- full-bleed visual atmosphere
-- random side-story fragments
-- character dialogue widgets
-- bilingual presentation
-- media placeholders that can later be replaced with generated art
+The [illustrated reader](general/reading-design.md) starts with the premise,
+then shows four terms, two featured characters and up to five random fragments.
+The default language is Chinese. Paragraph links, a searchable glossary and
+the storyboard keep the same point in the story across reading surfaces.
+The page follows the system motion preference and has a per-visit toggle.
 
 ## Runtime Shape
 

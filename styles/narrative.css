@@ -1,7 +1,7 @@
 .narrative-workspace { min-height: 100vh; }
 .narrative-loading { padding: 100px 24px; }
 .narrative-stage .dialog-window { height: 30%; display: flex; flex-direction: column; }
-.narrative-stage .dialog-choices { bottom: calc(33% + 3.5rem); }
+.narrative-stage .dialog-choices { bottom: calc(33% + 72px); }
 .narrative-stage .dialog-window > p { min-height: 0; overflow-y: auto; }
 .narrative-stage .dialog-window__speaker { flex-shrink: 0; }
 .dialog-window--content { cursor: default; }
@@ -20,12 +20,11 @@
 .narrative-review-columns section { min-width: 0; }
 @media (max-width: 760px) {
   .narrative-stage .dialog-window { height: 34%; }
-  .narrative-stage .dialog-choices { bottom: calc(37% + 3.5rem); }
+  .narrative-stage .dialog-controls {
+    bottom:calc(37% + 10px); width:var(--dialog-width); justify-content:space-evenly;
+  }
+  .narrative-stage .dialog-choices { bottom: calc(37% + 68px); }
   .narrative-review-columns { grid-template-columns: 1fr; }
-}
-@media (max-width: 640px) {
-  .narrative-stage .dialog-choices { bottom: calc(37% + 3.5rem); }
-  .narrative-stage .dialog-controls--choosing { display: flex; }
 }
 
 /* The third choice grows from its existing slot into the dialogue width. */
@@ -60,3 +59,18 @@
 }
 @keyframes composerExpand { from { transform: scaleX(.98) scaleY(.94); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .dialog-choices--custom, .dialog-composer, .dialog-composer textarea { transition: none; animation: none; } }
+.dialog-composer textarea { font-size:16px; }
+.dialog-choices--custom .dialog-composer { border-radius:5px; }
+.dialog-window__content :is(input,textarea,select) { font-size:16px; }
+@media (max-width:699px), (max-width:760px) and (min-height:621px) {
+  .narrative-stage .dialog-choices--custom {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    width:var(--dialog-width); max-width:var(--dialog-width);
+  }
+  .dialog-choices--custom.is-composing > button { width:100%; }
+  .dialog-choices--custom > button { text-align:center; }
+  .dialog-choices--custom .dialog-composer { grid-column:1/-1; width:72%; justify-self:end; }
+  .dialog-choices--custom.is-composing .dialog-composer { width:100%; }
+  html[data-motion=on] .dialog-choices--custom .dialog-composer { transition:width .28s var(--ease); }
+}
+html[data-motion=off] :is(.dialog-choices--custom,.dialog-composer,.dialog-composer textarea) { transition:none; animation:none; }

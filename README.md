@@ -2,7 +2,10 @@
 
 栗世界 is a bilingual interactive visual fictional novel about the post-Miracle world: the Sylph Corridor, stratospheric balloon infrastructure, hibernation, forgetting as a profession, and the people who remain awake inside an abundant but quiet age.
 
-The site goal is not to be an information hub or utility portal. The front page should feel like the opening surface of a visual novel: world premise, random fragments, character cards, and media-forward scenes that can later be expanded into side stories.
+The [illustrated reader](docs/general/reading-design.md) opens with a Chinese
+cover, a brief prologue and an index of four terms. Choose a character viewpoint
+or a fragment. Adjust the type size, follow a definition and return to the
+exact paragraph. **动效** switches the page effects for the current visit.
 
 ## Storyboard and authoring
 
@@ -136,9 +139,9 @@ Canonical agent guidance is supplied by the root `AGENTS.md` submodule. `CODEX.m
 
 ## Development
 
-The current restart uses a cyan/blue/amber art direction and reduced-motion-aware
-transitions. Review three local KALEIDOSCAPE color studies at `/art-review`; choices
-download as JSON and do not replace runtime art. See the
+The interface uses cyan, ocean blue and amber on pale paper. The local art
+reviewer at `/art-review` compares three KALEIDOSCAPE color studies and preserves
+the original artwork. See the
 [restart brief](docs/general/colorization-and-art-theme.md) and [task plan](docs/TODO.md).
 
 Use Node 24 as pinned in `.nvmrc` (minimum 20.9). For review, run tests and

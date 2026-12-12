@@ -61,6 +61,7 @@ export function stageReader(files = []) {
   include('components', /^components\/(?!studio\/|art\/).*\.jsx?$/)
   include('lib', /^lib\/.*\.(?:m?js|json)$/)
   include('styles', /^styles\/(?!art-review).*\.css$/)
+  include('public/fonts', /^public\/fonts\/(?:display|reading|ui)(?:\.woff2|-OFL\.txt)$/)
   include('docs/versions', /\.md$/)
   include('data/definitions', /^data\/definitions\/[a-z0-9-]+\/(?:zh|en)\.md$/)
   include('data/sideStories', /^data\/sideStories\/[a-z0-9-]+\/(?:zh|en)\.md$/)

@@ -7,7 +7,7 @@
 
 .character-display--modal {
   position: fixed;
-  inset: 64px 0 0 0;
+  inset: var(--bar) 0 0 0;
   z-index: 24;
   border-radius: 0;
   background: #060606;
@@ -40,15 +40,15 @@
 }
 
 .light .character-stage {
-  --stage-panel: rgba(250, 250, 248, 0.64);
-  --stage-panel-strong: rgba(250, 250, 248, 0.82);
-  --stage-text: #15150f;
-  --stage-muted: rgba(20, 20, 16, 0.74);
-  --stage-line: rgba(10, 10, 8, 0.2);
-  --stage-line-strong: rgba(10, 10, 8, 0.42);
-  --stage-tip-bg: rgba(20, 20, 18, 0.92);
-  --stage-overlay: rgba(248, 248, 245, 0.95);
-  --stage-base: #e9e9e4;
+  --stage-panel: #fffefaeb;
+  --stage-panel-strong: #fffefa;
+  --stage-text: var(--ink);
+  --stage-muted: #3f5e70;
+  --stage-line: #17436038;
+  --stage-line-strong: var(--sea);
+  --stage-tip-bg: var(--ink);
+  --stage-overlay: #fcfbf7f7;
+  --stage-base: #bbe1eb;
 }
 
 .character-display--modal .character-stage {
@@ -61,7 +61,34 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: var(--stage-base);
+  background: linear-gradient(160deg,var(--stage-base),#fff1d3);
+}
+
+.dialog-frontispiece, .dialog-frontispiece img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 25%;
+}
+.dialog-frontispiece span {
+  position:absolute;
+  width:100%;
+  top:13%;
+  color:var(--sea);
+  letter-spacing:.15em;
+  font:400 clamp(52px,8vmin,120px) var(--reading);
+  text-align:center;
+}
+.dialog-frontispiece::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(125deg,#70cdf738 10%,transparent 46%,#ffde9059 72%,transparent);
+}
+.character-stage__bg-layer:has(.dialog-frontispiece) + .character-stage__sprite-layer .character-stage__sprite {
+  filter:url(#plate-portrait);
 }
 
 .character-stage__bg-layer::after {
@@ -69,9 +96,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 24%, rgba(0, 0, 0, 0.28) 58%, rgba(0, 0, 0, 0.82)),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 55%);
+  background:linear-gradient(180deg,#14345010,transparent 30%,#122c440f 52%,#122940a1);
   pointer-events: none;
 }
 
@@ -164,12 +189,14 @@
   left: clamp(0.85rem, 2vw, 1.4rem);
   z-index: 8;
   display: inline-flex;
+  min-height:44px;
+  justify-content:center;
   align-items: center;
   gap: 0.4rem;
   padding: 0.5rem 0.85rem;
   border: 1px solid rgba(244, 244, 241, 0.28);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.42);
+  background: #102e488f;
   color: #f4f4f1;
   font-size: 0.84rem;
   text-decoration: none;
@@ -198,7 +225,7 @@
   place-items: center;
   border: 1px solid rgba(244, 244, 241, 0.28);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.42);
+  background: #102e488f;
   color: #f4f4f1;
   backdrop-filter: blur(12px);
   cursor: pointer;
@@ -321,25 +348,26 @@
 /* ----- Dialogue controls + tooltips ----- */
 .dialog-controls__btn {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: min(42px, 12vw);
+  height: min(42px, 12vw);
   display: grid;
   place-items: center;
-  border: 1px solid var(--stage-line);
+  border: 0;
   border-radius: 999px;
-  background: var(--stage-panel-strong);
+  background: transparent;
   color: var(--stage-text);
-  backdrop-filter: blur(14px);
+  backdrop-filter: none;
   cursor: pointer;
 }
 
-.dialog-controls__btn.is-active {
-  border-color: var(--stage-line-strong);
-  color: var(--stage-text);
+.dialog-controls__btn.is-active,
+.dialog-controls__btn:not(:disabled):hover {
+  background:var(--ink);
+  color:var(--paper);
 }
 
 .dialog-controls__btn:disabled {
-  opacity: 0.32;
+  opacity: 0.42;
   cursor: default;
 }
 
@@ -601,10 +629,6 @@
 }
 
 @media (max-width: 640px) {
-  .character-display--modal {
-    inset: 56px 0 0 0;
-  }
-
   /* Keep expressive hand poses visible above the dialogue band on narrow
      screens instead of enlarging the portrait until only the face remains. */
   .character-stage .character-stage__sprite {
@@ -621,13 +645,24 @@
     display: none;
   }
 
-  /* On compact screens the choice menu needs the room, so hide the control bar
-     while a choice is prompted; it returns once there are no choices. */
-  .dialog-controls--choosing {
-    display: none;
-  }
-
   .dialog-choices {
     width: min(440px, 86%);
   }
+}
+
+html[data-motion=off] :is(.character-stage__sprite,.character-stage__bg,.character-stage__restore) {
+  animation:none;
+}
+html[data-motion=off] :is(.character-stage__sprite--prev,.character-stage__bg--prev) { visibility:hidden; }
+@media (max-width: 760px) {
+  .light .character-stage { --dialog-width:calc(100% - 32px); }
+  .dialog-frontispiece img { height:76%; mask-image:linear-gradient(black 80%,transparent); }
+  .character-stage:has(.dialog-frontispiece) .character-stage__sprite {
+    top:1.5%; bottom:auto; height:min(78%,141vw);
+  }
+  .dialog-controls__btn:first-child[data-tip]::after { left:0; transform:none; }
+  .dialog-controls__btn:last-child[data-tip]::after { left:auto; right:0; transform:none; }
+}
+@media (max-width:699px) and (max-height:760px) {
+  .character-stage:has(.dialog-frontispiece):has(.is-composing) .character-stage__sprite { height:48%; }
 }
