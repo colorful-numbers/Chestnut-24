@@ -27,7 +27,8 @@ export default function useDialoguePages(text, enabled, active) {
         probe.textContent = candidate
         return probe.getBoundingClientRect().height <= height+0.5
       })
-      setLayout({ text, pages })
+      setLayout(old => old?.text === text && old.pages.length === pages.length &&
+        old.pages.every((page, i) => page.end === pages[i].end) ? old : { text, pages })
     }
     measure()
     const observer = new ResizeObserver(measure)

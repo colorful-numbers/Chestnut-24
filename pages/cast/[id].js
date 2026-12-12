@@ -2,13 +2,14 @@ import Head from 'next/head'
 import Navbar from '../navbar'
 import NarrativeWorkspace from '../../components/narrative/NarrativeWorkspace'
 import { useI18n } from '../../lib/i18n'
-import { getCharacters, BGM } from '../../data/characters/index.js'
+import { BGM } from '../../data/characters/index.js'
+import { publicCast } from '../../lib/atlas-loader'
 import { getDefinitions } from '../../lib/definitions'
 import { deploymentAccess } from '../../lib/narrative/access.mjs'
 
 export async function getServerSideProps({ params, req, res }) {
   res.setHeader('Cache-Control', 'private, no-store')
-  const characters = getCharacters()
+  const characters = publicCast()
   const character = characters.find((item) => item.id === params.id) || null
   if (!character) return { notFound: true }
   return {

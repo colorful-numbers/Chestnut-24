@@ -1,39 +1,22 @@
+import { useMemo } from 'react'
+import Link from 'next/link'
 import { useI18n } from '../lib/i18n'
+import { termMatcher } from '../lib/atlas.mjs'
 
-export default function DefinitionText({ children, definitions = [] }) {
+export default function DefinitionText({ children, definitions = [], linked = true, from, line = 0 }) {
   const { locale } = useI18n()
-  if (typeof children !== 'string') return children
-
-  const lookup = definitions.reduce((current, definition) => {
-    ;(definition.aliases || []).forEach((alias) => {
-      current[alias] = definition
-    })
-    return current
-  }, {})
-  const parts = children.split(/(【[^】]+】)/g)
-
-  return parts.map((part, index) => {
-    const match = part.match(/^【([^】]+)】$/)
-    if (!match) return part
-
-    const label = match[1]
-    const definition = lookup[label]
-    if (!definition) return part
-
-    const copy = definition[locale] || definition.zh
-
-    return (
-      <a
-        key={`${label}-${index}`}
-        href={`/defn#${definition.slug}`}
-        className="definition-term"
-      >
-        {part}
-        <span className="definition-tooltip" role="tooltip">
-          <strong>{copy.title}</strong>
-          <span>{copy.summary}</span>
-        </span>
-      </a>
-    )
+  const match = useMemo(() => termMatcher(definitions), [definitions])
+  if (!linked || typeof children !== 'string') return children
+  return match(children).map(({ term, text }, index) => {
+    if (!term) return text
+    const copy = term[locale] || term.zh
+    const href = { pathname: '/defn', query: from ? { from, line } : {}, hash: term.slug }
+    return <Link key={index} href={href} className="definition-term">
+      {text}
+      <span className="definition-tooltip" role="tooltip">
+        <strong>{copy.title}</strong>
+        <span>{copy.summary}</span>
+      </span>
+    </Link>
   })
 }

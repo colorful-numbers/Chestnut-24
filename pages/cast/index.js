@@ -5,7 +5,7 @@ import Navbar from '../navbar'
 import Footer from '../footer'
 import DefinitionText from '../../components/DefinitionText'
 import { useI18n } from '../../lib/i18n'
-import { getCharacters } from '../../data/characters/index.js'
+import { publicCast } from '../../lib/atlas-loader'
 import { getDefinitions } from '../../lib/definitions'
 import { deploymentAccess } from '../../lib/narrative/access.mjs'
 
@@ -14,7 +14,7 @@ export async function getServerSideProps({ req, res }) {
   return {
     props: {
       definitions: getDefinitions(),
-      characters: getCharacters(),
+      characters: publicCast(),
       canEdit: deploymentAccess(req).canEdit,
     },
   }
@@ -36,6 +36,7 @@ export default function CastPage({ definitions, characters, canEdit }) {
             <div>
               <span>{t.system.label}</span>
               <h1>{t.system.title}</h1>
+              {canEdit && <Link className="cx-link" href="/studio?view=bible">人物设定与创作工作室 <ArrowRight size={16} /></Link>}
             </div>
           </div>
           <div className="cast-dossiers">
@@ -48,7 +49,7 @@ export default function CastPage({ definitions, characters, canEdit }) {
                   </div>
                   <div className="cast-dossier__copy">
                     <h2>{copy.title}</h2>
-                    <p><DefinitionText definitions={definitions}>{copy.body}</DefinitionText></p>
+                    <p><DefinitionText definitions={definitions} linked={false}>{copy.body}</DefinitionText></p>
                     <span className="cast-dossier__cta">{character.id === 'artifact101' && canEdit ? '进入故事编辑' : '以此视角阅读'}<ArrowRight size={17} /></span>
                   </div>
                 </Link>

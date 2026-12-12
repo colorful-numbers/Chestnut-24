@@ -41,6 +41,7 @@ export default function Navbar() {
   const router = useRouter()
   const { t } = useI18n()
   const navItems = [
+    { href: '/storyboard', label: '故事板' },
     { href: '/cast', label: t.nav.system },
     { href: '/defn', label: t.nav.defn },
     { href: '/fragments', label: t.nav.notice },

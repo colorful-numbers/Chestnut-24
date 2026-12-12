@@ -37,7 +37,7 @@ export default function CharacterCarousel({ label, title, body, locale, characte
               <div className="story-carousel__copy">
                 <span>{copy.label}</span>
                 <h3>{copy.title}</h3>
-                <p><DefinitionText definitions={definitions}>{copy.body}</DefinitionText></p>
+                <p><DefinitionText definitions={definitions} linked={false}>{copy.body}</DefinitionText></p>
               </div>
             </Link>
           )

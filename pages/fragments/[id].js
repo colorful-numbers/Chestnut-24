@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { ArrowLeft } from 'lucide-react'
 import Navbar from '../navbar'
 import Footer from '../footer'
@@ -27,6 +28,7 @@ export async function getStaticProps({ params }) {
 
 export default function FragmentPage({ story, definitions }) {
   const { locale, t } = useI18n()
+  const router = useRouter()
 
   if (!story) return null
 
@@ -52,15 +54,16 @@ export default function FragmentPage({ story, definitions }) {
             <div className="story-post__hero-copy">
               <span>{copy.kicker}</span>
               <h1>{copy.title}</h1>
-              <time>{story.time}</time>
+              <time>{copy.time || story.time}</time>
             </div>
           </div>
           <div className="story-post__body">
             {paragraphs.map((paragraph, index) => (
-              <p key={index}>
-                <DefinitionText definitions={definitions}>{paragraph}</DefinitionText>
+              <p key={index} id={'line-' + (index + 1)} className="cx-anchor">
+                <DefinitionText definitions={definitions} from={story.id} line={index}>{paragraph}</DefinitionText>
               </p>
             ))}
+            <Link className="cx-link" href={{ pathname: '/storyboard', query: { scene: story.id, frame: Number(router.asPath.split('#line-')[1] || 1) - 1 } }}>在故事板中查看关联与时间线</Link>
           </div>
         </article>
       </main>

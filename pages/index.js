@@ -6,7 +6,7 @@ import CharacterGateway from '../components/CharacterGateway'
 import WorldIndex from '../components/WorldIndex'
 import LayeredWorldHero from '../components/LayeredWorldHero'
 import { useI18n } from '../lib/i18n'
-import { getCharacters } from '../data/characters/index.js'
+import { publicCast } from '../lib/atlas-loader'
 import { getDefinitions } from '../lib/definitions'
 import { getSideStories } from '../lib/sideStories'
 
@@ -15,7 +15,7 @@ export async function getStaticProps() {
     props: {
       definitions: getDefinitions(),
       sideStories: getSideStories(),
-      characters: getCharacters(),
+      characters: publicCast(),
     },
   }
 }

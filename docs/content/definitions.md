@@ -50,6 +50,12 @@ Use bracket labels in rendered story copy:
 
 If a matching title or alias exists, `components/DefinitionText.jsx` turns the label into a link with a hover tooltip. If no match exists, the text is left unchanged.
 
+The matcher also finds unambiguous plain aliases with more than one character.
+Longer aliases win, and Latin aliases match at word boundaries. Brackets let
+the author explicitly mark a one-character label. The glossary shows each
+matching published paragraph once and links back to its line anchor. Its
+return link remembers the fragment and paragraph the reader came from.
+
 ## Current Terms
 
 The initial definition set covers:

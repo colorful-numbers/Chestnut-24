@@ -33,6 +33,7 @@ export default function FragmentsPage({ definitions, sideStories }) {
             <div>
               <span>{t.notice.label}</span>
               <h1>{t.notice.title}</h1>
+              <Link className="cx-link" href="/storyboard?view=timeline">按时间阅读 <ArrowRight size={16} /></Link>
             </div>
           </div>
           <div className="card-list">
@@ -44,10 +45,10 @@ export default function FragmentsPage({ definitions, sideStories }) {
                     <img src={story.media} alt="" loading="lazy" draggable="false" />
                   </div>
                   <div className="card-list__copy">
-                    <time>{story.time}</time>
+                    <time>{copy.time || story.time}</time>
                     <span>{copy.kicker}</span>
                     <h2>{copy.title}</h2>
-                    <p><DefinitionText definitions={definitions}>{copy.body}</DefinitionText></p>
+                    <p><DefinitionText definitions={definitions} linked={false}>{copy.body}</DefinitionText></p>
                     <span className="card-list__cta">{t.notice.readMore}<ArrowRight size={15} /></span>
                   </div>
                 </Link>
