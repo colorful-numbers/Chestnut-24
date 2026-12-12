@@ -21,6 +21,9 @@ expression, motion and framing independently of its dialogue.
 See the [workflow and release guide](docs/content/storyboard-studio.md) for
 browser backups, private screenings and the separate reader build.
 
+The [interactive motion studies](docs/general/motion-studies.md) can be
+previewed offline or edited and linked as HTML nodes in Kaleidoscape.
+
 ## Homepage Goals
 
 - Present the core world setting for the post-Miracle era.

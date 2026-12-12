@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chestnut 24 · @name</title>
+<!-- Original procedural study for Chestnut-24. Direction reference only: @reference -->
+<style>
+:root{--ink:@ink;--paper:@paper;--accent:@accent;--sky:@sky}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.35 "Segoe UI","Microsoft YaHei",sans-serif}
+main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  gap:clamp(5px,2.1vmin,20px);padding:clamp(10px,3vmin,30px);user-select:none}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{font-size:clamp(13px,2.1vmin,16px);letter-spacing:.12em}
+b{font-weight:500;display:flex;align-items:center;gap:.85em;letter-spacing:.16em}
+b::before{content:"";width:.7em;height:.7em;transform:rotate(45deg);background:var(--accent)}
+header span,output{font:clamp(12px,1.9vmin,15px)/1.25 Consolas,monospace;letter-spacing:.08em}
+canvas{display:block;height:100%;width:100%;touch-action:pan-y;cursor:ew-resize}
+button{background:none;font:inherit;border:1px solid currentColor;border-radius:100px;
+  color:inherit;cursor:pointer;min-width:70px;height:32px}
+button:hover{background:var(--ink);color:var(--paper)}
+input{width:100%;min-width:50px;accent-color:var(--ink);height:30px;cursor:ew-resize;margin:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+output{min-width:4ch;text-align:right}
+@media(max-height:270px),(max-width:310px){
+  main{padding:0;gap:0;grid-template-rows:1fr}
+  header,footer{display:none}
+}
+@media(max-width:440px){header small{display:none}}
+</style>
+<script type="application/json" id="pin-controls">@controls</script>
+<main>
+  <header><b>@number　@name</b><span><small>CHESTNUT 24　/　</small>@mark</span></header>
+  <canvas role="img" aria-label="@description"></canvas>
+  <footer>
+    <button type="button" aria-label="播放动效">播放</button>
+    <input type="range" min="0" max="1000" value="500" aria-label="时间轴">
+    <output>50%</output>
+  </footer>
+</main>
+<script>
+'use strict'
+;(() => {
+@math
+@tools
+@painting
+@player
+})()
+</script>
+</html>

@@ -1,5 +1,15 @@
 # LLM Check
 
+## 2026-12-12 Motion studies
+
+- Generated the four offline HTML files, verified deterministic scrubbing,
+  visibility, edited labels and reduced motion at three sizes, then reran
+  the checks on the four standalone Kaleidoscape exports.
+- The first prism study used a short color code in an eight-digit gradient.
+  The corrected revision uses matching RGB channels at both alpha stops.
+  The saved graph references the corrected version. The prior one remains
+  available as a separate revision. No external media was included.
+
 ## 2026-12-12 Source-linked visual novel storyboard
 
 - Baseline `0404f8e` let the second locale overwrite shared story time in

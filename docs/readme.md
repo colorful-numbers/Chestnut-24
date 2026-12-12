@@ -20,6 +20,9 @@ feed continuity checks and the appropriate dialogue context. `/art-review`
 stores scene-specific art revisions separately. See the
 [storyboard guide](content/storyboard-studio.md).
 
+The [four motion studies](general/motion-studies.md) demonstrate the title,
+picture framing, lens and drag interactions in portable HTML.
+
 - Framework: Next.js pages router
 - Styling: Tailwind base plus `styles/world-archive.css`
 - Locale state: `lib/i18n.js`

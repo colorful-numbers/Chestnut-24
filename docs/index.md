@@ -5,6 +5,7 @@
 ## Documentation Map
 
 - [Project overview](readme.md)
+- [Motion studies and reusable HTML nodes](general/motion-studies.md)
 - [Interactive storyboard, shot direction and reader builds](content/storyboard-studio.md)
 - [Reference projects and story continuity skills](general/open-source-references.md)
 - [Development boundaries and repository layout](AGENTS.md)
