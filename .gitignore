@@ -1,6 +1,11 @@
 node_modules/
 .next/
 .next-qa/
+.turbo/
+.pnpm-store/
+dist/
+.open-next/
+.vercel/
 out/
 build/
 coverage/
@@ -18,6 +23,12 @@ __pycache__/
 !sample.env
 !.env.example
 .narrative-local/
+# Local exports may contain unpublished scenes or review notes.
+/reader-only.json
+*-review.json
+review-notes*.json
+chestnut-studio-private*.json
+studio-private-backup*.json
 
 npm-debug.log*
 yarn-debug.log*
