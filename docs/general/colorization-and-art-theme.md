@@ -2,6 +2,21 @@
 
 Reviewed 2026-11-27. Workspace: `D:/Documents/Nextcloud/Dev/Chestnut-24`.
 
+## December 12 review workflow
+
+The local **美术审片室** now keeps one record per scene. Select a shot on
+the strip, compare an existing study or a temporary reference, and review
+the background, character CG, expression, motion and composition tracks.
+Each track records the production step, source credit and notes. Save a
+version before experimenting. Preview and confirm an approval explicitly.
+A change reopens dependent approvals. Export the review sheet for backup
+and use its import preview to reconcile versions.
+
+The three November studies are still candidates. Access them through the
+local review controls. Public builds omit the studies, source layers and
+editable masters. The generation and delivery notes below describe the
+November restart. A local review does not upload or publish the artwork.
+
 ## Current state
 
 The application has a layered homepage, definition and fragment scenes, separate
